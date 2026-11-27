@@ -730,7 +730,15 @@ console.log("\n5. Pay after approval — only approved, one invoice, once\n");
   eq("approved → billed onto its own invoice", [first.ok, first.created, W.T.invoice.length], [true, true, 1]);
   const signed = addendumMoney({ quoteTotal: 11300, priorApproved: 0, delta: 3600, taxRate: quoteTaxRate(W.T.quote.find((q) => q.id === "GQA")) });
   eq("the invoice total is what the client signed incl. tax", Number(inv.total), signed.changeWithTax);
-  eq("…issued, so the portal pay page will take it", [inv.status, Boolean(inv.sentAt), Number(inv.amountDue)], ["sent", true, signed.changeWithTax]);
+  eq("…issued, so the portal pay page will take it", [inv.status, Number(inv.amountDue)], ["sent", signed.changeWithTax]);
+  // The email trail stays EMPTY, and that is the point. Invoice.sentAt is
+  // "written only after Resend accepts" (its schema comment), so stamping it
+  // here would put a send date on an invoice nobody was sent. Issued-ness
+  // rides on `status` alone, which is exactly what the portal pay route asks
+  // for (`sentAt != null OR status != "draft"`). Pinned both ways so neither
+  // half can drift: payable, and not claiming to have been emailed.
+  eq("…without faking an email trail — nobody was sent this yet", [inv.sentAt ?? null, inv.sentToEmail ?? null], [null, null]);
+  ok("…and it is still payable with no sentAt", payNowState({ changeOrder: co, company: { stripeAccountId: "acct_1", stripeChargesEnabled: true }, invoice: inv }).offer === true);
   eq("…NOT linked as the job's invoice (no jobId / quoteId)", [inv.jobId ?? null, inv.quoteId ?? null], [null, null]);
   eq("…for the job's client", inv.clientId, "CL");
   eq("…one line, this change order", [inv.lineItems.length, inv.lineItems[0].changeOrderId], [1, co.id]);

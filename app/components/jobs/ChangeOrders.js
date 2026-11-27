@@ -179,6 +179,35 @@ export default function ChangeOrders({ jobId, changeOrders, onChanged, newLabel 
     }
   }
 
+  // ── Bill ONE agreed change order, on an invoice of its own ──────────────
+  //
+  // The escape hatch for work agreed in person after the job's invoice has
+  // gone out — which is the ordinary state of a job old enough to have change
+  // orders, and where the job-level button above can only refuse. Issued and
+  // payable, emailed to nobody: the owner sends it from the invoice page, so
+  // the press raises a document rather than contacting a homeowner.
+  async function billOwn(co) {
+    setError("");
+    setBusyId(co.id);
+    try {
+      const res = await fetch(`/api/jobs/${jobId}/change-orders/${co.id}/bill`, { method: "POST" });
+      if (!res.ok) {
+        const message = await reportResponseError(res, t("app.changeOrder.billOwnFailed", "Couldn't raise an invoice for that."));
+        setError(message || t("app.changeOrder.billOwnFailed", "Couldn't raise an invoice for that."));
+        return;
+      }
+      const d = await res.json().catch(() => null);
+      if (d?.invoiceNumber) {
+        setNotice(t("app.changeOrder.billOwnDone", "{invoice} raised — it hasn't been sent yet.", { invoice: d.invoiceNumber }));
+      }
+      await refresh();
+    } catch {
+      setError(t("app.changeOrder.billOwnFailed", "Couldn't raise an invoice for that."));
+    } finally {
+      setBusyId(null);
+    }
+  }
+
   // Nothing recorded and nobody here can add one — an empty card with no
   // action on it is noise, the same rule JobCosting.js follows for a job with
   // no costs and no quote.
@@ -290,7 +319,32 @@ export default function ChangeOrders({ jobId, changeOrders, onChanged, newLabel 
                             {co.invoiceId ? ` · ${t("app.changeOrder.onInvoice", "on {invoice}", { invoice: co.invoice?.invoiceNumber || "—" })}` : ""}
                           </div>
                         )}
-                        {status === "approved" && hasShowPricing && hasInvoices && !co.invoiceId && <div className="text-amber-700 dark:text-amber-400">{t("app.changeOrder.unbilled", "Not yet invoiced")}</div>}
+                        {status === "approved" && hasShowPricing && hasInvoices && !co.invoiceId && (
+                          <div className="text-amber-700 dark:text-amber-400">
+                            {t("app.changeOrder.unbilled", "Not yet invoiced")}
+                            {/* Offered only where the job-level "Add to INV-…"
+                                button cannot take it — a draft invoice should
+                                collect the changes onto the one document, and
+                                two ways to bill the same work, producing two
+                                different documents, is the fork nobody wants.
+                                `billing` is the server's own answer about that
+                                invoice, so this follows the same rule the
+                                button below is rendered from. */}
+                            {canLog && billing && billing.canBill === false && billing.reason !== "nothing_to_bill" && (
+                              <>
+                                {" · "}
+                                <button
+                                  type="button"
+                                  disabled={busyId === co.id}
+                                  onClick={() => billOwn(co)}
+                                  className="underline underline-offset-2 hover:text-foreground disabled:opacity-60"
+                                >
+                                  {t("app.changeOrder.billOwn", "Invoice it on its own")}
+                                </button>
+                              </>
+                            )}
+                          </div>
+                        )}
                         {status === "waiting_client" && (
                           <>
                             <span className="inline-flex items-center gap-1 font-semibold text-amber-700 dark:text-amber-300">
@@ -436,7 +490,11 @@ export default function ChangeOrders({ jobId, changeOrders, onChanged, newLabel 
                 {!billing.canBill && (
                   <p className="mt-1 text-sm text-muted-foreground">
                     {billing.reason === "no_invoice" && t("app.changeOrder.reasonNoInvoice", "There's no invoice on this job yet. These become billable once one is raised.")}
-                    {billing.reason === "invoice_sent" && t("app.changeOrder.reasonInvoiceSent", "{invoice} has already been sent, so FieldQuo won't change it on its own. Amend it from the invoice page to bill these.", { invoice: invoiceLabel })}
+                    {/* No longer a dead end: each agreed change above now
+                        carries "Invoice it on its own", so the sentence says
+                        what to do here rather than sending the reader to
+                        another page to do it by hand. */}
+                    {billing.reason === "invoice_sent" && t("app.changeOrder.reasonInvoiceSentOwn", "{invoice} has already been sent, so FieldQuo won't change it on its own. Invoice each agreed change above on its own, or amend {invoice} from the invoice page.", { invoice: invoiceLabel })}
                     {billing.reason === "tax_rate_underivable" && t("app.changeOrder.reasonTaxRate", "{invoice} charges tax but has nothing to work the rate out from, so these can't be added automatically. Add them on the invoice itself.", { invoice: invoiceLabel })}
                     {billing.reason === "already_on_invoice" && t("app.changeOrder.reasonAlreadyOn", "These are already on {invoice}.", { invoice: invoiceLabel })}
                   </p>
