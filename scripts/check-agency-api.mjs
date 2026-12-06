@@ -469,6 +469,78 @@ section("10b. Marketing › Leads for the agency team member (memberLeadRows)");
 }
 
 // ── Pure helpers ───────────────────────────────────────────────────────────
+section("10c. Downstream work — the repeat quotes, jobs and invoices a lead led to");
+// ══════════════════════════════════════════════════════════════════════════
+//
+// Live data cannot reach this branch. On the real tenant every downstream
+// quote is still "sent" or "declined", so the job and invoice arms have
+// never executed against a real row — which is exactly the kind of untested
+// money path this repo keeps finding after it ships. So the case is built
+// here: a lead with its own quote, and the SAME client coming back later,
+// accepting, getting a job and paying an invoice.
+{
+  const { loadDownstream } = await import("../lib/agency/downstream.js");
+
+  const cl = await db.client.create({ data: { companyId: A, name: "Rita Okonjo", email: "rita@example.com", phone: "+16135550144", createdAt: d("2026-06-01T09:00:00Z") } });
+  const own = await db.quote.create({ data: { companyId: A, clientId: cl.id, quoteNumber: "Q-D1", status: "accepted", total: 5000, acceptedTotal: 5000, createdAt: d("2026-06-02T09:00:00Z"), acceptedAt: d("2026-06-05T09:00:00Z") } });
+  const lead = await db.leadRequest.create({ data: { companyId: A, name: "Rita Okonjo", email: "rita@example.com", phone: "+16135550144", source: "agency_funnel", temperature: "warm", quoteId: own.id, createdAt: d("2026-06-01T09:00:00Z"), updatedAt: d("2026-06-01T09:00:00Z") } });
+
+  // The repeat job: a later quote, accepted, with a job and a paid invoice.
+  const later = await db.quote.create({ data: { companyId: A, clientId: cl.id, quoteNumber: "Q-D2", status: "accepted", total: 2400, acceptedTotal: 2400, createdAt: d("2026-09-10T09:00:00Z"), sentAt: d("2026-09-10T10:00:00Z"), acceptedAt: d("2026-09-12T09:00:00Z") } });
+  const laterJob = await db.job.create({ data: { companyId: A, quoteId: later.id, status: "completed", createdAt: d("2026-09-12T10:00:00Z"), completedAt: d("2026-09-30T17:00:00Z") } });
+  await db.invoice.create({ data: { companyId: A, jobId: laterJob.id, quoteId: later.id, invoiceNumber: "INV-D2", status: "paid", total: 2400, amountPaid: 2400, sentAt: d("2026-10-01T09:00:00Z"), paidDate: d("2026-10-04T09:00:00Z"), createdAt: d("2026-10-01T09:00:00Z") } });
+
+  // Three things that must NOT count as downstream.
+  await db.quote.create({ data: { companyId: A, clientId: cl.id, quoteNumber: "Q-D0", status: "declined", total: 999, createdAt: d("2026-05-01T09:00:00Z") } });            // before the lead's own quote
+  await db.quote.create({ data: { companyId: A, clientId: cl.id, quoteNumber: "Q-DH", status: "accepted", total: 7777, acceptedTotal: 7777, createdAt: d("2026-09-15T09:00:00Z"), historicalImportedAt: d("2026-09-15T09:00:00Z") } }); // a historical import
+  const grouped = await db.quote.create({ data: { companyId: A, clientId: cl.id, quoteNumber: "Q-DT", status: "sent", total: 6100, tierGroupId: "tg-1", createdAt: d("2026-09-20T09:00:00Z") } }); // a tier sibling of the lead's own
+
+  const leads = [{ ...lead, firstContactAt: lead.createdAt }];
+  const clientIdsOf = new Map([[lead.id, [cl.id]]]);
+  const ownOf = () => ({ id: own.id, createdAt: own.createdAt, tierGroupId: "tg-1" });
+  const map = await loadDownstream({ db, companyId: A, leads, clientIdsOf, ownQuoteOf: ownOf });
+  const ds = map.get(lead.id);
+
+  ok("a repeat quote the client bought later is downstream", ds && ds.quoteCount === 1, ds);
+  ok("…and its JOB is followed through — the arm live data never reaches",
+    ds && ds.jobCount === 1 && ds.jobs[0].status === "completed" && Boolean(ds.jobs[0].completedAt), ds?.jobs);
+  ok("…and its INVOICE too, with the money read off it",
+    ds && ds.invoiceCount === 1 && ds.invoices[0].amount === 2400 && ds.invoices[0].paidAmount === 2400, ds?.invoices);
+  ok("…totals add up across the block",
+    ds && ds.quotedAmount === 2400 && ds.wonAmount === 2400 && ds.invoicedAmount === 2400 && ds.collectedAmount === 2400, ds);
+
+  ok("a quote created BEFORE the lead's own is not downstream — it is not work the lead caused",
+    ds && !ds.quotes.some((q) => q.amount === 999), ds?.quotes);
+  ok("a HISTORICAL import is not downstream — real old dates, and no agency caused it",
+    ds && !ds.quotes.some((q) => q.amount === 7777), ds?.quotes);
+  ok("a TIER-GROUP sibling is not downstream — the same deal at another price, not more work",
+    ds && !ds.quotes.some((q) => q.amount === 6100), ds?.quotes);
+  void grouped;
+
+  // A lead with no quote of its own claims nothing.
+  const bare = await db.leadRequest.create({ data: { companyId: A, name: "Rita Okonjo", email: "rita2@example.com", source: "agency_funnel", createdAt: d("2026-06-01T09:00:00Z"), updatedAt: d("2026-06-01T09:00:00Z") } });
+  const bareMap = await loadDownstream({ db, companyId: A, leads: [{ ...bare, firstContactAt: bare.createdAt }], clientIdsOf: new Map([[bare.id, [cl.id]]]), ownQuoteOf: () => null });
+  ok("a lead with NO quote of its own gets no downstream — a later quote is more likely its own, unlinked",
+    !bareMap.get(bare.id), bareMap.get(bare.id));
+
+  // The row: direct and downstream must never be confused.
+  const { buildLeadRow } = await import("../lib/agency/leadRow.js");
+  const fact = { id: lead.id, ref: "lr_" + "D".repeat(16), createdAt: lead.createdAt, name: "Rita Okonjo", quote: { amount: 5000, status: "accepted", createdAt: own.createdAt, acceptedAt: own.acceptedAt }, won: true, wonAmount: 5000, downstream: ds };
+  const on = buildLeadRow(fact, { shareMoney: true, currency: "CAD" });
+  ok("the row's DIRECT money is the lead's own quote, untouched by the repeat work",
+    on.quoteAmount === 5000 && on.wonAmount === 5000, { q: on.quoteAmount, w: on.wonAmount });
+  ok("…and the repeat work sits in its own block, never added in",
+    on.downstream.wonAmount === 2400 && on.wonAmount === 5000, on.downstream);
+
+  const off = buildLeadRow(fact, { shareMoney: false, currency: "CAD" });
+  ok("'Share job values' off nulls downstream amounts but keeps the counts — activity is not money",
+    off.downstream.quotedAmount === null && off.downstream.invoices[0].amount === null && off.downstream.quoteCount === 1, off.downstream);
+
+  const none = buildLeadRow({ id: "z", ref: "lr_" + "Z".repeat(16), createdAt: d("2026-01-01T00:00:00Z"), name: "N" }, { shareMoney: true });
+  ok("a lead with nothing downstream still carries the full block shape, so a Zap never meets undefined",
+    none.downstream && none.downstream.quoteCount === 0 && Array.isArray(none.downstream.invoices), none.downstream);
+}
+
 section("Pure helpers");
 ok("first name only", firstNameOf("Ana Maria Lopez") === "Ana" && firstNameOf("ana@example.com") === null && firstNameOf("+1 613 555 0142") === null);
 ok("a decline reason is scrubbed of contact details", scrubContactDetails("Call me at 613-555-0142 or ana@example.com") === "Call me at [phone] or [email]", scrubContactDetails("Call me at 613-555-0142 or ana@example.com"));
@@ -515,6 +587,8 @@ if (!MUTANT && !fails.length) {
     ["lib/agency/leadRow.js", "contact switch ignored", "const contacts = shareContacts === true;", "const contacts = true;"],
     ["lib/agency/leadRow.js", "full surname leaks", "firstName: firstNameOf(fact.name),", "firstName: fact.name,"],
     ["lib/agency/leadRow.js", "money switch ignored", "const withMoney = shareMoney !== false;", "const withMoney = true;"],
+    ["lib/agency/downstream.js", "historical imports counted as downstream", "      historicalImportedAt: null,", "      // historicalImportedAt: null,"],
+    ["lib/agency/downstream.js", "a lead with no quote claims downstream work", "    if (!own) return [];", "    if (false) return [];"],
     ["lib/agency/postal.js", "full postal code always", "postalCode: full ? hit.full : hit.partial", "postalCode: hit.full"],
     ["lib/agency/apiAuth.js", "scope not checked", "if (scope && !keyHasScope(key, scope)) {", "if (false) {"],
     ["lib/agency/apiAuth.js", "revoked key accepted", "  if (key.revokedAt) {", "  if (false) {"],

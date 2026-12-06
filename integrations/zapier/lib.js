@@ -61,6 +61,10 @@ const LEAD_FIELDS = [
   ["wonAmount", "Won amount"],
   ["invoicedAmount", "Invoiced amount"],
   ["collectedAmount", "Collected amount"],
+  // Work the same client bought LATER, without clicking again — reported
+  // apart from the direct money above and never added into it, so a Zap that
+  // computes cost per lead from quoteAmount stays correct.
+  ["downstream", "Later work from this client (repeat quotes, jobs, invoices)"],
   ["serviceRequested", "Service requested"],
   ["serviceSold", "Service sold"],
   ["postalCode", "Postal code"],
