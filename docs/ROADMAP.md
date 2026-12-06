@@ -139,6 +139,102 @@ Read `AGENTS.md` first for the product goal and the non-negotiables.
 
 ---
 
+## Client referrals: who sent whom, what it was worth, and downstream work on the campaign line (6 December 2026)
+
+The owner: "There is no referral to see and understand if a new client came
+from a referral — first to see which client has added a lot of value because
+of the additional work. But also attributing those new leads to the marketing
+team or ad campaign that it came from."
+
+Nothing recorded it. `Client` had no source or referrer column of any kind.
+Two of the three models whose names suggest otherwise — `ReferralInvite` and
+`ReferralCredit` — are FieldQuo's OWN company-to-company programme, keyed on
+`companyId` + `counterpartyCompanyId` and paid in free months: FieldQuo's
+revenue, not the contractor's, and joining the two would be two rules for one
+question under one word. The third, **`ReferralLink`, is not that and is
+dead**: it keys on `clientId`, carries a `code` and a `referredCount`, and
+NOTHING reads or writes it — there is no `db.referralLink` call anywhere in
+the codebase, which is why it holds no rows. It is an abandoned first attempt
+at roughly this feature. Not revived: a shareable code is a different
+mechanism from a recorded statement about where a client came from, and its
+stored `referredCount` would then have to be kept in step with the rows the
+roll-up counts. So: a new concept, `Client.referredByClientId`, and nothing in
+`lib/referrals/clientReferrals*.js` touches any of the three (asserted).
+
+**(1) Recording it.** One picker — `app/components/clients/ReferredByPicker.js`
+— on the new-client form (where "a neighbour on Maple sent me" is known and
+gone by the end of the week) and on the client's own edit form (so it can be
+set for a client already on file). It offers only what the server accepts:
+never the client itself, never anyone that client already referred
+(`ineligibleReferrers`). Blank is a real answer, "nobody said", and is NOT
+"came in direct" — a null is never padded into a statement nobody made.
+`POST /api/clients` and `PATCH /api/clients/[id]` validate through the same
+pure `referralRefusal`: a referrer that is not on THIS company's client list
+is refused by the same branch as a deleted one (the list is the tenant scope),
+a self-reference is refused, and a cycle — direct or round a longer loop — is
+refused, because the roll-up credits a referrer with the work of the clients
+they referred and a loop would credit a client with their own. The change is
+in the activity trail, so "who said so, and when" has an answer. The client's
+own page shows "Referred by <name>", linked, only when somebody recorded it.
+
+**(2) Which clients bring you work.** `/app/clients/referrals`, linked from
+the clients list, ranked by what the referred clients' work was worth — work
+sold (the accepted value of their quotes), invoiced, and collected, with the
+referrer's own work beside it and the clients they sent named on the row. The
+money is NOT a second revenue sum: it comes off the shared chain the rest of
+the product already uses — `invoiceFamilies` (lib/export/accountingExport.js),
+the latest version of each non-draft family, which is what
+`campaignRollup.js`'s revenue and the bookkeeping export are built from.
+Invoices are read by client rather than through quote → job → invoice, so a
+repeat client invoiced straight from the invoice builder still counts. Null,
+never 0, for a referral with nothing behind it yet: `$0.00` beside a name
+reads as "this referral was worthless" rather than "too early to say". ONE
+hop — a referral of a referral is credited to the client who made it, because
+the chain is somebody's memory of a conversation and compounding it two deep
+turns a recollection into a ledger. A company that has recorded nothing sees a
+panel saying so, not a table of every client at zero. Money follows
+`showPricing`: below it the counts stand and every amount is null.
+
+**(3) The agency, and the owner's rule on attribution.** A referral does NOT
+inherit the referrer's campaign (owner, 6 December). It is a referral in its
+own right, and it appears on the campaign's line as DOWNSTREAM work — "revenue
+this campaign led to without another click" — in its own `downstream.referrals`
+block on every `byCampaign` row and as a period total, present and empty
+rather than absent. DIRECT is the lead's own quote, the one the click produced,
+and every ratio (`costPerLead`, `costPerClose`, `roas`) is still computed from
+direct figures and nothing else: folding downstream work in would flatter the
+ads, which is exactly what the owner refused. Both the agency API's
+`/marketing/metrics` and FieldQuo's own Marketing results page get it from the
+one loader, and the results page draws it as its own column with the sentence
+saying it is not part of cost per lead. A household reached by two leads of
+one campaign is ONE referral: the row collects referred client ids and unions
+them before it adds. A lead is joined to its client through the quote it
+produced — narrower than `leadFacts`'s two routes and said so rather than
+papered over, since the downstream loader is handed privacy-safe facts and has
+no contact details to match on.
+
+**Schema.** One column, `Client.referredByClientId String?` — a bare id with no
+Prisma relation, exactly like `linkedCompanyId` beside it, so the change the
+owner applies is one `ALTER TABLE ... ADD COLUMN`. `prisma migrate diff`
+old-schema → new-schema produces that statement and nothing else. Not pushed:
+the live database holds ten `Community*` tables absent from schema.prisma and
+a `db push` would destroy them.
+
+**Checks.** New `npm run check:client-referrals` (76 assertions, 16 mutants):
+the refusals against hostile input, cross-tenant and cycle included; the
+picker offering only what the write accepts; the invoice-family dedupe and the
+draft exclusion; null-not-zero; two companies with a store that throws on an
+unscoped query; one hop; and that the column is written AND read and both
+screens are reachable. `check:marketing-metrics` gained the downstream section
+(the dedupe, the money switch, and that no direct ratio moved) and three
+mutants. 25 new strings in all nine catalogues.
+
+**Open.** The roll-up reads the whole client table per request; fine at
+contractor scale, and the column carries no index. A referral is credited to
+the client, not to the person at an organisation client who actually made it.
+
+---
+
 ## fieldquo.com site audit + HeyCatch analytics (15 October 2026)
 
 The heycatch audit of fieldquo.com (brief: fq-ship/briefs/site-audit.md) plus

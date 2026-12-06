@@ -3618,6 +3618,41 @@ model Client {
   /// SAP Ariba". Shown beside the switch and on every held-back row.
   autoMessagesOffReason String?
 
+  /// WORD OF MOUTH: the client of this company who referred this one.
+  ///
+  /// NOT the three models whose names collide with this one:
+  ///
+  ///   ReferralInvite, ReferralCredit — FieldQuo's OWN company-to-company
+  ///     programme: a contractor who brings another contractor onto FieldQuo,
+  ///     paid in free months, keyed on companyId + counterpartyCompanyId.
+  ///     That is FieldQuo's revenue; this is the contractor's, and conflating
+  ///     them would put two rules under one word.
+  ///
+  ///   ReferralLink — a different thing again, and a dead one: it keys on
+  ///     clientId (not companyId) and carries a `code` and a `referredCount`,
+  ///     but NOTHING in the codebase reads or writes it — there is no
+  ///     `db.referralLink` call anywhere, which is why it holds no rows. It
+  ///     is an abandoned first attempt at roughly this feature. Not revived:
+  ///     a shareable code is a different mechanism from a recorded statement
+  ///     about where a client came from, and adopting it would inherit a
+  ///     `referredCount` column the roll-up would then have to keep in step
+  ///     with the rows it counts — a stored count beside its own inputs,
+  ///     which is the drift AGENTS.md names.
+  ///
+  /// See lib/referrals/clientReferrals.js.
+  ///
+  /// A bare id with no Prisma relation, exactly like linkedCompanyId above:
+  /// the roll-up reads every client of the company in one query and joins in
+  /// JS, so a foreign key would buy nothing a tenant-scoped read does not
+  /// already have, and the ALTER that adds one is not an ADD COLUMN the owner
+  /// can apply in one line. Validated on write instead — same company, never
+  /// itself, never a cycle (referralRefusal).
+  ///
+  /// Null means "nobody said", NOT "not a referral": absence of a statement is
+  /// not a statement (AGENTS.md failure class 5), so the roll-up counts only
+  /// clients somebody actually marked and never pads the rest with "direct".
+  referredByClientId String?
+
   @@unique([companyId, linkedCompanyId])
 }
 
