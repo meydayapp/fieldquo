@@ -64,7 +64,7 @@ const PILL = {
   cancelled: "bg-muted text-muted-foreground border-border line-through",
 };
 
-export default function JobPlan({ jobId, onChanged }) {
+export default function JobPlan({ jobId, onChanged, jobStatus = null, onFinishJob = null }) {
   // Two cards, two keys. Above the failed/loading returns below, where every
   // hook on this page has to sit (scripts/check-job-page-hooks.mjs).
   const planSection = useJobSection(jobId, "plan");
@@ -237,6 +237,41 @@ export default function JobPlan({ jobId, onChanged }) {
               </span>
             </JobSectionToggle>
           </h2>
+          {/* ── Every step done, and the job still open ─────────────────────
+              The gap the owner reported on 2026-12-06: "there is no way for
+              me to see 'job finished' and when it is finished. ask me to
+              upload the receipts, the labour and other materials".
+              Every piece of that already existed — a status of "completed"
+              stamps Job.completedAt, which opens the close-out that asks for
+              exactly those three things (app/components/jobs/CostReview.js).
+              What was missing was the MOMENT. Finishing a job was an entry in
+              a status dropdown, so nothing connected "the work is done" to
+              "the job is done": on the live tenant all three of Joel
+              Reardon's steps were ticked complete on 26 Nov and the job was
+              still "scheduled" ten days later, with zero of seven live jobs
+              ever marked finished and therefore zero costs ever collected.
+              So the plan, which is the one place that knows the work is
+              over, says so and offers the press. Not automatic — finishing a
+              job sends a client review request and closes the costing, and
+              that is a person's decision, not a side effect of ticking a
+              box. */}
+          {steps.length > 0 && summary.count > 0 && summary.done === summary.count
+            && jobStatus && jobStatus !== "completed" && jobStatus !== "cancelled"
+            && canEdit && onFinishJob && (
+            <div className="mb-3 rounded-lg border border-emerald-300 dark:border-emerald-900 bg-emerald-50 dark:bg-emerald-950/40 p-3 flex flex-wrap items-center gap-3">
+              <div className="flex-1 min-w-[14rem] text-sm text-emerald-900 dark:text-emerald-200">
+                <strong>{t("app.jobPlan.allStepsDone", "Every step is done.")}</strong>{" "}
+                {t("app.jobPlan.finishHint", "Finishing the job asks for the hours, the materials used and any receipt that isn't in yet, so the final cost is complete.")}
+              </div>
+              <button
+                type="button"
+                onClick={onFinishJob}
+                className="min-h-[44px] px-4 rounded-full bg-emerald-900 text-white dark:bg-emerald-200 dark:text-emerald-950 text-sm font-semibold"
+              >
+                {t("app.jobPlan.finishJob", "Finish the job")}
+              </button>
+            </div>
+          )}
           {canEdit && (
             <div className="flex gap-2 flex-wrap">
               {steps.length > 1 && !reordering && (

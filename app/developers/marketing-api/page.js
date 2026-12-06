@@ -170,6 +170,26 @@ export default function MarketingApiDocs() {
               </tbody>
             </table>
           </div>
+          {/* The question this page failed to answer for a live agency, which
+              subscribed to appointment.booked and quote.accepted and then
+              reported that FieldQuo never sent them a quoted price. Both
+              events carry it — in `lead` — but neither FIRES when a quote
+              goes out and sits unanswered, which is most quotes. The events
+              table says what each event means and said nothing about which
+              one to pick, so the picking went wrong silently. */}
+          <p className="text-sm">
+            <strong>Every event carries the whole lead row in <code>lead</code></strong>, so the quoted price is on all of
+            them as <code>lead.quoteAmount</code> (when the company shares job values). The <code>data</code> block beside it
+            holds only what is specific to that event — map from <code>lead</code> unless you want just that.
+          </p>
+          <p className="text-sm">
+            If you want to know about a quote <em>when it is sent</em> rather than only if it is accepted, subscribe to{" "}
+            <code>quote.sent</code>. Subscribing only to <code>quote.accepted</code> means a quote that is still out, or that
+            was declined, never reaches you — and most quotes are one of those at any moment. To re-read everything that has
+            changed since you last looked, including work added long after a lead closed, poll{" "}
+            <code>GET /marketing/leads?updatedSince=…</code> rather than waiting for an event: events fire once, and a value
+            that is later revised does not fire a second one.
+          </p>
           <p className="text-sm">
             <code>GET {BASE}/hooks/samples/{"{event}"}</code> returns recent real payloads of an event, built the same way.
           </p>

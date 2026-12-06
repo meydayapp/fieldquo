@@ -344,6 +344,16 @@ export default function JobDetail({ jobId }) {
             >
               {jobStatusLabel(job.status, t)}
             </span>
+            {/* Job.completedAt was stamped on completion and read NOWHERE in
+                this tree — written and never shown, which is failure class #1
+                in AGENTS.md and why the owner could not see "job finished"
+                or when. The badge says a job is Completed; this says when,
+                which is the fact a contractor is actually reaching for. */}
+            {job.status === "completed" && job.completedAt && (
+              <span className="text-xs text-muted-foreground">
+                {t("app.jobDetail.finishedOn", "Finished {date}", { date: formatDateOnly(job.completedAt) })}
+              </span>
+            )}
             {/* Status and archived are different facts, so they get different
                 badges. A job can be Completed AND filed away, or Cancelled and
                 still sitting in the list. */}
@@ -828,7 +838,17 @@ export default function JobDetail({ jobId }) {
           dependencies, and the crew day view under it. Above the change
           orders because an approved change order lands here as a step.
           Keyed on the change orders so an approval re-reads the plan. */}
-      <JobPlan jobId={job.id} onChanged={load} key={`plan-${(job.changeOrders || []).map((c) => `${c.id}:${c.status}`).join(",")}`} />
+      {/* jobStatus + onFinishJob: the plan is the one place that knows the
+          work is over, so it is where the job is offered as finished — and
+          setStatus("completed") already opens the close-out that asks for
+          hours, materials and receipts. */}
+      <JobPlan
+        jobId={job.id}
+        onChanged={load}
+        jobStatus={job.status}
+        onFinishJob={() => setStatus("completed")}
+        key={`plan-${(job.changeOrders || []).map((c) => `${c.id}:${c.status}`).join(",")}`}
+      />
 
       {/* Scope changes agreed after the quote was accepted — see the
           ChangeOrder model's own header for why this is a deliberate log,
