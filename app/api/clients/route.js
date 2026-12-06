@@ -19,6 +19,7 @@ import { isSupported } from "@/app/i18n/languages";
 import { normaliseCountry } from "@/lib/tax/jurisdictions";
 import { cleanAddressPart } from "@/lib/format/address";
 import { emailRefusal, cleanEmail } from "@/lib/validation";
+import { referralRefusal } from "@/lib/referrals/clientReferrals";
 
 export async function GET(request) {
   const { member, response } = await memberOrRefusal(request);
@@ -106,6 +107,11 @@ export async function POST(request) {
     notes,
     language,
     requiresPo,
+    // Word of mouth: the existing client who sent this one (Client.referredByClientId).
+    // Asked on the new-client form, because "who sent you?" is a question
+    // whose answer is known at the moment the record is made and forgotten a
+    // week later.
+    referredByClientId,
   } = body;
 
   if (!name) {
@@ -129,6 +135,21 @@ export async function POST(request) {
       const { body: errBody, status } = permissionErrorResponse(err);
       return NextResponse.json(errBody, { status });
     }
+  }
+
+  // The referrer must be a client of THIS company — the list is the tenant
+  // scope, so another tenant's id is refused by the same branch as a deleted
+  // one. `clientId: null` says "the client does not exist yet", which is why
+  // there is no self or cycle check to run here (see referralRefusal).
+  let referralData = {};
+  if (referredByClientId) {
+    const clients = await db.client.findMany({
+      where: { companyId: member.companyId },
+      select: { id: true, referredByClientId: true },
+    });
+    const refusal = referralRefusal({ clientId: null, referredByClientId, clients });
+    if (refusal) return NextResponse.json(refusal, { status: 400 });
+    referralData = { referredByClientId };
   }
 
   try {
@@ -164,6 +185,7 @@ export async function POST(request) {
         // "Requires a PO number on invoices" — true only when the form said
         // so in as many words (Client.requiresPo).
         requiresPo: requiresPo === true,
+        ...referralData,
         // A demo company's client typed in by a person, here and now — the
         // one kind of record a demo may send real mail and texts to
         // (lib/demo/simulatedSpend.js). Computed from the company row, never

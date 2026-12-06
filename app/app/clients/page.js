@@ -75,6 +75,14 @@ export default function ClientsPage() {
               {t("app.callbacks.clientsLink")}
             </Link>
           </p>
+          {/* "Which clients bring you work" — the referral roll-up. Linked
+              from here because this is the screen somebody is on when they
+              wonder which of these names keeps sending neighbours. */}
+          <p className="text-xs mt-1">
+            <Link href="/app/clients/referrals" className="underline text-muted-foreground hover:text-foreground" data-referrals-link>
+              {t("app.clientReferral.clientsLink")}
+            </Link>
+          </p>
         </div>
         {/* Both writes require clientsProperties: full_edit — the level POST
             /api/clients and POST /api/clients/import have always taken, and

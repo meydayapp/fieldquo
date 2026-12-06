@@ -300,6 +300,49 @@ const metricsNoMoney = await api.getMetrics({ db, companyId: A, query: q({ perio
 ok("metrics: revenue and ROAS null with the reason", metricsNoMoney.body.metrics.revenue.value === null && metricsNoMoney.body.metrics.revenue.reason === "money_not_shared" && metricsNoMoney.body.currency === null);
 await settings.setAgencySharing(db, owner, { jobValues: true });
 
+// ── 5d. DOWNSTREAM referred work reaches the agency, apart from the rest ───
+//
+// The owner's rule (2026-12-06): a word-of-mouth referral does NOT inherit
+// the referrer's campaign. The agency sees it as DOWNSTREAM work — "revenue
+// this campaign led to without another click" — reported on its own and never
+// folded into cost per lead, cost per close or ROAS.
+section("5d. Downstream referred work on the agency's metrics");
+{
+  // Ana's household referred a neighbour, who bought $3,400 of work. No lead,
+  // no click: nothing could see this before the column existed.
+  const anaLead = await db.leadRequest.findFirst({ where: { companyId: A, agencyRef: rowA.ref } });
+  const anaQuoteId = anaLead?.quoteId;
+  const anaQuote = anaQuoteId ? await db.quote.findFirst({ where: { companyId: A, id: anaQuoteId } }) : null;
+  const neighbour = await db.client.create({ data: { companyId: A, name: "Noel Neighbour", referredByClientId: anaQuote?.clientId || null, createdAt: d("2026-09-28T00:00:00Z") } });
+  await db.quote.create({ data: { companyId: A, clientId: neighbour.id, status: "accepted", total: 3500, acceptedTotal: 3400, createdAt: d("2026-09-29T10:00:00Z"), acceptedAt: d("2026-09-30T10:00:00Z"), updatedAt: d("2026-09-30T10:00:00Z") } });
+  const query = q({ period: "custom", from: "2026-09-01", to: "2026-10-05" });
+  const withMoney = await api.getMetrics({ db, companyId: A, query, now: clock, deps: { rates: [], loadAdFunnel: async () => null } });
+  const before = withMoney.body.metrics;
+  ok("the agency's metrics carry a downstream.referrals block for the period", Boolean(withMoney.body.downstream?.referrals) && ["clients", "closedClients", "wonAmount", "invoicedAmount", "collectedAmount"].every((k) => k in withMoney.body.downstream.referrals), withMoney.body.downstream);
+  // Asserted rather than assumed: the whole chain hangs on Ana's lead
+  // resolving to a client through its quote, and a fixture that stopped doing
+  // so would make the next assertion disappear instead of fail.
+  ok("Ana's lead resolves to a client through its quote (the chain's first link)", Boolean(anaQuote?.clientId), anaQuote);
+  ok("…naming the neighbour Ana referred, at $3,400 sold", withMoney.body.downstream.referrals.clients === 1 && withMoney.body.downstream.referrals.wonAmount === 3400, withMoney.body.downstream.referrals);
+  // If this fails, downstream work has been folded into a direct figure and
+  // the ads look cheaper and better than they are.
+  ok("direct revenue is unchanged by it", before.revenue.value !== null && before.revenue.value !== 3400 && !String(before.revenue.value).includes("3400"), before.revenue.value);
+  ok("…and every campaign row carries its own downstream block", (withMoney.body.byCampaign || []).every((c) => c.downstream?.referrals && "clients" in c.downstream.referrals), withMoney.body.byCampaign?.map((c) => c.downstream));
+
+  await settings.setAgencySharing(db, owner, { jobValues: false });
+  const noMoney = await api.getMetrics({ db, companyId: A, query, now: clock, deps: { rates: [], loadAdFunnel: async () => null } });
+  ok("job values off: the downstream COUNT stands and its money is null", noMoney.body.downstream.referrals.wonAmount === null && noMoney.body.downstream.referrals.collectedAmount === null, noMoney.body.downstream.referrals);
+  await settings.setAgencySharing(db, owner, { jobValues: true });
+
+  // Another company's referral is never this one's.
+  const bMetrics = await api.getMetrics({ db, companyId: B, query, now: clock, deps: { rates: [], loadAdFunnel: async () => null } });
+  ok("B sees none of A's referred work", bMetrics.body.downstream.referrals.clients === 0 && bMetrics.body.downstream.referrals.wonAmount === null, bMetrics.body.downstream);
+
+  // The reference says so, because an agency reads the reference, not this file.
+  const specText = JSON.stringify((await import("@/lib/agency/openapi")).buildOpenApi({}));
+  ok("the OpenAPI reference says downstream is never part of cost per lead", /never part of cost per lead/.test(specText));
+}
+
 // ── 6. Postal codes, hostile ───────────────────────────────────────────────
 section("6. Postal codes");
 const pc = (value, field = false, country = null) => readPostal(value, { field, country });

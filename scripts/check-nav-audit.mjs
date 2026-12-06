@@ -251,6 +251,7 @@ const DRILL_INS = {
   "/app/clients/[id]": "client detail — opened from the clients list and from every other page that names a client",
   "/app/clients/import": "opened from the Clients list page's own Import button",
   "/app/clients/new": "opened from the Clients list page's own New client button",
+  "/app/clients/referrals": "which clients bring you work — opened from the Clients list's own link, beside the client book it ranks; not a nav row because a company that has recorded no referral has nothing on it, and the screen that prompts the question is the client list",
   "/app/funnels/[id]": "funnel builder — opened from the Funnels list",
   "/app/invoices/[id]": "invoice document — opened from the invoices list, dashboard, clients, jobs",
   "/app/invoices/[id]/edit": "opened from the invoice detail page's own Edit button",

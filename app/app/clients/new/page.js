@@ -14,6 +14,7 @@ import { useTranslation } from "@/app/hooks/useTranslation";
 import { useCustomFields, CustomFieldInputs } from "@/app/components/customFields/CustomFieldsBox";
 import { useHasLevel } from "@/app/providers/PermissionProvider";
 import { NoAccessPanel } from "@/app/components/settings/PermissionNotice";
+import ReferredByPicker from "@/app/components/clients/ReferredByPicker";
 
 const inputClass =
   "w-full border border-border rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-ring/10 focus:border-border";
@@ -58,6 +59,10 @@ export default function NewClientPage() {
     // Client.requiresPo — the invoice send asks before an invoice for this
     // client goes out without a PO number (lib/documents/clientPo.js).
     requiresPo: false,
+    // Who sent them (Client.referredByClientId) — asked here because "a
+    // neighbour on Maple sent me" is known while the record is being typed
+    // and gone by the end of the week. Null = nobody said, never "direct".
+    referredByClientId: null,
   });
 
   // The company's own default, shown in the picker's inherit option so the
@@ -301,6 +306,9 @@ export default function NewClientPage() {
           onChange={(v) => set("language", v)}
           companyDefault={companyLanguage}
         />
+
+        {/* Credited to the referrer by the roll-up at /app/clients/referrals. */}
+        <ReferredByPicker value={form.referredByClientId} onChange={(v) => set("referredByClientId", v)} />
 
         <label className="flex items-start gap-2 text-sm text-foreground cursor-pointer">
           <input

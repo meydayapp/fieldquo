@@ -385,6 +385,75 @@ if (!MUTANT) console.log("\nThe agency's funnel: a campaign name resolved onto i
   ok("the Marketing results page renders it", /c\.nameMatchedLeads > 0/.test(readFileSync(join(ROOT, "app/app/marketing/results/page.js"), "utf8")));
 }
 
+// ── 4c. DOWNSTREAM referred work: reported on the campaign, never divided ──
+//
+// The owner's rule (2026-12-06): a word-of-mouth referral does NOT inherit the
+// referrer's campaign. It is counted as a referral in its own right, and it
+// appears on the campaign's line as DOWNSTREAM work — "revenue this campaign
+// led to without another click" — reported separately and never folded into
+// cost per lead, cost per booking or ROAS, because folding it in would flatter
+// the ads.
+//
+// Executed through the real loader, so the chain lead → quote → client →
+// referred client → that client's money is joined, not assumed.
+if (!MUTANT) console.log("\nDownstream referred work on the campaign line");
+{
+  const CAMPAIGN = "120200000000000021";
+  await db.marketingSpend.create({ data: { companyId: CO, platform: "facebook", amount: 300, date: d("2026-09-14T00:00:00Z"), source: "meta_api", campaignId: CAMPAIGN, campaignName: "Referral test" } });
+  // The campaign's own client, their quote, and the lead that names both.
+  const refr = await db.client.create({ data: { companyId: CO, name: "Rita Referrer", email: "rita@example.com", createdAt: d("2026-09-01T00:00:00Z") } });
+  const qRefr = await db.quote.create({ data: { companyId: CO, clientId: refr.id, status: "accepted", total: 1000, acceptedTotal: 1000, createdAt: d("2026-09-16T10:00:00Z"), sentAt: d("2026-09-16T11:00:00Z"), acceptedAt: d("2026-09-17T10:00:00Z"), updatedAt: d("2026-09-17T10:00:00Z") } });
+  await db.leadRequest.create({ data: { companyId: CO, name: "Rita Referrer", email: "rita@example.com", source: "meta_lead_form", metaLeadId: "ml-rita", metaCampaignId: CAMPAIGN, metaCampaignName: "Referral test", temperature: "hot", quoteId: qRefr.id, createdAt: d("2026-09-16T09:00:00Z"), updatedAt: d("2026-09-17T10:00:00Z") } });
+  // A SECOND lead for the same household in the same campaign — the shape
+  // that double-counts if downstream is summed per lead instead of unioned.
+  // Its own quote (LeadRequest.quoteId is unique: one lead, at most one
+  // quote), unaccepted, so the campaign's direct closes stay at one.
+  const qRefr2 = await db.quote.create({ data: { companyId: CO, clientId: refr.id, status: "sent", total: 500, createdAt: d("2026-09-18T10:00:00Z"), sentAt: d("2026-09-18T11:00:00Z"), updatedAt: d("2026-09-18T11:00:00Z") } });
+  await db.leadRequest.create({ data: { companyId: CO, name: "Rita Referrer", email: "rita@example.com", source: "meta_lead_form", metaLeadId: "ml-rita-2", metaCampaignId: CAMPAIGN, metaCampaignName: "Referral test", temperature: "warm", quoteId: qRefr2.id, createdAt: d("2026-09-18T09:00:00Z"), updatedAt: d("2026-09-18T11:00:00Z") } });
+  // Rita's neighbour, whom she sent. No lead, no click, no campaign of their
+  // own — which is exactly the work nothing could see before.
+  const nbr = await db.client.create({ data: { companyId: CO, name: "Neil Neighbour", email: "neil@example.com", referredByClientId: refr.id, createdAt: d("2026-09-20T00:00:00Z") } });
+  await db.quote.create({ data: { companyId: CO, clientId: nbr.id, status: "accepted", total: 2600, acceptedTotal: 2500, createdAt: d("2026-09-21T10:00:00Z"), acceptedAt: d("2026-09-22T10:00:00Z"), updatedAt: d("2026-09-22T10:00:00Z") } });
+  // Two versions of one invoice family: the latest is the invoice, never the
+  // sum of its versions (lib/export/accountingExport.js invoiceFamilies).
+  const inv1 = await db.invoice.create({ data: { companyId: CO, clientId: nbr.id, status: "sent", version: 1, total: 2000, amountPaid: 0, createdAt: d("2026-09-23T10:00:00Z") } });
+  await db.invoice.create({ data: { companyId: CO, clientId: nbr.id, status: "paid", parentInvoiceId: inv1.id, version: 2, total: 2500, amountPaid: 900, createdAt: d("2026-09-24T10:00:00Z") } });
+  // A draft invoice is not billed work.
+  await db.invoice.create({ data: { companyId: CO, clientId: nbr.id, status: "draft", version: 1, total: 777, amountPaid: 0, createdAt: d("2026-09-25T10:00:00Z") } });
+
+  const res4 = await loadMarketingResults({ db, companyId: CO, range, filters: parseFilters({}), now: NOW, deps });
+  const r = res4.byCampaign.find((c) => c.campaignId === CAMPAIGN);
+  ok("the campaign's own direct numbers: 2 leads, 1 close, $1,000", Boolean(r) && r.leads === 2 && r.closes === 1 && r.revenue === 1000, r);
+  // If this fails, the referral is invisible again — the thing the owner asked
+  // for, which no column recorded before 2026-12-06.
+  ok("…and the referred household shows as downstream: 1 client, $2,500 sold", r.downstream.referrals.clients === 1 && r.downstream.referrals.wonAmount === 2500, r.downstream);
+  ok("…invoiced is the LATEST version of the family (2500), not 2000 + 2500, and the draft is out", r.downstream.referrals.invoicedAmount === 2500, r.downstream.referrals);
+  ok("…collected is what was paid on it", r.downstream.referrals.collectedAmount === 900, r.downstream.referrals);
+  // If either of these fails, downstream work has been folded into a direct
+  // ratio and the ads look cheaper than they are.
+  ok("cost per lead is spend ÷ the campaign's OWN leads (300 / 2)", r.costPerLead === 150, r.costPerLead);
+  ok("cost per close is spend ÷ the campaign's OWN closes (300 / 1)", r.costPerClose === 300, r.costPerClose);
+  ok("ROAS is the campaign's own revenue ÷ spend, downstream excluded", near(r.roas, 3.33, 0.01), r.roas);
+  // The shape is the same on every row, present and empty rather than absent,
+  // so a reader mapped against it does not break on a campaign with none.
+  ok("every campaign row carries a downstream.referrals block with every key", res4.byCampaign.every((c) => c.downstream && c.downstream.referrals && ["clients", "closedClients", "wonAmount", "invoicedAmount", "collectedAmount"].every((k) => k in c.downstream.referrals)), res4.byCampaign.map((c) => c.downstream));
+  ok("a campaign with no referred work reports 0 clients and null money, never 0 money", (() => {
+    const other = res4.byCampaign.find((c) => c.campaignId === "120200000000000001");
+    return other.downstream.referrals.clients === 0 && other.downstream.referrals.wonAmount === null;
+  })(), res4.byCampaign.find((c) => c.campaignId === "120200000000000001")?.downstream);
+  ok("the period total is there too, unioned across every lead", res4.downstream.referrals.clients === 1 && res4.downstream.referrals.wonAmount === 2500, res4.downstream);
+
+  // Money not shared with the agency: counts stand, every amount is null.
+  const noMoney = await loadMarketingResults({ db, companyId: CO, range, filters: parseFilters({}), includeMoney: false, now: NOW, deps });
+  const rNo = noMoney.byCampaign.find((c) => c.campaignId === CAMPAIGN);
+  ok("job values not shared: downstream counts stay, downstream money is null", rNo.downstream.referrals.clients === 1 && rNo.downstream.referrals.wonAmount === null && rNo.downstream.referrals.collectedAmount === null, rNo.downstream);
+
+  // And the screen draws it, apart from the direct figures, with the reason.
+  const page = readFileSync(join(ROOT, "app/app/marketing/results/page.js"), "utf8");
+  ok("the Marketing results page renders the downstream column", page.includes("downstream?.referrals?.wonAmount"));
+  ok("…and says it is not part of cost per lead", page.includes("app.agencyMetrics.downstreamNote"));
+}
+
 // ── 5. Mutations (cp backups only — never git checkout) ────────────────────
 // A mutation pass over a check that already fails proves nothing — every
 // mutant would "fail" for the baseline's reason.
@@ -421,7 +490,11 @@ if (!MUTANT && !fails.length) {
     ["a name-matched lead is folded into `leads` with nothing saying so", 'if (matchedBy === "name") r.nameMatchedLeads++;', ""],
     ["a name-matched row is seeded with the lead's own (absent) campaign id", "const r = row(key, { campaignId: campaignId || null,", "const r = row(key, { campaignId: f.attribution.campaignId || null,"],
     ["the loader never builds the alias map", "const aliases = buildCampaignAliases(inRange);", "const aliases = null;", DATA],
-    ["the loader builds the map but never hands it to the split", "splitByCampaign(curFacts, curSpend.byCampaign, { includeMoney, aliases: curSpend.aliases })", "splitByCampaign(curFacts, curSpend.byCampaign, { includeMoney })", DATA],
+    ["the loader builds the map but never hands it to the split", "splitByCampaign(curFacts, curSpend.byCampaign, { includeMoney, aliases: curSpend.aliases, downstream })", "splitByCampaign(curFacts, curSpend.byCampaign, { includeMoney, downstream })", DATA],
+    // ── DOWNSTREAM: reported, never divided ────────────────────────────────
+    ["downstream referred work is folded into the campaign's own revenue", "if (Number.isFinite(Number(f.wonAmount)) && f.wonAmount !== null) r.revenue = round2(r.revenue + Number(f.wonAmount));\n    }\n    for (const id of referredBy.get(f.id) || []) r.referredClientIds.add(id);", "if (Number.isFinite(Number(f.wonAmount)) && f.wonAmount !== null) r.revenue = round2(r.revenue + Number(f.wonAmount));\n    }\n    for (const id of referredBy.get(f.id) || []) { r.referredClientIds.add(id); r.revenue = round2(r.revenue + Number(valueByClientId.get(id)?.wonAmount || 0)); }"],
+    ["downstream is keyed per lead, so one household counts twice", "for (const id of referredBy.get(f.id) || []) r.referredClientIds.add(id);", 'for (const id of referredBy.get(f.id) || []) r.referredClientIds.add(`${id}:${f.id}`);'],
+    ["the loader never loads the downstream work", "const downstreamReferredIds = [...new Set([...downstream.referredClientIdsByLeadId.values()].flat())];", "const downstreamReferredIds = []; downstream.referredClientIdsByLeadId = new Map();", DATA],
     ["the alias map is built from the priced rows, losing a refused currency's campaign", "const aliases = buildCampaignAliases(inRange);", "const aliases = buildCampaignAliases(inRange.filter((r) => !r.currency || r.currency === companyCurrency));", DATA],
   ];
   const escaped = [];

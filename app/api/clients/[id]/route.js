@@ -25,6 +25,7 @@ import { emailRefusal, cleanEmail } from "@/lib/validation";
 import { identityChanges, loadClientUsage, editScopeRefusal } from "@/lib/clients/editScope";
 import { organizationShape, orgText, orgWritable, syncPrimaryFromClient } from "@/lib/clients/contacts";
 import { autoMessagesUpdate } from "@/lib/clients/autoMessages";
+import { referralRefusal } from "@/lib/referrals/clientReferrals";
 
 // Next 16: params is a Promise.
 export async function GET(request, { params }) {
@@ -110,8 +111,21 @@ export async function GET(request, { params }) {
     ? await textsForClient(member.companyId, client.id).catch(() => null)
     : null;
 
+  // Who referred them, by name — the id alone would make the page print
+  // "Referred by cm3k9…" or go and fetch the whole client book to translate
+  // it. Scoped to this company, so a stale id from a deleted client (the
+  // column carries no foreign key) resolves to null and the line is simply
+  // not drawn, rather than drawn empty.
+  const referredByClient = client.referredByClientId
+    ? await db.client.findFirst({
+        where: { id: client.referredByClientId, companyId: member.companyId },
+        select: { id: true, name: true },
+      })
+    : null;
+
   return NextResponse.json({
     ...redactClient(full, organizationShape(client, contactRows)),
+    referredByClient,
     ...("quotes" in client && { quotes: redactQuotes(full, client.quotes) }),
     ...("invoices" in client && { invoices: redactInvoices(full, client.invoices) }),
     ...("jobs" in client && { jobs: redactJobs(full, client.jobs) }),
@@ -163,6 +177,9 @@ export async function PATCH(request, { params }) {
     // procurement notes. Strings or nothing; "" clears.
     organizationUnit,
     procurementNotes,
+    // Word of mouth: the client who referred this one (Client.referredByClientId).
+    // A client id, or "" / null to clear. Validated below.
+    referredByClientId,
   } = body;
   // "No automatic emails or texts" — autoMessagesOff (boolean) and its
   // reason, for any client type. lib/clients/autoMessages.js decides what
@@ -195,6 +212,24 @@ export async function PATCH(request, { params }) {
       const { body: errBody, status } = permissionErrorResponse(err);
       return NextResponse.json(errBody, { status });
     }
+  }
+
+  // ── Who referred them ───────────────────────────────────────────────────
+  //
+  // Checked against THIS company's client list, which is what makes "not on
+  // the list" mean "not yours": another tenant's client id is refused by the
+  // same branch as a deleted one. The cycle check matters because the
+  // roll-up credits a referrer with the work of the clients they referred —
+  // a loop would credit a client with their own.
+  let referralData = {};
+  if (referredByClientId !== undefined) {
+    const clients = await db.client.findMany({
+      where: { companyId: member.companyId },
+      select: { id: true, referredByClientId: true },
+    });
+    const refusal = referralRefusal({ clientId: id, referredByClientId, clients });
+    if (refusal) return NextResponse.json(refusal, { status: 400 });
+    referralData = { referredByClientId: referredByClientId || null };
   }
 
   // ── An edit that reaches every record carrying this client ──────────────
@@ -251,6 +286,7 @@ export async function PATCH(request, { params }) {
       // number, an object — is ignored rather than read as a clear.
       ...(orgWritable(organizationUnit) && { organizationUnit: orgText(organizationUnit) }),
       ...(orgWritable(procurementNotes) && { procurementNotes: orgText(procurementNotes) }),
+      ...referralData,
       ...autoData,
     },
   });
@@ -287,6 +323,10 @@ export async function PATCH(request, { params }) {
     ["requiresPo", typeof requiresPo === "boolean" ? requiresPo : undefined],
     ["organizationUnit", orgWritable(organizationUnit) ? orgText(organizationUnit) : undefined],
     ["procurementNotes", orgWritable(procurementNotes) ? orgText(procurementNotes) : undefined],
+    // Who brought this client in. In the trail because the roll-up pays a
+    // client credit for it, so "who said so, and when" is a question the
+    // owner will ask of a referrer at the top of the table.
+    ["referredByClientId", "referredByClientId" in referralData ? referralData.referredByClientId : undefined],
     // Said as on/off, judged against what it was.
     ["autoMessagesOff", "autoMessagesOffAt" in autoData ? autoData.autoMessagesOffAt !== null : undefined, wasAutoOff],
     ["autoMessagesOffReason", "autoMessagesOffReason" in autoData ? autoData.autoMessagesOffReason : undefined, wasAutoReason],

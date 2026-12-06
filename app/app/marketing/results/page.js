@@ -383,7 +383,15 @@ function Results({ agency = false }) {
                       <th className="px-3 py-2 font-medium text-right">{t("app.agencyMetrics.label.costPerLead")}</th>
                       <th className="px-3 py-2 font-medium text-right">{t("app.agencyMetrics.label.closes")}</th>
                       <th className="px-3 py-2 font-medium text-right">{t("app.agencyMetrics.label.revenue")}</th>
-                      <th className="px-5 py-2 font-medium text-right">{t("app.agencyMetrics.label.roas")}</th>
+                      <th className="px-3 py-2 font-medium text-right">{t("app.agencyMetrics.label.roas")}</th>
+                      {/* DOWNSTREAM: work this campaign led to without a
+                          further click — so far, the clients its clients went
+                          on to refer. Reported, never divided: no cost per
+                          lead, cost per booking or ROAS on this page is
+                          computed from it (owner, 2026-12-06). */}
+                      <th className="px-5 py-2 font-medium text-right">
+                        {t("app.agencyMetrics.label.downstreamReferrals")}
+                      </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
@@ -406,7 +414,15 @@ function Results({ agency = false }) {
                         <td className="px-3 py-2 text-right tabular-nums">{fmt("money", c.costPerLead)}</td>
                         <td className="px-3 py-2 text-right tabular-nums">{fmt("count", c.closes)}</td>
                         <td className="px-3 py-2 text-right tabular-nums">{fmt("money", c.revenue)}</td>
-                        <td className="px-5 py-2 text-right tabular-nums">{fmt("multiple", c.roas)}</td>
+                        <td className="px-3 py-2 text-right tabular-nums">{fmt("multiple", c.roas)}</td>
+                        <td className="px-5 py-2 text-right tabular-nums" data-downstream-referrals>
+                          {fmt("money", c.downstream?.referrals?.wonAmount ?? null)}
+                          {c.downstream?.referrals?.clients > 0 && (
+                            <div className="text-[11px] text-muted-foreground">
+                              {t("app.agencyMetrics.downstreamClients", { count: c.downstream.referrals.clients })}
+                            </div>
+                          )}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -416,6 +432,15 @@ function Results({ agency = false }) {
             {campaigns.some((c) => c.nameMatchedLeads > 0) && (
               <p className="px-5 py-2.5 border-t border-border text-[11px] text-muted-foreground">
                 {t("app.marketingSpend.campaigns.nameMatchedNote")}
+              </p>
+            )}
+            {/* Said every time the column is drawn, not only when there is
+                something in it: the whole reason the figure is its own column
+                is that it must not be read as part of the cost per lead
+                beside it. */}
+            {campaigns.length > 0 && (
+              <p className="px-5 py-2.5 border-t border-border text-[11px] text-muted-foreground" data-downstream-note>
+                {t("app.agencyMetrics.downstreamNote")}
               </p>
             )}
           </section>

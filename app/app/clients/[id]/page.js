@@ -25,6 +25,7 @@ import {
   MessageSquare,
   Hash,
   Trash2,
+  UserPlus,
 } from "lucide-react";
 import SmsReceiptLine from "@/app/components/sms/SmsReceiptLine";
 import AddressAutocomplete from "@/app/components/AddressAutocomplete";
@@ -49,6 +50,7 @@ import StreetViewPeek from "@/app/components/StreetViewPeek";
 import BridgeCallButton from "@/app/components/calls/BridgeCallButton";
 import OrganizationCard from "@/app/components/clients/OrganizationCard";
 import { AutoMessagesPanel } from "@/app/components/clients/AutoMessages";
+import ReferredByPicker from "@/app/components/clients/ReferredByPicker";
 
 const inputClass =
   "w-full border border-border rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-ring/10 focus:border-border";
@@ -151,6 +153,9 @@ export default function ClientDetailPage() {
       language: client.language || null,
       // Client.requiresPo — read by the invoice send (lib/documents/clientPo.js).
       requiresPo: client.requiresPo === true,
+      // Who sent them (Client.referredByClientId). null = nobody said, which
+      // is NOT the same as "came in direct" — see the picker.
+      referredByClientId: client.referredByClientId || null,
       // "No automatic emails or texts" — every client type has it. Sent as a
       // boolean; lib/clients/autoMessages.js autoMessagesUpdate keeps the
       // original date when it was already on.
@@ -416,6 +421,20 @@ export default function ClientDetailPage() {
           <div className="flex items-center gap-2 text-sm text-foreground" data-client-requires-po>
             <Hash size={14} className="text-muted-foreground shrink-0" />
             {t("app.clientDetail.requiresPo")}
+          </div>
+        )}
+        {/* Who sent them. Drawn only when somebody recorded it — a "Referred
+            by: —" line would state that this client came in direct, which
+            nobody has said (the column's own comment on why null is not a
+            statement). The referrer's name links to their record, which is
+            where the work they have brought in is shown. */}
+        {client.referredByClient && (
+          <div className="flex items-center gap-2 text-sm text-foreground" data-client-referred-by>
+            <UserPlus size={14} className="text-muted-foreground shrink-0" />
+            {t("app.clientReferral.referredByLine")}{" "}
+            <Link href={`/app/clients/${client.referredByClient.id}`} className="underline">
+              {client.referredByClient.name}
+            </Link>
           </div>
         )}
         <CustomFieldsPanel
@@ -754,6 +773,16 @@ export default function ClientDetailPage() {
                 onChange={(v) => setForm({ ...form, language: v })}
                 companyDefault={companyLanguage}
                 hint={t("app.clientDetail.langHint")}
+              />
+
+              {/* Client.referredByClientId — word of mouth between two of this
+                  company's own clients, which the referrals roll-up
+                  (/app/clients/referrals) credits the referrer for. Nothing to
+                  do with FieldQuo's own referral programme. */}
+              <ReferredByPicker
+                value={form.referredByClientId}
+                clientId={id}
+                onChange={(v) => setForm({ ...form, referredByClientId: v })}
               />
 
               {/* Client.requiresPo — the invoice send stops and asks before an
