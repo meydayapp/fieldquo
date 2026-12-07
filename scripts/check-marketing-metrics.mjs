@@ -178,7 +178,7 @@ ok("… but cost per lead (spend) still shown", hidden.values.costPerLead === 10
   const { APP_MESSAGES } = await import("../app/i18n/appMessages.js");
   ok("the English tooltip is the API's definition, word for word", METRIC_KEYS.every((k) => APP_MESSAGES.en[DEFINITIONS[k].key] === DEFINITIONS[k].en), METRIC_KEYS.filter((k) => APP_MESSAGES.en[DEFINITIONS[k].key] !== DEFINITIONS[k].en));
   const langs = Object.keys(APP_MESSAGES);
-  ok("nine languages", langs.length === 9, langs);
+  ok("ten languages", langs.length === 10, langs);
   const missing = [];
   for (const l of langs) for (const k of METRIC_KEYS) for (const key of [DEFINITIONS[k].key, `app.agencyMetrics.label.${k}`]) if (!APP_MESSAGES[l][key]) missing.push(`${l}:${key}`);
   ok("every label and definition in every language", missing.length === 0, missing.slice(0, 5));

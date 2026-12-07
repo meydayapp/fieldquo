@@ -607,7 +607,7 @@ console.log("\n7. Every app.setup.* key exists in all nine languages\n");
   }
   ok("the card and link ask for at least eighteen catalogue keys", wanted.size >= 18, wanted.size);
   const langs = Object.keys(APP_MESSAGES);
-  ok("nine language blocks", langs.length === 9, langs.join(","));
+  ok("ten language blocks", langs.length === 10, langs.join(","));
   for (const key of wanted) {
     const missing = langs.filter((code) => typeof APP_MESSAGES[code]?.[key] !== "string" || !APP_MESSAGES[code][key].trim());
     ok(`${key} in all nine`, missing.length === 0, `missing: ${missing.join(",")}`);
@@ -814,7 +814,7 @@ console.log("\n9. \"Connect Google reviews\" waits for Google's approval (2026-0
   ok("…and the Reviews page has a sentence for that word", /not_approved: "app\.setReviews\.gbpAwaitingApproval"/.test(source("app/app/settings/reviews/page.js")));
   const langs = Object.keys(APP_MESSAGES);
   const missing = langs.filter((code) => !String(APP_MESSAGES[code]?.["app.setReviews.gbpAwaitingApproval"] || "").trim());
-  ok("the sentence is in all nine languages", missing.length === 0 && langs.length === 9, missing.join(","));
+  ok("the sentence is in all ten languages", missing.length === 0 && langs.length === 10, missing.join(","));
   ok("…and the English is the owner's", APP_MESSAGES.en["app.setReviews.gbpAwaitingApproval"] === "Google review import is waiting on Google's approval.");
 }
 

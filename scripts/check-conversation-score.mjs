@@ -878,7 +878,7 @@ ok(
 section("9. Every new key, in all nine languages, with no currency symbol");
 // ═══════════════════════════════════════════════════════════════════════════
 
-const LANGS = ["en", "fr", "es", "uk", "pa", "tl", "de", "zh", "it"];
+const LANGS = Object.keys(APP_MESSAGES);
 const NEW_KEYS = [
   ...[
     "hot", "warm", "cold", "thinShort", "thin", "notCounted", "quoted", "fromMessages",
@@ -892,7 +892,7 @@ const NEW_KEYS = [
   "app.messages.review.rankedTitle",
   "app.messages.review.rankedHint",
 ];
-ok(LANGS.length === 9, "nine languages, as the catalogue has");
+ok(LANGS.length === 10, "ten languages, as the catalogue has");
 {
   const missing = [];
   for (const lang of LANGS) {

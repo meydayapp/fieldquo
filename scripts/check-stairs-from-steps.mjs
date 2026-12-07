@@ -276,7 +276,7 @@ ok("the form passes risers to the preview", /risers: derived\.risers/.test(TAKEO
 ok("the form prints the one-line reason under it", /app\.takeoff\.stairsRiserHint/.test(TAKEOFF));
 
 for (const key of ["stairsFillTitle", "stairsSteps", "stairsShape", "stairsFilledFrom", "stairsFillUndo", "stairsFillPreview", "stairsRiserHint", "stairsShape_straight", "stairsShape_L", "stairsShape_U"]) {
-  ok(`app.takeoff.${key} is in nine languages`, (MSGS.match(new RegExp(`"app\\.takeoff\\.${key}":`, "g")) || []).length === 9);
+  ok(`app.takeoff.${key} is in ten languages`, (MSGS.match(new RegExp(`"app\\.takeoff\\.${key}":`, "g")) || []).length === 10);
 }
 
 console.log(`\n${fail === 0 ? "ALL PASS" : "FAILURES"} — ${pass} passed, ${fail} failed\n`);

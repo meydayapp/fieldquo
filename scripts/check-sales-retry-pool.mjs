@@ -646,7 +646,7 @@ section("9. The screens, the words, the platform lever");
       return Object.keys(APP_MESSAGES).every((lang) => en.every((ph) => APP_MESSAGES[lang][key].includes(ph)));
     })());
   }
-  ok("nine languages", Object.keys(APP_MESSAGES).length === 9);
+  ok("ten languages", Object.keys(APP_MESSAGES).length === 10);
 
   const platform = decomment(read("app/api/platform/sales/retry-pool/route.js"));
   ok("the platform route refuses anyone but a superadmin", /admin\.role !== "superadmin"/.test(platform));

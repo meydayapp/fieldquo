@@ -74,6 +74,25 @@ ok(
   new Intl.PluralRules("uk").resolvedOptions().pluralCategories.length === 4,
 );
 
+// Russian's categories are the same four, and it picks the same one at every
+// value. Asserted rather than taken on trust, because the WORDS differ and the
+// whole ru block was written on this equivalence holding.
+ok(
+  "Russian reports four categories too",
+  new Intl.PluralRules("ru").resolvedOptions().pluralCategories.length === 4,
+);
+{
+  const ru = new Intl.PluralRules("ru");
+  const uk = new Intl.PluralRules("uk");
+  const values = [0, 1, 2, 3, 4, 5, 11, 12, 14, 15, 20, 21, 22, 25, 31, 100, 101, 102, 105, 111, 1.5, 2.5];
+  const differ = values.filter((v) => ru.select(v) !== uk.select(v));
+  ok(
+    "Russian and Ukrainian select the same category at every value tested",
+    differ.length === 0,
+    differ.join(", "),
+  );
+}
+
 // ── 2. The counts that used to render wrong ────────────────────────────────
 console.log("\nRendered phrases\n");
 
@@ -113,6 +132,29 @@ const CASES = [
   ["uk", "hours", 8, "8 годин"],
   ["uk", "minutes", 1, "1 хвилина"],
   ["uk", "minutes", 30, "30 хвилин"],
+
+  // Russian — the same four categories as Ukrainian, selected at the same
+  // values, and DIFFERENT words in two of them. Its own rows because sharing a
+  // category set is not sharing a declension: Ukrainian's `few` is a
+  // nominative plural (2 дні), Russian's a genitive singular (2 дня). Until
+  // these lines existed, ru passed this check on "the keys are functions" and
+  // "ICU knows ru" without one Russian phrase ever being rendered — which is
+  // how a block of Ukrainian endings would have shipped inside Russian
+  // sentences with the check green.
+  ["ru", "days", 1, "1 день"],
+  ["ru", "days", 2, "2 дня"],
+  ["ru", "days", 4, "4 дня"],
+  ["ru", "days", 5, "5 дней"],
+  ["ru", "days", 11, "11 дней"], // 11 is "many" despite ending in 1
+  ["ru", "days", 21, "21 день"],
+  ["ru", "days", 22, "22 дня"],
+  ["ru", "days", 0, "0 дней"],
+  ["ru", "hours", 1, "1 час"],
+  ["ru", "hours", 3, "3 часа"],
+  ["ru", "hours", 8, "8 часов"],
+  ["ru", "minutes", 1, "1 минута"],
+  ["ru", "minutes", 2, "2 минуты"],
+  ["ru", "minutes", 30, "30 минут"],
 
   // Punjabi — only ਘੰਟਾ inflects; zero is singular as in French.
   ["pa", "hours", 1, "1 ਘੰਟਾ"],

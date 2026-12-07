@@ -500,7 +500,7 @@ section("I — nine languages");
   for (const k of ["drywallSheets", "fencePosts", "concreteCuYd", "gateCount", "driveGateCount"]) keys.add(`app.serviceTemplates.measure_${k}`);
   for (const k of ["roomMeasure", "fence", "concrete"]) keys.add(`app.templateLines.calc_${k}`);
   const langs = Object.keys(APP_MESSAGES);
-  ok("nine app languages", langs.length === 9, langs);
+  ok("ten app languages", langs.length === 10, langs);
   for (const lang of langs) {
     const missing = [...keys].filter((k) => typeof APP_MESSAGES[lang][k] !== "string" || !APP_MESSAGES[lang][k]);
     ok(`${lang}: all ${keys.size} strings present`, missing.length === 0, missing);

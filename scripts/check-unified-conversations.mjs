@@ -718,7 +718,7 @@ section("12. No new sender, no dead control, every string in nine languages");
     const missing = used.filter((k) => typeof table[k] !== "string" || !table[k].trim());
     ok(`${lang}: every app.conversation key`, missing.length === 0, missing);
   }
-  ok("nine languages", Object.keys(APP_MESSAGES).length === 9);
+  ok("ten languages", Object.keys(APP_MESSAGES).length === 10);
 
   const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
   ok("package.json: check:unified-conversations exists", Boolean(pkg.scripts["check:unified-conversations"]));

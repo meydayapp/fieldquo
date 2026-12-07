@@ -318,7 +318,7 @@ section("4. The rep sees the list, its sources, and where each verdict was seen"
   const messages = readFileSync("app/i18n/appMessages.js", "utf8");
   for (const key of ["app.salesIntel.fact.servicesListed.label", "app.salesIntel.fact.servicesListed.value", "app.salesIntel.kind.services_offered"]) {
     const n = (messages.match(new RegExp(`^\\s*"${key.replace(/\./g, "\\.")}": "`, "gm")) || []).length;
-    ok(`${key} is translated in all nine languages`, n === 9, n);
+    ok(`${key} is translated in all ten languages`, n === 10, n);
   }
   ok("…and the value key carries both params in every language", (messages.match(/"app\.salesIntel\.fact\.servicesListed\.value": "[^"]*\{count\}[^"]*\{names\}[^"]*"/g) || []).length === 9);
 }

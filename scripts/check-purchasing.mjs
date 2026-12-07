@@ -444,7 +444,7 @@ ok(
 // Stated BEFORE a file is chosen — a limit announced up front is how the
 // feature works; the same limit announced afterwards is a dead control.
 const messages = read("app/i18n/appMessages.js");
-ok("the accepted-files hint exists in every catalogue", (messages.match(/"app\.receipt\.filesAccepted":/g) || []).length === 9);
+ok("the accepted-files hint exists in every catalogue", (messages.match(/"app\.receipt\.filesAccepted":/g) || []).length === 10);
 ok("...and no catalogue still says PDFs can't be read", !/PDFs can't be read yet/.test(messages));
 ok("the scanner hands it to the uploader, and only once", (() => {
   const src = read("app/components/purchasing/ReceiptScanner.js");
@@ -468,7 +468,7 @@ const purchasingPage = read("app/app/purchasing/page.js");
 ok("the purchasing row declares its tabs as search destinations", /searchExtras:\s*\[/.test(navSrc || ""));
 for (const tab of ["stock", "orders", "suppliers", "requests"]) {
   ok(`...including ?tab=${tab}`, (navSrc || "").includes(`/app/purchasing?tab=${tab}`));
-  ok(`...named in all nine catalogues (${tab})`, (messages.match(new RegExp(`"app\\.nav\\.purchasing\\.${tab}":`, "g")) || []).length === 9);
+  ok(`...named in all ten catalogues (${tab})`, (messages.match(new RegExp(`"app\\.nav\\.purchasing\\.${tab}":`, "g")) || []).length === 10);
 }
 // The word the owner actually typed has to appear in a label, or none of the
 // above helps: the app says "inventory" almost nowhere else.
@@ -528,7 +528,7 @@ ok("a negative quantity prices as what was taken", stockUseAmount({ unitCost: 2,
 // Said out loud rather than left to be noticed.
 ok("the panel names the unpriced case", /fromStockNoPrice/.test(matPanelSrc || ""));
 for (const k of ["takeFromStock", "fromStockFailed", "fromStockNoPrice"]) {
-  ok(`"${k}" exists in all nine catalogues`, (messages.match(new RegExp(`"app\\.jobMaterials\\.${k}":`, "g")) || []).length === 9);
+  ok(`"${k}" exists in all ten catalogues`, (messages.match(new RegExp(`"app\\.jobMaterials\\.${k}":`, "g")) || []).length === 10);
 }
 
 // The route refuses before anything is spent.

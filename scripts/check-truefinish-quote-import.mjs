@@ -374,7 +374,7 @@ const fakeDb = () => {
   const page = read("app/app/quotes/[id]/page.js");
   ok("the quote page reads the old number", /oldSystemNumber\(quote\.reviewNotes\)/.test(page) && /app\.pastJobs\.oldSystem/.test(page));
   const msgs = read("app/i18n/appMessages.js");
-  ok("the label exists in all nine languages", (msgs.match(/"app\.pastJobs\.oldSystem":/g) || []).length === 9);
+  ok("the label exists in all ten languages", (msgs.match(/"app\.pastJobs\.oldSystem":/g) || []).length === 10);
   ok("a note with no such line shows nothing", oldSystemNumber("Entered as a lost quote — TrueFinish Q2026-0075 [truefinish:quote:x]") === null);
   ok("a mid-sentence mention is not a number", oldSystemNumber("We moved from the Old system: never mind") === null);
 }

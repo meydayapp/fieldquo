@@ -9,7 +9,7 @@
 // what would have gone out. No real email is sent by this check.
 //
 // What it proves:
-//   1. The copy: nine languages, every key, the same {placeholders}, none a
+//   1. The copy: ten languages, every key, the same {placeholders}, none a
 //      silent copy of the English.
 //   2. The plan, simulated hour by hour over a whole trial: never two
 //      lifecycle emails on one local day (the next-steps letter and the 7/3/1
@@ -92,7 +92,7 @@ for (const lang of LIFECYCLE_LANGUAGES) {
   }
   ok(Object.keys(dict || {}).every((k) => LIFECYCLE_COPY_KEYS.includes(k)), `${lang}: no key the English lacks`);
 }
-ok(LIFECYCLE_LANGUAGES.join(",") === "en,fr,es,it,de,uk,pa,tl,zh", "the nine app languages");
+ok(LIFECYCLE_LANGUAGES.join(",") === "en,fr,es,it,de,uk,pa,tl,zh,ru", "the ten app languages");
 ok(throws(() => lifecycleT("en")("no.such.key")), "an unknown key throws rather than printing the key in an email");
 ok(lifecycleT("xx")("layout.help") === "Help", "an unknown language is English");
 ok(labelled("fr", "A", "b") === "A : b" && labelled("zh", "A", "b") === "A： b" && labelled("en", "A", "b") === "A: b", "label: value in each typography");

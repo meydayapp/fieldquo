@@ -159,7 +159,7 @@ ok("modeOf refuses to invent a mode", modeOf({ mode: "sudo" }) === "ask" && mode
 {
   const { APP_MESSAGES } = await import("../app/i18n/appMessages.js");
   const LANGS = Object.keys(APP_MESSAGES);
-  ok("nine languages in the catalogue", LANGS.length === 9, LANGS);
+  ok("ten languages in the catalogue", LANGS.length === 10, LANGS);
   for (const mode of MODES) {
     const key = MODE_SENTENCE_KEY[mode];
     ok(`${mode}: has a sentence key`, typeof key === "string");
@@ -353,7 +353,7 @@ ok("modeOf refuses to invent a mode", modeOf({ mode: "sudo" }) === "ask" && mode
   ok("the employee is picked per channel, under companyId", /employeeForChannel\(companyId, chan, prisma\)/.test(respond) && /findFirst\(\{ where: \{ id: employeeId, companyId \} \}\)/.test(respond));
   ok("the runToolLoop honours the tier it is handed", /const model = modelForTier\(tier\)/.test(code("lib/ai/provider.js")) && !/model: MODEL,\s*\.\.\.reasoningParams\(MODEL\)/.test(code("lib/ai/provider.js")));
   // The disclosure, nine languages, always names the employee and the company.
-  ok("the disclosure covers nine languages", DISCLOSURE_LANGUAGES.length === 9);
+  ok("the disclosure covers ten languages", DISCLOSURE_LANGUAGES.length === 10);
   for (const lang of DISCLOSURE_LANGUAGES) {
     const line = disclosureLine({ displayName: "Sam", companyName: "Northline", language: lang });
     ok(`${lang}: disclosure names Sam and Northline`, /Sam/.test(line) && /Northline/.test(line) && !/\{name\}|\{company\}/.test(line));
@@ -387,7 +387,7 @@ ok("modeOf refuses to invent a mode", modeOf({ mode: "sudo" }) === "ask" && mode
   ok("the widget stores only the token in the browser", (widget.match(/localStorage\.(setItem|getItem)/g) || []).length === 2 && !/localStorage\.setItem\([^)]*(phone|email|name)/i.test(widget));
   ok("'talk to a person' is a message the employee hands off on", /copy\.personMessage/.test(widget));
   ok("nothing on the widget names FieldQuo", !/FieldQuo/i.test(widget));
-  ok("the widget's copy covers nine languages", WEB_CHAT_LANGUAGES.length === 9 && WEB_CHAT_LANGUAGES.every((l) => /\S/.test(webChatCopy(l, "X").waiting)));
+  ok("the widget's copy covers ten languages", WEB_CHAT_LANGUAGES.length === 10 && WEB_CHAT_LANGUAGES.every((l) => /\S/.test(webChatCopy(l, "X").waiting)));
   ok("the mount renders nothing when no employee answers the web channel", /if \(!config\?\.enabled\) return hosted \? <ChatDisabledSignal \/> : null;/.test(code("app/components/chat/SiteChatMount.js")));
   ok("...and under the loader that nothing is SAID, so the loader removes its frame", /export function ChatDisabledSignal\(\)[\s\S]{0,200}postToHost\(\{ state: "disabled" \}\)[\s\S]{0,40}return null;/.test(widget));
   ok("the site page mounts it with the page's own language", /<SiteChatMount companySlug=\{company\.bookingSlug \|\| company\.slug\} language=\{language\}/.test(code("app/site/[subdomain]/page.js")));
@@ -812,7 +812,7 @@ for (const role of AI_EMPLOYEE_ROLES) {
   ok("three inbound in ten seconds is a burst and holds longer", burstVerdict({ inboundAt: [now, new Date(now - 3000), new Date(now - 7000)], at: now }).burst === true && burstVerdict({ inboundAt: [now, new Date(now - 3000), new Date(now - 7000)], at: now }).waitMs === BURST_HOLD_MS);
   ok("two is not, but still waits the short debounce", burstVerdict({ inboundAt: [now, new Date(now - 3000)], at: now }).burst === false && burstVerdict({ inboundAt: [now], at: now }).waitMs === BURST_DEBOUNCE_MS);
   ok("a message eleven seconds old is outside the window", burstVerdict({ inboundAt: [now, new Date(now - 3000), new Date(now - 11_000)], at: now }).burst === false);
-  ok("the introduction covers nine languages and names the colleague", INTRODUCTION_LANGUAGES.length === 9 && INTRODUCTION_LANGUAGES.every((l) => introductionLine({ displayName: "Cal", language: l }).includes("Cal")));
+  ok("the introduction covers ten languages and names the colleague", INTRODUCTION_LANGUAGES.length === 10 && INTRODUCTION_LANGUAGES.every((l) => introductionLine({ displayName: "Cal", language: l }).includes("Cal")));
   ok("...and falls back to English on an unknown one", introductionLine({ displayName: "Cal", language: "xx" }) === introductionLine({ displayName: "Cal", language: "en" }));
 
   // ── disabledTools ────────────────────────────────────────────────────────
@@ -1385,7 +1385,7 @@ for (const role of AI_EMPLOYEE_ROLES) {
     ok("a third message gets nothing: the exception is used once", third.replied === false && third.reason === SKIP.CAP_REACHED && h3.composed.length === 0, third);
 
     // Pure rules of the flow.
-    ok("the close-the-loop line exists in all nine languages, each different", CLOSE_THE_LOOP_LANGUAGES.length === 9 && new Set(CLOSE_THE_LOOP_LANGUAGES.map(closeTheLoopLine)).size === 9 && DISCLOSURE_LANGUAGES.every((l) => CLOSE_THE_LOOP_LANGUAGES.includes(l)));
+    ok("the close-the-loop line exists in all ten languages, each different", CLOSE_THE_LOOP_LANGUAGES.length === 10 && new Set(CLOSE_THE_LOOP_LANGUAGES.map(closeTheLoopLine)).size === 10 && DISCLOSURE_LANGUAGES.every((l) => CLOSE_THE_LOOP_LANGUAGES.includes(l)));
     ok("...and falls back to English", closeTheLoopLine("xx") === closeTheLoopLine("en"));
     const routine = [{ name: "log_troubleshooting", ok: true, detail: { urgency: "routine", symptom: "x" } }];
     ok("close the loop on a routine attempt only", shouldCloseLoop({ tools: routine, text: "Try this." }) && !shouldCloseLoop({ tools: [{ ...routine[0], detail: { urgency: "urgent", symptom: "x" } }], text: "Try this." }));
@@ -1639,7 +1639,7 @@ for (const role of AI_EMPLOYEE_ROLES) {
 {
   const { defaultNameFor, defaultNamesIn, DEFAULT_NAME_LANGUAGES, UNNAMED } = await import("../lib/aiEmployee/names.js");
   const { AI_EMPLOYEE_ROLES } = await import("../lib/aiEmployee/roles.js");
-  ok("default names cover the nine app languages", DEFAULT_NAME_LANGUAGES.length === 9);
+  ok("default names cover the ten app languages", DEFAULT_NAME_LANGUAGES.length === 10);
   for (const lang of DEFAULT_NAME_LANGUAGES) {
     const names = AI_EMPLOYEE_ROLES.map((r) => defaultNameFor(r, lang));
     ok(`${lang}: every role has a name, none is "${UNNAMED}"`, names.every((n) => typeof n === "string" && n.trim() && n !== UNNAMED), names);
@@ -1775,7 +1775,7 @@ for (const role of AI_EMPLOYEE_ROLES) {
   // ── Why texts aren't going — every reason named ──────────────────────────
   const probs = deliveryProblems({ settings: { urgentAlertsEnabled: true, onCallMemberIds: [] }, ladder: [], skipped: [], balanceCents: 0, smsNumber: false, onCall: { on: false, reason: "off_hours" } });
   ok("no on-call person, no credit, no SMS number and off hours are all named", ["no_on_call", "no_credit", "no_sms_number", "off_hours"].every((r) => probs.some((p) => p.reason === r)), probs);
-  ok("every reason the screen can show has a sentence in all nine languages", Object.keys(APP_MESSAGES).length === 9 && ["alerts_off", "no_on_call", "no_phone", "member_no_phone", "member_not_on_team", "no_credit", "no_sms_number", "off_hours", "custom_incomplete", "bad_timezone", "no_business_hours", "send_failed", "opted_out", "nobody_acknowledged", "error"].every((r) => Object.keys(APP_MESSAGES).every((l) => typeof APP_MESSAGES[l][`app.aiEmployee.safety.problem.${r}`] === "string")));
+  ok("every reason the screen can show has a sentence in all ten languages", Object.keys(APP_MESSAGES).length === 10 && ["alerts_off", "no_on_call", "no_phone", "member_no_phone", "member_not_on_team", "no_credit", "no_sms_number", "off_hours", "custom_incomplete", "bad_timezone", "no_business_hours", "send_failed", "opted_out", "nobody_acknowledged", "error"].every((r) => Object.keys(APP_MESSAGES).every((l) => typeof APP_MESSAGES[l][`app.aiEmployee.safety.problem.${r}`] === "string")));
 
   // ── The ladder, EXECUTED against a scripted store ────────────────────────
   function store() {
@@ -1897,7 +1897,7 @@ for (const role of AI_EMPLOYEE_ROLES) {
   ok("the higher signal wins: the model cannot downgrade the words, the words cannot hide the model's call", turnTriage({ text: "water is pouring through the ceiling", tools: [{ name: "hand_off_to_human", ok: true, urgency: "routine" }] }).tier === "urgent" && turnTriage({ text: "ok yes", tools: [{ name: "book_callback", ok: true, urgency: "urgent" }] }).tier === "urgent");
   ok("triage block: probing on by default, decisive when switched off", /ask one or two of the short questions/.test(triageBlock(d)) && /Decide from what they have said/.test(triageBlock({ ...d, triageProbeFirst: false })));
   ok("triage block: a switched-off category is named as an ordinary callback, never 911", /Not urgent for this business[\s\S]*never 911[\s\S]*roof/.test(triageBlock({ ...d, urgentCategories: ["water"] })));
-  ok("the customer-facing lines exist in nine languages, and the urgent line never invents a number", TRIAGE_LINE_LANGUAGES.length === 9 && !/\d/.test(urgentLine({ alerted: "sms", phone: null, company: "X" })) && leaveFirstLine("xx") === leaveFirstLine("en"));
+  ok("the customer-facing lines exist in ten languages, and the urgent line never invents a number", TRIAGE_LINE_LANGUAGES.length === 10 && !/\d/.test(urgentLine({ alerted: "sms", phone: null, company: "X" })) && leaveFirstLine("xx") === leaveFirstLine("en"));
   ok("the urgent line only claims a text when a text went", /alerted/.test(urgentLine({ alerted: "sms", company: "X" })) && !/alerted/.test(urgentLine({ alerted: "bell", company: "X" })) && urgentLine({ alerted: null, phone: null }) === "");
 
   // ── Vetted steps: the whitelist and the guard ────────────────────────────

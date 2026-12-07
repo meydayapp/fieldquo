@@ -429,7 +429,7 @@ for (const lang of ROOM_COPY_LANGUAGES) {
   ok("...and not the posted list or the mode switch", /if \(k === "mode" \|\| k === "rooms"\) continue;/.test(route));
 }
 
-section("Copy: all nine catalogue languages, key for key");
+section("Copy: all ten catalogue languages, key for key");
 {
   const keysOf = (o, p = "") =>
     Object.entries(o).flatMap(([k, v]) => (v && typeof v === "object" && !Array.isArray(v) ? keysOf(v, `${p}${k}.`) : [`${p}${k}`]));

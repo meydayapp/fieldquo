@@ -8,7 +8,7 @@
 // landing here is what makes a missing Ukrainian sentence a failed build
 // rather than something the owner finds by switching languages and reading his
 // own page in English. That is exactly how this page shipped English on a
-// nine-language site: the copy sat in a data module (lib/marketing/savings.js)
+// ten-language site: the copy sat in a data module (lib/marketing/savings.js)
 // that no coverage check could see. comparePages/ and featurePages/ carry the
 // same note for the same reason.
 //

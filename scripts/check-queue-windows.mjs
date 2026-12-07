@@ -306,7 +306,7 @@ const KEYS = [
   "app.salesAutodial.waitingForWindowNote",
 ];
 const langs = Object.keys(APP_MESSAGES);
-ok("nine languages", langs.length === 9, langs);
+ok("ten languages", langs.length === 10, langs);
 for (const key of KEYS) {
   ok(`${key} exists in all nine`, langs.every((l) => typeof APP_MESSAGES[l][key] === "string" && APP_MESSAGES[l][key].trim().length > 0), langs.filter((l) => typeof APP_MESSAGES[l][key] !== "string"));
 }

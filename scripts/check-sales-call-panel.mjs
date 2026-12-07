@@ -541,7 +541,7 @@ section("8. Write it up later: the dialler is freed, the list counts only unlogg
     const langs = Object.keys(APP_MESSAGES);
     const need = ["app.salesCall.whatHappenedBodyInbound", "app.salesCall.calledYouBack", "app.salesCall.choice.call_back.in_an_hour", "app.salesCall.choice.no_callbacks.beforePress"];
     const miss = langs.flatMap((l) => need.filter((k) => typeof APP_MESSAGES[l][k] !== "string").map((k) => `${l}:${k}`));
-    ok(`the inbound sentence, the in-an-hour chip and the no-call-backs helper exist in all ${langs.length} languages`, langs.length === 9 && miss.length === 0, miss);
+    ok(`the inbound sentence, the in-an-hour chip and the no-call-backs helper exist in all ${langs.length} languages`, langs.length === 10 && miss.length === 0, miss);
     ok("…and the inbound sentence says they called, with the number and the time, never \"You rang\"", langs.every((l) => /\{number\}/.test(APP_MESSAGES[l]["app.salesCall.whatHappenedBodyInbound"]) && /\{time\}/.test(APP_MESSAGES[l]["app.salesCall.whatHappenedBodyInbound"]) && /\{number\}/.test(APP_MESSAGES[l]["app.salesCall.calledYouBack"]) && /\{time\}/.test(APP_MESSAGES[l]["app.salesCall.calledYouBack"])) && /^They called you back from \{number\} at \{time\}/.test(APP_MESSAGES.en["app.salesCall.whatHappenedBodyInbound"]) && !/You rang/.test(APP_MESSAGES.en["app.salesCall.whatHappenedBodyInbound"]));
   }
   const form = source("app/components/sales/OutcomeForm.js");

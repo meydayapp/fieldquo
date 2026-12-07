@@ -214,7 +214,7 @@ ok("no industries → null, never a guess", nextStepsTradeKey([]) === null && ne
 ok("the social-proof query's slugs for painting include painting", industrySlugsForTrade("painting").includes("painting"));
 ok("…and an unknown trade has none", industrySlugsForTrade("nonsense").length === 0);
 ok("language: fr-CA → fr; xx → en; undefined → en", nextStepsLanguage("fr-CA") === "fr" && nextStepsLanguage("xx") === "en" && nextStepsLanguage() === "en");
-ok("language: every one of the eight document languages is its own; zh (not a document language) → en", LANGUAGE_CODES.every((l) => nextStepsLanguage(l) === l) && LANGUAGE_CODES.length === 8 && nextStepsLanguage("zh") === "en" && nextStepsLanguage("pa_IN") === "pa");
+ok("language: every one of the nine document languages is its own; zh (not a document language) → en", LANGUAGE_CODES.every((l) => nextStepsLanguage(l) === l) && LANGUAGE_CODES.length === 9 && nextStepsLanguage("zh") === "en" && nextStepsLanguage("pa_IN") === "pa");
 
 // ═══════════════════════════════════════════════════════════════════════════
 section("6. Social proof is computed from real rows or not at all");
@@ -262,7 +262,7 @@ ok("no English leaks into the ES letter's own sentences", !/Still to do|Already 
 
 section("7b. Transactional: no unsubscribe, no mailing address, no weekly-digest promise");
 
-const ONCE = { en: /once/, fr: /une seule fois/, es: /una sola vez/, de: /einmalig/, it: /una sola volta/, uk: /один раз/, pa: /ਇੱਕ ਵਾਰ/, tl: /isang beses/ };
+const ONCE = { en: /once/, fr: /une seule fois/, es: /una sola vez/, de: /einmalig/, it: /una sola volta/, uk: /один раз/, ru: /один раз/, pa: /ਇੱਕ ਵਾਰ/, tl: /isang beses/ };
 for (const name of LANGUAGE_CODES) {
   const e = buildOnboardingNextStepsEmail({ ...base, language: name, setupSteps: remainingSteps(stepsFor({})), trialEndsAt: new Date("2026-10-21T18:00:00Z") });
   ok(`${name}: no unsubscribe / opt-out link`, !/unsubscribe|no-contact|Stop hearing|Ne plus recevoir|Dejar de recibir|désabonn|cancelar la suscripci|abmelden|disiscriv|відписат/i.test(e.html) && !/no-contact/.test(e.text));
@@ -284,7 +284,7 @@ ok("a relative origin → throws", (() => { try { buildOnboardingNextStepsEmail(
 }
 {
   const e = buildOnboardingNextStepsEmail({ ...base, language: "zh" });
-  ok("Chinese (not one of the eight document languages) → English, FLAGGED", e.language === "en" && e.fallback === true && /Still to do/.test(e.text));
+  ok("Chinese (not one of the nine document languages) → English, FLAGGED", e.language === "en" && e.fallback === true && /Still to do/.test(e.text));
 }
 {
   const e = buildOnboardingNextStepsEmail({ ...base, tradeKey: null });

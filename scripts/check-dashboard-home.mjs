@@ -546,7 +546,7 @@ console.log("\n6. Every new string, in all nine languages\n");
   for (const id of FOCUS_CARD_IDS) wanted.add(`app.dash.focus.card.${id}.label`);
   for (const p of FOCUS_PRIORITY_KEYS) wanted.add(`app.dash.focus.priority.${p}`);
   const langs = Object.keys(APP_MESSAGES);
-  ok("nine languages", langs.length === 9, langs.join(","));
+  ok("ten languages", langs.length === 10, langs.join(","));
   const ph = (s) => [...String(s).matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(",");
   const missing = [];
   const broken = [];

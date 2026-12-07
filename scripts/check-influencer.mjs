@@ -379,7 +379,7 @@ section("Languages");
   // APP_MESSAGES, not app/i18n/languages.js: zh is translated but not
   // offered in the picker, and a key missing there is still a key missing.
   const langs = Object.keys(APP_MESSAGES);
-  ok("nine languages", langs.length === 9, langs);
+  ok("ten languages", langs.length === 10, langs);
   for (const lang of langs) {
     const missing = keys.filter((k) => !APP_MESSAGES[lang]?.[k]);
     ok(`${lang} carries every influencer key`, missing.length === 0, missing.slice(0, 5));

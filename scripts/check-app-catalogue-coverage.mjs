@@ -130,6 +130,13 @@ const FLOORS = {
   de: { keys: 4965, complete: true },
   zh: { keys: 4965, complete: true },
   it: { keys: 4965, complete: true },
+  // Measured 2026-12-07, when the Russian block was written: it starts at the
+  // whole catalogue rather than growing into it, so its floor is today's count
+  // and not a historical low like the ones above. Note what the floor does NOT
+  // say: `complete` is what asserts every English key is translated, and ru is
+  // the one language in APP_LANGUAGES that no native speaker has reviewed —
+  // see the note beside APP_REVIEW_PENDING in app/i18n/appMessages.js.
+  ru: { keys: 19142, complete: true },
 };
 
 // Multi-word strings that are the same in every language because they are

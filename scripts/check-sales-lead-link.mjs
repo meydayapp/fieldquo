@@ -515,7 +515,7 @@ section("8. The screen and the catalogue: every reason, nine languages, resolved
 
 {
   const languages = Object.keys(APP_MESSAGES);
-  ok("nine languages in the catalogue", languages.length === 9, languages);
+  ok("ten languages in the catalogue", languages.length === 10, languages);
   for (const [reason, key] of Object.entries(LEAD_LINK_REASON_KEYS)) {
     const missing = languages.filter((l) => typeof APP_MESSAGES[l]?.[key] !== "string" || !APP_MESSAGES[l][key].trim());
     ok(`"${reason}" has a sentence in every language`, missing.length === 0, missing);

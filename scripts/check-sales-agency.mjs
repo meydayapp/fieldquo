@@ -670,7 +670,7 @@ section("The agency performance page: one computation, scoped to the team (owner
   ok("a non-agency rep at /sales/agency/performance sees the refusal sentence, not an empty table", /failed === "not_agency"/.test(perfPage) && /t\("app\.salesAgency\.notAgency"\)/.test(perfPage));
   ok("…and at /sales/agency itself", /failed === "not_agency"/.test(read("app/sales/agency/page.js")) && /t\("app\.salesAgency\.notAgency"\)/.test(read("app/sales/agency/page.js")));
   ok("the agency page draws the shared CallPerformanceSections with the plain-word labels", /CallPerformanceSections/.test(perfPage) && /nobodyAnswered: t\("app\.salesAgencyPerf\.nobodyAnswered"\)/.test(perfPage) && /sourceTwilio: t\("app\.salesAgencyPerf\.sourceTwilio"\)/.test(perfPage));
-  ok("the refusal sentence exists in all nine languages", Object.values(APP_MESSAGES).filter((m) => typeof m["app.salesAgency.notAgency"] === "string").length === 9);
+  ok("the refusal sentence exists in all ten languages", Object.values(APP_MESSAGES).filter((m) => typeof m["app.salesAgency.notAgency"] === "string").length === 10);
 }
 
 console.log(`\n${failures.length ? "FAILED" : "PASSED"} — ${pass} passed, ${failures.length} failed`);

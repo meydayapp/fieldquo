@@ -1,11 +1,11 @@
 // app/i18n/productPages/index.js
 //
-// Nine languages of /product/<slug> — the four pages the header dropdown, the
+// Ten languages of /product/<slug> — the four pages the header dropdown, the
 // footer and the homepage feature band all link to.
 //
 // ══ The hole this closes ═══════════════════════════════════════════════════
 //
-// Every other marketing surface is translated into nine languages. These four
+// Every other marketing surface is translated into ten languages. These four
 // were not: app/data/productFeatures.js is English only, and the page had
 // "Start Free Trial" and "See Pricing" typed into the JSX with no t() call at
 // all. A francophone visitor left a fully translated homepage, clicked "En
@@ -22,7 +22,7 @@
 // This directory follows industries, for one reason: messages.js is not this
 // change's to edit. A surface whose copy lives outside MESSAGES needs its own
 // gate or it is ungated copy, which is the failure this whole file exists to
-// fix — so scripts/check-product-pages.mjs holds all nine modules key-for-key
+// fix — so scripts/check-product-pages.mjs holds all ten modules key-for-key
 // against English, pins English to the data module, and proves the rendered
 // page prints the reader's language. That is the same bar check:translations
 // sets, applied by a check that can see these keys.
@@ -46,7 +46,7 @@
 //
 // ══ What a native speaker should still read ════════════════════════════════
 //
-// This is a draft in all eight non-English languages. Each module's own header
+// This is a draft in all nine non-English languages. Each module's own header
 // carries the specific doubts for that language — the words where a trade
 // register was chosen over a dictionary one, and the ones a speaker should
 // arbitrate. The register bar is the one app/i18n/featurePages/index.js sets:

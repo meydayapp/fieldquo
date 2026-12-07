@@ -6,9 +6,9 @@
 // Every preset string a quote prints about a trade — the generic block, and
 // every trade's description, door/work variants, inclusions, process steps
 // (with their timelines), "what could change this price" and glossary —
-// exists in all eight document languages. The owner asked (2026-09-25) "are
+// exists in all nine document languages. The owner asked (2026-09-25) "are
 // the presets already translated in the job process on your quotes?"; before
-// this, six of the eight languages printed the English sentences.
+// this, six of the then eight languages printed the English sentences.
 //
 // Structural, walked from the English: a catalogue that lacks a key, has a
 // list of a different length, drops a step's timeline, or loses a
@@ -42,7 +42,7 @@ const SCRIPT = {
   pa: /[਀-੿]/, // Gurmukhi
 };
 
-ok("the eight document languages are the eight catalogues", LANGUAGE_CODES.every((l) => cats[l]) && Object.keys(cats).length === 8, Object.keys(cats));
+ok("the nine document languages are the nine catalogues", LANGUAGE_CODES.every((l) => cats[l]) && Object.keys(cats).length === 9, Object.keys(cats));
 ok("presetLanguage: 'fr-CA' → fr, 'ES' → es, 'pt' → en, null → en",
   presetLanguage("fr-CA") === "fr" && presetLanguage("ES") === "es" && presetLanguage("pt") === "en" && presetLanguage(null) === "en");
 

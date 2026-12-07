@@ -403,7 +403,7 @@ console.log("H. wiring and words");
   const reasons = [...src("lib/quotes/customItem.js").matchAll(/fail\("[a-zA-Z]+", "([a-zA-Z]+)"/g)].map((m) => m[1]);
   ok("every reason buildCustomLine returns has a message key", reasons.length > 0 && reasons.every((r) => used.has(`app.customItem.error_${r}`)), reasons.join());
   const holes = (s) => [...String(s).matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(",");
-  ok("nine languages", Object.keys(APP_MESSAGES).length === 9);
+  ok("ten languages", Object.keys(APP_MESSAGES).length === 10);
   for (const lang of Object.keys(APP_MESSAGES)) {
     const missing = [...used].filter((k) => !(k in APP_MESSAGES[lang]));
     ok(`every custom-item key exists in ${lang}`, missing.length === 0, missing.join(", "));

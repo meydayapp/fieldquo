@@ -229,7 +229,7 @@ section("4. The rep is told: 'Reviewed by the owner on <date>'");
   if (textsMounted) pass++;
 
   const en = read("app/i18n/appMessages.js");
-  ok("the sentence exists in nine languages", (en.match(/"app\.salesText\.reviewedByOwner":/g) || []).length === 9);
+  ok("the sentence exists in ten languages", (en.match(/"app\.salesText\.reviewedByOwner":/g) || []).length === 10);
 }
 
 // ═══════════════════════════════════════════════════════════════════════════

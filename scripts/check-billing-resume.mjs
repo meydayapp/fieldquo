@@ -463,7 +463,7 @@ console.log("\n── 9. The routes and screens, pinned ────────
     "app.cancelFlow.endsOnDate", "app.cancelFlow.endsOnDateBody", "app.cancelFlow.noSecondTrial", "app.cancelFlow.doFirstByDate",
   ];
   const langs = Object.keys(APP_MESSAGES);
-  ok(`nine language blocks present`, langs.length === 9, langs);
+  ok(`ten language blocks present`, langs.length === 10, langs);
   for (const key of KEYS) {
     const missing = langs.filter((l) => !APP_MESSAGES[l][key]);
     ok(`${key} in all ${langs.length} languages`, missing.length === 0, missing);

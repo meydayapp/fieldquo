@@ -452,7 +452,7 @@ section("11. Every label the panel can render exists in all nine languages");
   const keys = [...new Set([...literal, ...dynamic, ...server])];
   ok(keys.length >= 50, "the keys were found", keys.length);
   const langs = Object.keys(APP_MESSAGES);
-  ok(langs.length === 9, "nine app languages", langs);
+  ok(langs.length === 10, "ten app languages", langs);
   const missing = [];
   for (const lang of langs) for (const k of keys) if (!APP_MESSAGES[lang]?.[k]) missing.push(`${lang}:${k}`);
   ok(missing.length === 0, "no key is missing in any language", missing.slice(0, 10));

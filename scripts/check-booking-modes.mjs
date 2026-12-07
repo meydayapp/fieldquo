@@ -156,7 +156,7 @@ ok("e164 of an empty or non-string is null", e164("") === null && e164(null) ===
 
 // ───────────────────────────────────────────────────────────────────────────
 console.log("\n4. The words — one table, every language");
-ok("nine languages: the eight document languages plus zh", BOOKING_MODE_LANGUAGES.length === 9 && SUPPORTED_EMAIL_LANGUAGES.every((l) => BOOKING_MODE_LANGUAGES.includes(l)) && BOOKING_MODE_LANGUAGES.includes("zh"));
+ok("ten languages: the nine document languages plus zh", BOOKING_MODE_LANGUAGES.length === 10 && SUPPORTED_EMAIL_LANGUAGES.every((l) => BOOKING_MODE_LANGUAGES.includes(l)) && BOOKING_MODE_LANGUAGES.includes("zh"));
 for (const lang of BOOKING_MODE_LANGUAGES) {
   const dict = BOOKING_MODE_COPY[lang];
   const label = BOOKING_MODES.map((m) => bookingModeLabel(m, lang));

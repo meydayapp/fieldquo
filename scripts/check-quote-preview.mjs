@@ -461,7 +461,7 @@ const NEW_KEYS = [
   "app.quotePreview.decisionNote",
 ];
 const LANGS = Object.keys(APP_MESSAGES);
-ok("the catalogue still has nine languages", LANGS.length === 9, `got ${LANGS.length}`);
+ok("the catalogue still has ten languages", LANGS.length === 10, `got ${LANGS.length}`);
 for (const key of NEW_KEYS) {
   const missing = LANGS.filter((l) => !APP_MESSAGES[l][key]);
   ok(`${key} in all nine`, missing.length === 0, `missing in ${missing.join(", ")}`);

@@ -225,7 +225,7 @@ section("4. The wiring");
   // the rep's answer to "do I need a card?" is no, in every language.
   ok("the English card point says there is no card", /Signup takes no card/.test(APP_MESSAGES.en["app.salesSignupProgress.cardPoint"]) && /14 days are free/.test(APP_MESSAGES.en["app.salesSignupProgress.cardPoint"]));
   ok("…and no language still promises to cancel a card-backed trial", Object.values(APP_MESSAGES).every((m) => !/cancel|annuler|cancelar|скасув|ਰੱਦ|mag-cancel|kündigen|取消|annullare/i.test(m["app.salesSignupProgress.cardPoint"] || "")));
-  ok("nine languages", Object.keys(APP_MESSAGES).length === 9);
+  ok("ten languages", Object.keys(APP_MESSAGES).length === 10);
   const schema = read("prisma/schema.prisma");
   const model = schema.slice(schema.indexOf("model SalesSignupProgress {"));
   for (const col of ["token", "leadId", "salesRepId", "linkSentAt", "openedAt", "companyAt", "planAt", "companyId", "cardAt", "completedAt"]) {

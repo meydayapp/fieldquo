@@ -77,7 +77,7 @@ const keys = [...new Set([...modal.matchAll(/t\(\s*"(app\.jobCosting\.[a-zA-Z_]+
 const catKeys = ["materials", "subcontractor", "equipment", "other"].map((c) => `app.jobCosting.cat_${c}`);
 for (const k of [...keys, ...catKeys]) {
   const n = (catalogue.match(new RegExp(`"${k.replace(/\./g, "\\.")}": `, "g")) || []).length;
-  ok(`${k} exists in all nine catalogues`, n === 9, n);
+  ok(`${k} exists in all ten catalogues`, n === 10, n);
 }
 
 console.log(`\ncheck-job-cost-review: ${passed} passed, ${failed} failed`);

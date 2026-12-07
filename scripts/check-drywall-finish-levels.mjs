@@ -390,7 +390,7 @@ section("F. The book owns the board; a template cannot bill it twice");
 section("G. Document text");
 
 const cats = presetCatalogues();
-ok("eight document languages carry a finish catalogue", LANGUAGE_CODES.every((l) => cats[l]?.drywallFinish?.levels) && Object.keys(cats).length === 8, Object.keys(cats));
+ok("nine document languages carry a finish catalogue", LANGUAGE_CODES.every((l) => cats[l]?.drywallFinish?.levels) && Object.keys(cats).length === 9, Object.keys(cats));
 const ENGLISH = /\b(the|and|with|your|we|is|are|of)\b/i;
 const SCRIPT = { uk: /[Ѐ-ӿ]/, pa: /[਀-੿]/ };
 for (const lang of LANGUAGE_CODES) {

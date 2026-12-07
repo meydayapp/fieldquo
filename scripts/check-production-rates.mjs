@@ -499,7 +499,7 @@ section("H. Wiring");
   for (const b of ["per_hour", "per_day", "hours_per_unit"]) used.add(`app.production.basis_${b}`);
   ok("the new strings were found", used.size >= 40, `${used.size}`);
   const langs = Object.keys(APP_MESSAGES);
-  eq("nine app languages", langs.length, 9);
+  eq("ten app languages", langs.length, 10);
   const missing = [];
   for (const k of used) for (const l of langs) if (typeof APP_MESSAGES[l][k] !== "string" || !APP_MESSAGES[l][k]) missing.push(`${l}:${k}`);
   eq("every new string in every language", missing, []);

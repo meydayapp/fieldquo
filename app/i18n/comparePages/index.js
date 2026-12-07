@@ -5,12 +5,12 @@
 // ══ Why its own directory rather than more keys in messages.js ═════════════
 //
 // Same reason app/i18n/featurePages/ and app/i18n/industries/ have one: 204
-// keys times nine languages is 1,836 strings, and dropping them into the middle
+// keys times ten languages is 2,040 strings, and dropping them into the middle
 // of messages.js would make that file unreadable and every future diff to it
 // unreviewable. The merge happens in messages.js, into the MARKETING half —
 // which is the part that matters. MESSAGE_KEYS is read off MARKETING.en, and
 // check:translations gates a deploy on full coverage of MESSAGE_KEYS in every
-// offered language. So a /compare key added without its eight translations
+// offered language. So a /compare key added without its nine translations
 // fails the build rather than shipping an English sentence to a Spanish reader,
 // which is exactly the failure this whole directory was created to fix.
 //

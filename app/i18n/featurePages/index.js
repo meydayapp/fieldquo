@@ -1,12 +1,12 @@
 // app/i18n/featurePages/index.js
 //
-// Six languages of /features and /features/<slug>.
+// Ten languages of /features and /features/<slug>.
 //
 // ══ Why a directory rather than 5,886 more lines in messages.js ════════════
 //
 // The same argument app/i18n/appMessages.js makes, and it is made for the same
 // reason: messages.js is the marketing catalogue, already ~2,900 lines of
-// landing-page copy edited by hand. 981 keys × six languages is twice the size
+// landing-page copy edited by hand. 981 keys × ten languages is twice the size
 // of everything else on the site put together, changes for a different reason
 // (a feature page is rewritten when the FEATURE changes), and would bury every
 // other string in the file. Merged at the bottom of messages.js, so t(), the

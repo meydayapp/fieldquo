@@ -810,7 +810,7 @@ section("12. Drafts waiting — one count, three readers");
     "app.salesToday.checkinsUnnamed", "app.salesPortal.badgeDrafts",
   ];
   const langs = Object.keys(APP_MESSAGES);
-  ok("nine languages", langs.length === 9, langs);
+  ok("ten languages", langs.length === 10, langs);
   const missing = langs.flatMap((l) => NEW_KEYS.filter((k) => APP_MESSAGES[l][k] === undefined).map((k) => `${l}:${k}`));
   ok("every new string exists in every language", missing.length === 0, missing);
   ok("the demo note now says Send works and nothing leaves", /Send here shows what happens, nothing leaves FieldQuo/.test(APP_MESSAGES.en["app.salesText.demoThreadNote"]));

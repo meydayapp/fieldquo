@@ -316,7 +316,7 @@ section("7. The column is written and read, and the screens are reachable");
   const { APP_MESSAGES } = await import("@/app/i18n/appMessages");
   const langs = Object.keys(APP_MESSAGES);
   const newKeys = Object.keys(APP_MESSAGES.en).filter((k) => k.startsWith("app.clientReferral.") || k.startsWith("app.agencyMetrics.downstream") || k === "app.agencyMetrics.label.downstreamReferrals");
-  ok("nine catalogues", langs.length === 9, langs);
+  ok("ten catalogues", langs.length === 10, langs);
   ok(`${newKeys.length} referral strings, in every catalogue`, newKeys.length >= 25 && langs.every((l) => newKeys.every((k) => typeof APP_MESSAGES[l][k] === "string" && APP_MESSAGES[l][k].length > 0)), langs.filter((l) => !newKeys.every((k) => APP_MESSAGES[l][k])));
   // FieldQuo's own company-to-company programme is a DIFFERENT thing with a
   // colliding name. If this fails, the two have been joined up.

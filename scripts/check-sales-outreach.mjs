@@ -702,7 +702,7 @@ section("7b. The lead list search and the \"Emailed, no reply\" chip");
   // 95,000-line file of quoted strings with slashes in them is not the tool.
   const MSGS = readFileSync(join(ROOT, "app/i18n/appMessages.js"), "utf8");
   for (const key of ["searchPlaceholder", "searchLabel", "searchClear", "filterNoReply", "noReplyBadge", "emptySearch"]) {
-    ok(`app.salesLeads.${key} is in nine languages`, (MSGS.match(new RegExp(`"app\\.salesLeads\\.${key}":`, "g")) || []).length === 9);
+    ok(`app.salesLeads.${key} is in ten languages`, (MSGS.match(new RegExp(`"app\\.salesLeads\\.${key}":`, "g")) || []).length === 10);
   }
 }
 

@@ -351,7 +351,7 @@ const dynamicKeys = [
 ];
 for (const k of [...new Set([...literalKeys, ...dynamicKeys])]) {
   const n = (catalogue.match(new RegExp(`"${k.replace(/\./g, "\\.")}": `, "g")) || []).length;
-  ok(`${k} exists in all nine catalogues`, n === 9, n);
+  ok(`${k} exists in all ten catalogues`, n === 10, n);
 }
 ok("no new string types its own currency symbol", !/calib[A-Za-z_]+": "[^"]*\$/.test(catalogue));
 

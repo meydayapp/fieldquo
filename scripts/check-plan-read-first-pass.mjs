@@ -1273,7 +1273,7 @@ const dynamicKeys = [...ACCESS_REASONS.map((r) => `app.planRead.accessReason.${r
 const keysUsed = new Set(scanned.flatMap((p) => [...code(p).matchAll(/\bt\("(app\.(?:planRead|paintPreset|cost\.access|settings\.equipmentAccess)[a-zA-Z0-9_.]*)"/g)].map((m) => m[1])).concat(dynamicKeys));
 const langs = Object.keys(APP_MESSAGES);
 const missing = [...keysUsed].filter((k) => !langs.every((l) => typeof APP_MESSAGES[l][k] === "string"));
-ok(`every first-pass string exists in all ${langs.length} languages (${keysUsed.size} keys)`, langs.length === 9 && missing.length === 0, missing.slice(0, 20));
+ok(`every first-pass string exists in all ${langs.length} languages (${keysUsed.size} keys)`, langs.length === 10 && missing.length === 0, missing.slice(0, 20));
 
 console.log(`\ncheck-plan-read-first-pass: ${passed} passed, ${failed} failed`);
 if (failed) process.exit(1);

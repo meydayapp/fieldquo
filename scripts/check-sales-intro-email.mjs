@@ -505,7 +505,7 @@ ok("salesIntroEmail and salesContactEmail are on REP_OUTREACH_WRITES", REP_OUTRE
   keys.add("app.salesInbox.recipient.contact");
   ok("the screens ask for keys", keys.size >= 30, keys.size);
   const langs = Object.keys(APP_MESSAGES);
-  ok("nine languages", langs.length === 9, langs);
+  ok("ten languages", langs.length === 10, langs);
   const missing = [];
   for (const k of keys) for (const l of langs) if (APP_MESSAGES[l]?.[k] == null) missing.push(`${l}:${k}`);
   ok("every key exists in every language", missing.length === 0, missing.slice(0, 10));

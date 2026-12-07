@@ -155,7 +155,7 @@ ok(carousels.length >= 2 && carousels.every((t) => t.slides.length >= 2 && t.sli
   const missing = [];
   for (const lang of TEMPLATE_LANGUAGES) for (const k of used) if (!TEMPLATE_COPY[lang]?.[k]) missing.push(`${lang}:${k}`);
   ok(missing.length === 0, `every template copy key (${used.size}) exists in all ${TEMPLATE_LANGUAGES.length} languages`, missing.slice(0, 10));
-  ok(TEMPLATE_LANGUAGES.length === 9, "…and those are the app's nine languages");
+  ok(TEMPLATE_LANGUAGES.length === 10, "…and those are the app's ten languages");
 }
 
 // No photo, stock or hotlinked asset ships inside a template: images only

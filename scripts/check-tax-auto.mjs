@@ -245,7 +245,7 @@ const NEW_KEYS = [
   "app.setCompany.taxRatesOptional", "app.setCompany.taxRatesAutoHint", "app.setCompany.taxRatesManualHint", "app.setCompany.noTaxRatesAuto",
 ];
 const langs = Object.keys(APP_MESSAGES);
-ok("nine languages", langs.length === 9, langs.join());
+ok("ten languages", langs.length === 10, langs.join());
 for (const key of NEW_KEYS) {
   const missing = langs.filter((l) => typeof APP_MESSAGES[l][key] !== "string");
   ok(`${key} in every language`, missing.length === 0, missing.join());

@@ -684,7 +684,7 @@ check("no frame when the GET predates the preview fields", /previewable = Boolea
 console.log("\ni18n");
 const NEW_KEYS = ["app.setBioLink.previewHint"];
 const blocks = Object.keys(APP_MESSAGES);
-check("nine language blocks", blocks.length === 9, blocks.join(","));
+check("ten language blocks", blocks.length === 10, blocks.join(","));
 for (const key of NEW_KEYS) {
   check(`"${key}" in every block`, blocks.every((code) => typeof APP_MESSAGES[code][key] === "string" && APP_MESSAGES[code][key].trim()), blocks.filter((code) => !APP_MESSAGES[code][key]).join(",") || "all");
   check(`"${key}" is used by the settings screen`, settingsCode.includes(`"${key}"`));

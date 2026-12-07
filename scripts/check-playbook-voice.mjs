@@ -84,7 +84,7 @@ const section = (t) => console.log(`\n${t}\n`);
 
 const catalogue = read("app/i18n/appMessages.js");
 const timesInCatalogue = (key) => (catalogue.match(new RegExp(`"${key.replace(/\./g, "\\.")}":`, "g")) || []).length;
-const NINE = LANGUAGE_CODES.length + 1; // the eight in languages.js plus zh, which the catalogue carries
+const ALL_CATALOGUES = LANGUAGE_CODES.length + 1; // the nine in languages.js plus zh, which the catalogue carries
 
 // ═══════════════════════════════════════════════════════════════════════════
 section("1. The rep's screen shows a two-word stage name and the lines — the author's note is collapsed");
@@ -107,10 +107,10 @@ section("1. The rep's screen shows a two-word stage name and the lines — the a
     ok(`${s.key}: is named "${wanted[s.key]}"`, s.name === wanted[s.key], s.name);
     ok(`${s.key}: the name is four words or fewer`, s.name.split(/\s+/).length <= 4);
     ok(`${s.key}: carries the catalogue key for it`, s.nameKey === `app.salesCall.stage.${s.key}`, s.nameKey);
-    ok(`${s.key}: …which is in the catalogue nine times`, timesInCatalogue(s.nameKey) === 9, timesInCatalogue(s.nameKey));
+    ok(`${s.key}: …which is in the catalogue ten times`, timesInCatalogue(s.nameKey) === ALL_CATALOGUES, timesInCatalogue(s.nameKey));
     ok(`${s.key}: the author's note is still there for the author`, typeof s.purpose === "string" && s.purpose.length > 30);
   }
-  ok("(the catalogue carries nine languages)", NINE === 9);
+  ok("(the catalogue carries ten languages)", ALL_CATALOGUES === 10);
 
   // The built script hands both to the screen.
   const built = buildCallScript({ playbook: { stages: seedPlaybooks()[0].stages }, prospect: { businessName: "Acme" }, rep: { name: "Dana" } });
@@ -126,7 +126,7 @@ section("1. The rep's screen shows a two-word stage name and the lines — the a
   const detailsBlock = screen.match(/<details[^>]*data-testid="stage-purpose"[^>]*>[\s\S]*?<\/details>/)?.[0] || "";
   ok("…inside a <details> element", /\{stage\.purpose\}/.test(detailsBlock));
   ok("…that is closed by default — no `open`", !/<details[^>]*\bopen\b/.test(detailsBlock), detailsBlock.slice(0, 80));
-  ok("…under a summary that says why the stage exists", /app\.salesCall\.whyStage/.test(detailsBlock) && timesInCatalogue("app.salesCall.whyStage") === 9);
+  ok("…under a summary that says why the stage exists", /app\.salesCall\.whyStage/.test(detailsBlock) && timesInCatalogue("app.salesCall.whyStage") === ALL_CATALOGUES);
   ok("…and never as a bare paragraph above the line", !/<p[^>]*>\{stage\.purpose\}<\/p>/.test(screen.replace(detailsBlock, "")));
 }
 
@@ -266,7 +266,7 @@ section("4. The email the crawler read reaches the lead");
   ok("…which the playbook route returns, null when none", /email: mine\.email \|\| null/.test(route));
   const copyBtn = decomment(read("app/components/sales/PublishedEmail.js"));
   ok("…and the control renders nothing for no address", /if \(!email\) return null;/.test(copyBtn) && /navigator\.clipboard\.writeText\(email\)/.test(copyBtn));
-  for (const k of ["emailFromSiteLink", "emailFromSiteText", "copyEmail", "copy", "copied"]) ok(`app.salesCall.${k} is in the catalogue nine times`, timesInCatalogue(`app.salesCall.${k}`) === 9);
+  for (const k of ["emailFromSiteLink", "emailFromSiteText", "copyEmail", "copy", "copied"]) ok(`app.salesCall.${k} is in the catalogue ten times`, timesInCatalogue(`app.salesCall.${k}`) === 10);
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -291,7 +291,7 @@ section("5. Three next steps — demo, sent to sign up, walkthrough — and the 
   ok("linked and complete: allowed", walkthroughGate({ lead: { id: "l", convertedCompanyId: "c" }, onboarding: steps(3) }).allowed === true);
   ok("onboardingProgress counts, and names the open steps", (() => { const p = onboardingProgress(steps(1)); return p.done === 1 && p.total === 3 && p.complete === false && p.open.join(",") === "pricing,payments"; })());
   ok("…and is null with nothing to count, never 0 of 0", onboardingProgress(null) === null);
-  for (const k of ["no_lead", "not_linked", "onboarding_incomplete", "no_email", "no_slot"]) ok(`the refusal ${k} is in the catalogue nine times`, timesInCatalogue(`app.salesCall.walkthroughRefusal.${k}`) === 9);
+  for (const k of ["no_lead", "not_linked", "onboarding_incomplete", "no_email", "no_slot"]) ok(`the refusal ${k} is in the catalogue ten times`, timesInCatalogue(`app.salesCall.walkthroughRefusal.${k}`) === 10);
 
   // The specialist's hour: two consecutive slots on one host.
   const win = (dayOfWeek, startTime, endTime) => ({ adminId: "a", dayOfWeek, startTime, endTime, timezone: DEMO_TZ });
@@ -347,9 +347,9 @@ section("5. Three next steps — demo, sent to sign up, walkthrough — and the 
   ok("the lead card prints the setup count", /data-testid="lead-onboarding-progress"/.test(read("app/sales/leads/[id]/page.js")) && /onboardingProgress", \{ done: data\.linkedCompany\.onboarding\.done/.test(read("app/sales/leads/[id]/page.js")));
   ok("the calendar names the kind on the chip", /app\.salesCal\.demo/.test(read("app/sales/calendar/page.js")) && /app\.salesCal\.walkthrough/.test(read("app/sales/calendar/page.js")));
   for (const k of ["nextStepHeading", "bookDemo", "sentToSignup", "signupSentAlready", "signupSentDone", "bookWalkthrough", "walkthroughAfterSetup", "walkthroughAvailable", "walkthroughPick", "walkthroughNoSlots", "walkthroughConfirm", "walkthroughBooked", "demoBooked", "inviteSent", "inviteNotSent", "nextStepNeedsLead", "onboardingProgress", "onboardingComplete", "onboardingOpenSteps"]) {
-    ok(`app.salesCall.${k} is in the catalogue nine times`, timesInCatalogue(`app.salesCall.${k}`) === 9, timesInCatalogue(`app.salesCall.${k}`));
+    ok(`app.salesCall.${k} is in the catalogue ten times`, timesInCatalogue(`app.salesCall.${k}`) === 10, timesInCatalogue(`app.salesCall.${k}`));
   }
-  for (const k of ["demo", "walkthrough", "titlePlaceholderDemo"]) ok(`app.salesCal.${k} is in the catalogue nine times`, timesInCatalogue(`app.salesCal.${k}`) === 9);
+  for (const k of ["demo", "walkthrough", "titlePlaceholderDemo"]) ok(`app.salesCal.${k} is in the catalogue ten times`, timesInCatalogue(`app.salesCal.${k}`) === 10);
 }
 
 // ═══════════════════════════════════════════════════════════════════════════

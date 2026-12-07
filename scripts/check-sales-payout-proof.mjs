@@ -436,7 +436,7 @@ section("9. Pay is money, Settings is the rest");
   ok("the push test opens Settings, where the switch lives", /testUrl: "\/sales\/settings"/.test(read("app/api/sales/push-subscription/route.js")));
   const msgs = read("app/i18n/appMessages.js");
   for (const key of ["app.salesPortal.navSettings", "app.salesSettings.title", "app.salesSettings.intro", "app.salesTour.settingsTitle", "app.salesTour.settingsBody", "app.salesPay.weekPaidVia", "app.salesPay.viewReceipt", "app.salesPay.paymentReference"]) {
-    ok(`${key} is in all nine catalogues`, (msgs.match(new RegExp(`"${key.replace(/\./g, "\\.")}": `, "g")) || []).length === 9);
+    ok(`${key} is in all ten catalogues`, (msgs.match(new RegExp(`"${key.replace(/\./g, "\\.")}": `, "g")) || []).length === 10);
   }
   ok("the manual no longer sends a rep to Pay for the language pickers", ["docs/sales/manual/content.en.js", "docs/sales/manual/content.fr.js", "docs/sales/manual/content.es.js"].every((p) => /navSettings/.test(read(p))));
 }

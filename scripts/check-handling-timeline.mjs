@@ -15,7 +15,7 @@
 //   3. What a viewer may not see does not leave the builder: no cost without
 //      the cost rung, no phone or email in a proposal or a reason without the
 //      client rung.
-//   4. Every sentence it can emit exists in all nine languages, and every
+//   4. Every sentence it can emit exists in all ten languages, and every
 //      routing kind and stop reason the AI team can record has one.
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -458,7 +458,7 @@ test("every stop reason decide.js and respond.js can write has a sentence", () =
   }
 });
 
-test("every key, reason, argument label and step kind exists in all nine languages", () => {
+test("every key, reason, argument label and step kind exists in all ten languages", () => {
   const argFields = new Set(SAFE_ARG_FIELDS);
   for (const def of ALL_TOOL_DEFINITIONS) for (const f of Object.keys(def.input_schema?.properties || {})) if (f !== "slot_id") argFields.add(f);
   const keys = [
@@ -472,7 +472,7 @@ test("every key, reason, argument label and step kind exists in all nine languag
     ...["book", "price", "problem", "other"].map((i) => `app.aiEmployee.intent.${i}`),
   ];
   const langs = Object.keys(APP_MESSAGES);
-  assert.equal(langs.length, 9);
+  assert.equal(langs.length, 10);
   for (const lang of langs) {
     for (const key of keys) {
       const value = APP_MESSAGES[lang][key];

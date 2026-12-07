@@ -591,7 +591,7 @@ section("9. The route: verifies the RAW body before parsing, denies when unset, 
   const messages = readFileSync(join(ROOT, "app/i18n/appMessages.js"), "utf8");
   for (const key of ["app.salesText.attachmentNotStored", "app.salesText.attachmentFallbackName", "app.salesText.copyInMailbox"]) {
     const n = messages.split(`"${key}"`).length - 1;
-    ok(`${key} is in all nine languages`, n === 9, n);
+    ok(`${key} is in all ten languages`, n === 10, n);
   }
 }
 

@@ -87,7 +87,7 @@ const ru = {
     workingsTitle: "Как была рассчитана эта цена",
     workMeasured:
       "Измеренная площадь крыши: {area} sq ft, то есть {squares} squares (1 square = 100 sq ft).",
-    workMaterial: "{material}: {squares} squares × {rate}",
+    workMaterial: "{material}: {squares} кв. × {rate}",
     workTearOff:
       "Демонтаж старого покрытия: {layers} × {squares} squares × {rate}",
     workPitch: "Крутая крыша ({rise}/12): +{pct}",
