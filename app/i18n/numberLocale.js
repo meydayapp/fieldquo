@@ -29,6 +29,10 @@ const NUMBER_LOCALES = {
   de: "de-DE",
   it: "it-IT",
   zh: "zh-CN",
+  // Russian groups with a space and decimates with a comma (1 250,00), so
+  // en-CA would have punctuated every figure on a Russian interface the
+  // English way — the same wrong answer the de/it/zh note above records.
+  ru: "ru-RU",
 };
 
 export function numberLocaleFor(language) {

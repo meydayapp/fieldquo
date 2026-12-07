@@ -70,8 +70,9 @@ import tl from "./tl.js";
 import de from "./de.js";
 import zh from "./zh.js";
 import it from "./it.js";
+import ru from "./ru.js";
 
-export const PRODUCT_PAGE_MESSAGES = { en, fr, es, uk, pa, tl, de, zh, it };
+export const PRODUCT_PAGE_MESSAGES = { en, fr, es, uk, pa, tl, de, zh, it, ru };
 
 /** Every key English carries — the list the coverage check holds the rest to. */
 export const PRODUCT_PAGE_MESSAGE_KEYS = Object.keys(en);

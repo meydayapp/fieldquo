@@ -23,6 +23,7 @@ import { SAVINGS_PAGE_TL } from "./tl.js";
 import { SAVINGS_PAGE_DE } from "./de.js";
 import { SAVINGS_PAGE_ZH } from "./zh.js";
 import { SAVINGS_PAGE_IT } from "./it.js";
+import { SAVINGS_PAGE_RU } from "./ru.js";
 
 export const SAVINGS_PAGE_MESSAGES = {
   en: SAVINGS_PAGE_EN,
@@ -34,6 +35,7 @@ export const SAVINGS_PAGE_MESSAGES = {
   de: SAVINGS_PAGE_DE,
   zh: SAVINGS_PAGE_ZH,
   it: SAVINGS_PAGE_IT,
+  ru: SAVINGS_PAGE_RU,
 };
 
 export default SAVINGS_PAGE_MESSAGES;

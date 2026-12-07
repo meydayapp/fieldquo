@@ -45,8 +45,9 @@ import tl from "./tl.js";
 import de from "./de.js";
 import zh from "./zh.js";
 import it from "./it.js";
+import ru from "./ru.js";
 
-export const COMPARE_PAGE_MESSAGES = { en, fr, es, uk, pa, tl, de, zh, it };
+export const COMPARE_PAGE_MESSAGES = { en, fr, es, uk, pa, tl, de, zh, it, ru };
 
 /** Every key the English source defines — what the coverage check measures. */
 export const COMPARE_PAGE_KEYS = Object.keys(en);

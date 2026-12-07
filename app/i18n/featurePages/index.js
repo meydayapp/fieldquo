@@ -115,13 +115,14 @@ import tl from "./tl.js";
 import de from "./de.js";
 import zh from "./zh.js";
 import it from "./it.js";
+import ru from "./ru.js";
 
 // Extensions included on purpose, and relative rather than "@/": this module is
 // reached by scripts/check-translations.mjs under plain node, whose ESM
 // resolver has neither the bundler's alias map nor its extension guessing. The
 // same reasoning is spelled out on the import in appMessages.js, where leaving
 // it off silently broke the coverage gate.
-export const FEATURE_PAGE_MESSAGES = { en, fr, es, uk, pa, tl, de, zh, it };
+export const FEATURE_PAGE_MESSAGES = { en, fr, es, uk, pa, tl, de, zh, it, ru };
 
 /** Every key English carries — the list the coverage check holds the rest to. */
 export const FEATURE_PAGE_MESSAGE_KEYS = Object.keys(en);
