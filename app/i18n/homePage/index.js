@@ -17,6 +17,7 @@ import { HOME_PAGE_PA } from "./pa.js";
 import { HOME_PAGE_TL } from "./tl.js";
 import { HOME_PAGE_DE } from "./de.js";
 import { HOME_PAGE_ZH } from "./zh.js";
+import { HOME_PAGE_KO } from "./ko.js";
 import { HOME_PAGE_IT } from "./it.js";
 
 export const HOME_PAGE_MESSAGES = {
@@ -28,6 +29,7 @@ export const HOME_PAGE_MESSAGES = {
   tl: HOME_PAGE_TL,
   de: HOME_PAGE_DE,
   zh: HOME_PAGE_ZH,
+  ko: HOME_PAGE_KO,
   it: HOME_PAGE_IT,
 };
 

@@ -129,6 +129,12 @@ const FLOORS = {
   tl: { keys: 5559, complete: true }, // completed 2026-09-25: every English key translated
   de: { keys: 4965, complete: true },
   zh: { keys: 4965, complete: true },
+  // Recorded at the full catalogue rather than the 4,965 the older languages
+  // carry, because ko was written in one pass against today's English and was
+  // complete the day it landed — a lower number would be a ratchet set below
+  // where the language already is, which is the one thing this table must not
+  // be. completed 2026-12-07: every English key translated.
+  ko: { keys: 19142, complete: true },
   it: { keys: 4965, complete: true },
 };
 
@@ -152,6 +158,16 @@ const SHARED_LITERALS = new Set([
   // translating it ("App de efectivo") would name something that doesn't
   // exist. Flagged as an echo in all eight blocks before it was listed here.
   "Cash App",
+  // The whole value of app.workEmail.provider.google, which is three Google
+  // product names and nothing else. Listed in full because this set is tested
+  // against the WHOLE string, not against the segments the rule below splits
+  // out — a "Google Workspace" entry here would look right and do nothing.
+  //
+  // zh escapes this without the hatch only because Chinese punctuates the
+  // brackets and comma in fullwidth, so its value is not byte-identical to
+  // English. Korean uses the same ASCII punctuation English does, so the
+  // correct Korean rendering IS the English one.
+  "Google (Gmail, Google Workspace)",
 ]);
 
 // ── The echo test ──────────────────────────────────────────────────────────

@@ -1,9 +1,22 @@
-// scripts/check-zh-pdf-charset.mjs
+// scripts/check-cjk-pdf-charset.mjs
 //
-//   npm run check:zh-pdf-charset
+//   npm run check:cjk-pdf-charset
 //
-// Every Chinese character that can reach a PDF must be inside the bundled
-// Noto Sans SC subset, or it prints as a blank box on a homeowner's quote.
+// Every CJK character that can reach a PDF must be inside the bundled font
+// subset, or it prints as a blank box on a homeowner's quote.
+//
+// Both bundled CJK faces are national-standard subsets, not whole fonts:
+//
+//   Chinese   Noto Sans SC, GB 2312 level 1   3,755 of 20,992 ideographs
+//   Korean    Noto Sans KR, KS X 1001         2,350 of 11,172 syllables
+//
+// Each covers essentially all running prose in its language and misses the
+// rare tail — an unusual given name, a loanword transcription, a classical
+// form. That trade is argued in scripts/build-pdf-fonts.mjs. This file is what
+// stops the trade being paid by a customer: a translator reaching for a
+// correct but rare character writes something that renders as an empty
+// rectangle, and nothing else in the repo notices, because the string is
+// present, the key is there and every coverage measure reads 100%.
 //
 // ── Why this is separate from check-pdf-fonts.mjs ──────────────────────────
 //
@@ -44,6 +57,8 @@
 import { readFileSync } from "node:fs";
 import { NOTO_SANS_SC_REGULAR } from "@/lib/documents/fonts/notoSansScRegular";
 import { NOTO_SANS_SC_BOLD } from "@/lib/documents/fonts/notoSansScBold";
+import { NOTO_SANS_BOLD } from "@/lib/documents/fonts/notoSansBold";
+import { NOTO_SANS_KR_BOLD } from "@/lib/documents/fonts/notoSansKrBold";
 import { NOTO_SANS_KR_REGULAR } from "@/lib/documents/fonts/notoSansKrRegular";
 import { NOTO_SANS_REGULAR } from "@/lib/documents/fonts/notoSansRegular";
 import { DOCUMENT_LABELS } from "@/lib/i18n/documentLabels";
@@ -121,7 +136,16 @@ const regular = new Set([
   ...cmapCodePoints(bytes(NOTO_SANS_KR_REGULAR)),
   ...cmapCodePoints(bytes(NOTO_SANS_SC_REGULAR)),
 ]);
-const bold = cmapCodePoints(bytes(NOTO_SANS_SC_BOLD));
+// Every BOLD face in the chain, not just the Chinese one. This read only
+// NOTO_SANS_SC_BOLD and so would have passed a Korean heading whose syllable
+// the Korean bold face lacks — headings are drawn bold, and the bold file is
+// a separately generated subset, so "the regular face has it" is not the
+// question being asked here.
+const bold = new Set([
+  ...cmapCodePoints(bytes(NOTO_SANS_BOLD)),
+  ...cmapCodePoints(bytes(NOTO_SANS_SC_BOLD)),
+  ...cmapCodePoints(bytes(NOTO_SANS_KR_BOLD)),
+]);
 
 let fail = 0;
 const ok = (cond, msg, detail) => {
@@ -162,42 +186,58 @@ const flat = (obj, prefix = "") =>
       : [[`${prefix}${k}`, Array.isArray(v) ? v.join(" ") : String(v)]],
   );
 
-console.log("\nChinese text that can reach a PDF, against the embedded cmaps\n");
+// ── The tables, per language ──────────────────────────────────────────────
+//
+// A list rather than a rule, because nothing about a module's NAME says
+// whether a PDF section draws it — `reviewQrCopy` is drawn at 9pt on an
+// invoice footer, and that was found by reading FooterSection, not by
+// guessing. When a section starts drawing a new catalogue, it belongs here.
+const TABLES = [
+  ["documentLabels", DOCUMENT_LABELS, "quote and invoice furniture"],
+  ["clientDocCopy", CLIENT_DOC_COPY, "the waiver PDF, lib/waivers/pdf.js"],
+  ["reviewQrCopy", REVIEW_QR_COPY, "`enjoyed`, on the invoice footer"],
+  ["offlineMethods", OFFLINE_METHOD_COPY, 'the "How to pay" block'],
+  ["offlineDiscount", OFFLINE_DISCOUNT_COPY, "`invoiceNote`, same section"],
+];
 
-sweep("documentLabels.zh", flat(DOCUMENT_LABELS.zh || {}), regular);
-sweep("documentLabels.zh (bold face)", flat(DOCUMENT_LABELS.zh || {}), new Set([...bold, ...cmapCodePoints(bytes(NOTO_SANS_REGULAR))]));
-sweep("clientDocCopy.zh", flat(CLIENT_DOC_COPY.zh || {}), regular);
-sweep("reviewQrCopy.zh", flat(REVIEW_QR_COPY.zh || {}), regular);
-sweep("offlineMethods.zh", flat(OFFLINE_METHOD_COPY.zh || {}), regular);
-sweep("offlineDiscount.zh", flat(OFFLINE_DISCOUNT_COPY.zh || {}), regular);
+const HAN = /[\u4e00-\u9fff]/;
+const HANGUL = /[\uac00-\ud7a3]/;
+const LANGS = [
+  ["zh", HAN, "Han"],
+  ["ko", HANGUL, "Hangul"],
+];
 
-// The sweeps above read the whole blocks, so they also prove the blocks are
-// there. What they cannot prove is that the text is CHINESE: an untranslated
-// block copied from English is all Latin, every character is drawable, and
-// every sweep passes. scripts/check-language-completeness.mjs owns key-for-key
-// completeness; this asserts the thing a font check is uniquely placed to see.
-for (const [name, table] of [["documentLabels", DOCUMENT_LABELS], ["clientDocCopy", CLIENT_DOC_COPY]]) {
-  const strings = flat(table.zh || {});
-  const han = strings.filter(([, v]) => /[\u4e00-\u9fff]/.test(v)).length;
-  ok(
-    han > strings.length / 2,
-    `${name}.zh is actually written in Chinese (${han} of ${strings.length} strings carry Han)`,
-    han,
-  );
+for (const [lang, script, scriptName] of LANGS) {
+  console.log(`\n${lang}: text that can reach a PDF, against the embedded cmaps\n`);
+  for (const [name, table, where] of TABLES) {
+    sweep(`${name}.${lang} (${where})`, flat(table[lang] || {}), regular);
+  }
+  sweep(`documentLabels.${lang} (bold faces)`, flat(DOCUMENT_LABELS[lang] || {}), bold);
+
+  // The sweeps above prove the blocks are there. What they cannot prove is
+  // that the text is in the right SCRIPT: an untranslated block copied from
+  // English is all Latin, every character is drawable, and every sweep passes.
+  for (const [name, table] of [["documentLabels", DOCUMENT_LABELS], ["clientDocCopy", CLIENT_DOC_COPY]]) {
+    const strings = flat(table[lang] || {});
+    const hits = strings.filter(([, v]) => script.test(v)).length;
+    ok(
+      hits > strings.length / 2,
+      `${name}.${lang} is actually written in ${scriptName} (${hits} of ${strings.length} strings)`,
+      hits,
+    );
+  }
+
+  // serviceContent.<lang>.js prints into a quote's scope section.
+  let sc = null;
+  try {
+    sc = await import(`../lib/documents/serviceContent.${lang}.js`);
+  } catch (e) {
+    ok(false, `lib/documents/serviceContent.${lang}.js exists`, `${e.message} — ${lang} is an offered document language, so the scope section of its quotes has no catalogue behind it`);
+  }
+  for (const [name, value] of Object.entries(sc || {})) {
+    if (value && typeof value === "object") sweep(`serviceContent.${lang} ${name}`, flat(value), regular);
+  }
 }
 
-// serviceContent.zh is printed into the scope section of a real quote, so its
-// prose is as client-facing as a label. Read as a module rather than through
-// resolveServiceContent, which would need a company row.
-let sc = null;
-try {
-  sc = await import("../lib/documents/serviceContent.zh.js");
-} catch (e) {
-  ok(false, "lib/documents/serviceContent.zh.js exists", `${e.message} — Chinese is an offered document language, so the scope section of a Chinese quote has no catalogue behind it`);
-}
-for (const [name, value] of Object.entries(sc || {})) {
-  if (value && typeof value === "object") sweep(`serviceContent.zh ${name}`, flat(value), regular);
-}
-
-console.log(`\n${fail === 0 ? "check:zh-pdf-charset passed" : `check:zh-pdf-charset FAILED — ${fail}`}`);
+console.log(`\n${fail === 0 ? "check:cjk-pdf-charset passed" : `check:cjk-pdf-charset FAILED — ${fail}`}`);
 process.exit(fail ? 1 : 0);

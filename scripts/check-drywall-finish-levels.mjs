@@ -25,7 +25,7 @@
 //   F. Templates: the book owns the board — a template line keyed to a board
 //      figure is held back in either order of adding, a company's own single
 //      service owns its group, and a template line is never touched.
-//   G. The client's document names the chosen level in all eight languages;
+//   G. The client's document names the chosen level in every language;
 //      an old value or none prints exactly what no answer prints.
 //   H. The public self-quote field: the question and six strings, no price,
 //      no rate, no tier, none of the staff-side keys.
@@ -390,7 +390,15 @@ section("F. The book owns the board; a template cannot bill it twice");
 section("G. Document text");
 
 const cats = presetCatalogues();
-ok("eight document languages carry a finish catalogue", LANGUAGE_CODES.every((l) => cats[l]?.drywallFinish?.levels) && Object.keys(cats).length === 8, Object.keys(cats));
+// Counted off LANGUAGE_CODES, not a literal. This said `=== 8` and went stale
+// the moment a ninth document language was added, which turns "a language was
+// added" into a failure that looks identical to "a catalogue is missing".
+// check-service-content-languages.mjs had the same bug and the same fix.
+ok(
+  `the ${LANGUAGE_CODES.length} document languages carry a finish catalogue`,
+  LANGUAGE_CODES.every((l) => cats[l]?.drywallFinish?.levels) && Object.keys(cats).length === LANGUAGE_CODES.length,
+  Object.keys(cats),
+);
 const ENGLISH = /\b(the|and|with|your|we|is|are|of)\b/i;
 const SCRIPT = { uk: /[Ѐ-ӿ]/, pa: /[਀-੿]/ };
 for (const lang of LANGUAGE_CODES) {

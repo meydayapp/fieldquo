@@ -16,9 +16,10 @@ import pa from "./pa";
 import tl from "./tl";
 import de from "./de";
 import zh from "./zh";
+import ko from "./ko";
 import it from "./it";
 
-export const INDUSTRY_MESSAGES = { en, fr, es, uk, pa, tl, de, zh, it };
+export const INDUSTRY_MESSAGES = { en, fr, es, uk, pa, tl, de, zh, ko, it };
 
 /**
  * Resolves industry page content for a language, falling back field by field

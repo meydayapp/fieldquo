@@ -1,6 +1,6 @@
 // app/i18n/languages.js
 //
-// The languages FieldQuo supports, and why these nine.
+// The languages FieldQuo supports, and why these ten.
 //
 // English and French are Canada's official languages — non-negotiable.
 // Spanish is the largest non-English language in the US by an enormous
@@ -50,6 +50,26 @@ export const LANGUAGES = [
   // renders as a blank box. Offering zh-Hant means another catalogue and
   // another 3 MB face, and nobody has asked for one.
   { code: "zh", label: "中", name: "Chinese", nativeName: "简体中文", dir: "ltr" },
+  // ── Korean, offered 2026-12-07, the day after the Han face landed ────────
+  //
+  // Korean was the inverse of Chinese. The FONT was never the blocker — a Noto
+  // Sans KR subset went into lib/documents/pdfFont.js weeks earlier and has
+  // been drawing client names on English quotes ever since, because a homeowner
+  // called 김민준 needs his name rendered whatever language the document is in.
+  // What was missing was the words: there was no `ko` object in appMessages.js
+  // at all, and no ko block in any of the document tables.
+  //
+  // Some of it existed and could not be reached. app/i18n/featurePages/ko.js,
+  // industries/ko.js, comparePages/ko.js and homePage/ko.js had sat on main for
+  // weeks with no index.js importing them, and productPages/ko.js was committed
+  // EMPTY. Those are wired up now, and the marketing base came off the parked
+  // branch wip/i18n-ko-pt-ru-20261103 rather than being rewritten.
+  //
+  // Like Chinese, the bundled face is a national-standard subset (KS X 1001,
+  // 2,350 of Hangul's 11,172 syllables), so a rare syllable renders as a blank
+  // box rather than mojibake. scripts/check-cjk-pdf-charset.mjs holds every
+  // PDF-bound Korean string to it.
+  { code: "ko", label: "한", name: "Korean", nativeName: "한국어", dir: "ltr" },
 ];
 
 export const LANGUAGE_CODES = LANGUAGES.map((l) => l.code);

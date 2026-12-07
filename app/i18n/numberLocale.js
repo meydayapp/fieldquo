@@ -29,6 +29,7 @@ const NUMBER_LOCALES = {
   de: "de-DE",
   it: "it-IT",
   zh: "zh-CN",
+  ko: "ko-KR",
 };
 
 export function numberLocaleFor(language) {

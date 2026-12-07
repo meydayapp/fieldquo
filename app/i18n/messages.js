@@ -4324,6 +4324,510 @@ const zh = {
   "auth.aside.trades": "为 {count} 个工种打造，从油漆到屋顶。",
 };
 
+const ko = {
+  // ── Korean, the marketing site's core catalogue ───────────────────────────
+  //
+  // Lifted from app/i18n/marketingBase/ko.js on the parked branch
+  // wip/i18n-ko-pt-ru-20261103 (commit 7aea9b4), where it was written in
+  // October 2026 and then stranded: that branch also refactored these base
+  // blocks into a marketingBase/ directory, and the refactor never landed, so
+  // the Korean sat in a file this file does not import. Reused rather than
+  // rewritten — it covered 407 of the 408 English keys, and the one it missed
+  // is marked below.
+  //
+  // Not reviewed by a native speaker; ko is in APP_REVIEW_PENDING for that
+  // reason, the same standing es, uk, pa, tl, de, zh and it have.
+  // Added after wip/i18n-ko-pt-ru-20261103 was parked, so it is the one key in
+  // this block that did not come from that branch.
+  "feature.marketing_spend.limits":
+    "캠페인별 리드당 비용은 Meta 리드 양식을 통해 들어온 문의만 반영합니다. 그 외 모든 채널 — 그리고 광고를 보고 전화한 집주인 — 은 여전히 전체에 뭉뚱그려 집계됩니다. 그 지출과 그 문의를 연결해 주는 것이 없기 때문입니다.",
+
+  "nav.features": "기능",
+  "nav.product": "제품",
+  "nav.pricing": "요금제",
+  "pricing.group.winning": "작업 수주",
+  "pricing.group.doing": "작업 수행",
+  "pricing.group.paid": "결제 받기",
+  "pricing.group.running": "비즈니스 운영",
+  "pricing.includedTitle": "전부 모든 요금제에 들어 있습니다",
+  "pricing.includedBody":
+    "작업 원가 계산을 열어주는 등급도, AI를 쓰려고 올려야 하는 요금제도, 결제를 받기 위한 추가 상품도 없습니다. 요금제의 차이는 몇 명이 함께 쓰는지뿐이며, 그 외에는 없습니다.",
+  "pricing.includedMore": "여기까지는 간단히 추린 목록입니다. FieldQuo가 하는 일 전체 보기 →",
+  "nav.allFeatures": "전체 기능",
+  "nav.compare": "비교",
+  "nav.savings": "절감액",
+  "nav.glossary": "업계 용어집",
+  "product.allFeatures.label": "전체 기능",
+  "product.allFeatures.desc": "FieldQuo의 모든 기능과 그것이 해주는 일",
+  "product.compare.label": "비교",
+  "product.compare.desc":
+    "FieldQuo와 Jobber, Housecall Pro, ServiceTitan, Projul 비교",
+  "nav.industries": "업종",
+  "nav.resources": "자료",
+  "nav.contact": "문의",
+  "nav.login": "로그인",
+  "nav.signup": "무료 체험 시작하기",
+  "nav.dashboard": "대시보드로 이동",
+  "product.quoting.label": "견적 및 청구",
+  "product.quoting.description": "몇 분 안에 깔끔한 견적서를 만들어 보내세요",
+  "product.scheduling.label": "일정 관리 및 배차",
+  "product.scheduling.description": "Calendly 방식의 예약, 방문 일정, 작업 배정",
+  "product.team.label": "팀 및 급여",
+  "product.team.description": "근무 시간표, 외주 인력 지급, 역할별 권한",
+  "product.analytics.label": "분석 및 AI",
+  "product.analytics.description": "내 숫자를 알고, 그것으로 무엇을 할지 알아보세요",
+  "hero.title": "현장 서비스 팀을 위한 견적, 청구서, 일정 관리",
+  "hero.subtitle": "현장에서 견적을 만들어 집 앞을 떠나기 전에 보내고, 아무도 독촉하지 않고 결제를 받으세요.",
+  "hero.cta": "무료 체험 시작하기",
+  "home.closing.title": "첫 견적을 보낼 준비가 되셨나요?",
+  "hero.ctaSecondary": "작동 방식 보기",
+  "hero.emailPlaceholder": "you@yourcompany.com",
+  "hero.requestDemo": "데모 요청하기",
+  "hero.demo.title": "30분 데모 예약하기",
+  "hero.demo.openCta": "데모 또는 전화 상담 예약하기",
+  "hero.demo.openHint": "슬라이드 없이, 실제 화면으로 30분. 번호를 남겨주시면 전화드립니다.",
+  "hero.demo.close": "닫기",
+  "hero.demo.modeSlot": "시간 선택",
+  "hero.demo.modeCallback": "전화 요청",
+  "hero.demo.phone": "전화번호",
+  "hero.demo.whenBest": "연락받기 편한 시간 (선택)",
+  "hero.demo.requestCallback": "전화 요청하기",
+  "hero.demo.callbackSent": "접수되었습니다 — 곧 전화드리겠습니다.",
+  "hero.demo.callbackBody":
+    "{phone}으로 전화드립니다. 연결이 되지 않으면 {email}로 이메일을 보내드립니다.",
+  "hero.demo.subtitle": "시간을 선택하시면 FieldQuo를 실시간으로 함께 살펴보겠습니다.",
+  "hero.demo.loading": "시간을 불러오는 중…",
+  "hero.demo.noSlots":
+    "지금은 열려 있는 시간이 없습니다 — hello@fieldquo.com으로 메일 주시면 시간을 맞춰 드리겠습니다.",
+  "hero.demo.name": "성명",
+  "hero.demo.email": "업무용 이메일",
+  "hero.demo.company": "회사 (선택)",
+  "hero.demo.pickSlot": "위에서 시간을 선택하세요",
+  "hero.demo.confirmWithTime": "{time} 확정",
+  "hero.demo.confirmedTitle": "예약이 완료되었습니다!",
+  "hero.demo.confirmedBody": "{email}에서 캘린더 초대를 확인하세요. {when}에 뵙겠습니다.",
+  "hero.demo.genericError": "문제가 발생했습니다 — 다시 시도해 주세요.",
+  "hero.sending": "보내는 중…",
+  "hero.demoThanks": "감사합니다 — 데모 일정을 잡기 위해 곧 연락드리겠습니다.",
+  "hero.tabs.quotes.label": "견적",
+  "hero.tabs.quotes.headline": "몇 시간이 아니라 몇 분 만에 깔끔한 견적서를 보내세요",
+  "hero.tabs.quotes.body":
+    "직접 정한 가격, 서비스 분류, 사진으로 견적을 만들면 고객이 온라인에서 승인합니다. 주고받을 일이 없습니다.",
+  "hero.tabs.quotes.alt": "고객 집 앞에서 태블릿으로 견적을 만드는 시공업자와 그것을 자기 휴대폰으로 확인하는 고객",
+  "hero.tabs.scheduling.label": "일정 관리",
+  "hero.tabs.scheduling.headline": "고객이 내 웹사이트에서 바로 예약하게 하세요",
+  "hero.tabs.scheduling.body":
+    "실제 예약 가능 시간을 보여주고, 팀에서 적합한 사람을 배정하고, 자동으로 확정하는 예약 페이지입니다.",
+  "hero.tabs.scheduling.alt": "시공업체의 예약 페이지에서 휴대폰으로 방문 시간을 고르는 고객",
+  "hero.tabs.invoicing.label": "청구",
+  "hero.tabs.invoicing.headline": "아무도 독촉하지 않고 결제를 받으세요",
+  "hero.tabs.invoicing.body":
+    "승인된 견적을 클릭 한 번으로 청구서로 바꾸고, 고객이 받은 메일함에 도착한 그 자리에서 온라인으로 결제하게 하세요.",
+  "hero.tabs.invoicing.alt": "휴대폰으로 견적서를 읽는 고객, 화면 아래에 승인 버튼이 있다",
+  "hero.tabs.analytics.label": "분석",
+  "hero.tabs.analytics.headline": "감으로 매기기 전에 얼마를 받아야 하는지 아세요",
+  "hero.tabs.analytics.body":
+    "실제 간접비, 작업당 최저 가격, 같은 업종의 다른 업체와 비교한 내 위치를 확인하세요.",
+  "hero.tabs.analytics.alt": "작업당 원가, 최저 가격, 같은 업종 다른 업체와 비교한 평균 가격을 보여주는 대시보드",
+  "features.title": "작업을 해내는 데 필요한 모든 것",
+  "features.quotes.title": "몇 분 만에 끝나는 견적",
+  "features.quotes.body":
+    "직접 만든 가격표로 가격을 매기고, 사진을 넣고, 고객이 휴대폰에서 승인할 수 있는 견적을 보내세요.",
+  "features.invoices.title": "실제로 결제되는 청구서",
+  "features.invoices.body": "승인된 견적을 클릭 한 번으로 청구서로 바꾸고, 카드 결제를 받고, 미수금을 확인하세요.",
+  "features.scheduling.title": "흔들리지 않는 일정 관리",
+  "features.scheduling.body":
+    "작업을 예약하고, 팀을 배정하고, 고객이 실제 예약 가능 시간에서 시간을 고르게 하세요.",
+  "features.followups.title": "알아서 돌아가는 후속 연락",
+  "features.followups.body": "답이 없는 견적과 기한이 지난 청구서는 내가 쓴 문구로 자동으로 독촉됩니다.",
+  "pricing.title": "간단하고 투명한 요금제",
+  "pricing.subtitle": "모든 요금제에 견적, 청구, 일정 관리가 들어 있습니다. 팀 규모에 맞는 요금제를 선택하세요.",
+  "pricing.month": "/월",
+  "pricing.cta": "무료 체험 시작하기",
+  "pricing.empty": "요금제를 확정하는 중입니다 — 잠시 후 다시 확인해 주시거나, 선공개 요금을 문의해 주세요.",
+  "contact.title": "문의하기",
+  "contact.subtitle": "제품, 요금, 데이터 이전에 관한 질문을 받습니다.",
+  "contact.name": "성명",
+  "contact.email": "이메일",
+  "contact.message": "메시지",
+  "contact.send": "메시지 보내기",
+  "contact.sending": "보내는 중…",
+  "contact.sent": "감사합니다 — 곧 연락드리겠습니다.",
+  "contact.error": "문제가 발생했습니다. 다시 시도하시거나 저희에게 직접 이메일을 보내주세요.",
+  "booking.work.serviceLabel": "어떤 작업인가요?",
+  "booking.work.serviceUnsure": "아직 모르겠습니다",
+  "booking.work.notesLabel": "미리 알아야 할 것이 있나요?",
+  "booking.work.notesPlaceholder":
+    "어떤 작업이 필요한지, 대략 규모가 어느 정도인지, 작업 장소까지 들어가는 데 특별한 점이 있는지…",
+  "booking.work.notesHint": "선택 사항입니다 — 알려주시면 준비해서 방문합니다.",
+  "booking.mode.howTitle": "어떤 방식으로 만나시겠어요?",
+  "booking.mode.whereTitle": "어디로 가면 되나요?",
+  "booking.mode.addressHint":
+    "현장 방문에 필요합니다 — 그리고 시간 안에 도착할 수 없는 시간대는 보이지 않게 됩니다.",
+  "booking.mode.addressHintPlain": "현장 방문에 필요합니다.",
+  "booking.mode.travelChecking": "이 주소로 갈 수 있는 시간을 확인하는 중…",
+  "booking.mode.travelApplied": "{address}에 시간 안에 도착할 수 있는 시간만 표시합니다.",
+  "booking.mode.travelNotFound":
+    "지도에서 그 주소를 찾지 못해 모든 시간을 표시했습니다. 예약하기 전에 주소를 확인해 주세요.",
+  "booking.mode.timeUnreachable": "이 주소에는 그 시간이 맞지 않습니다 — 시간 안에 도착할 수 없습니다.",
+  "booking.mode.pickAnotherTime": "다른 시간 선택",
+  "booking.mode.phoneToRing": "전화드릴 번호",
+  "booking.mode.phoneHint": "선택하신 시간에 이 번호로 전화드립니다.",
+  "booking.mode.feeWord": "예약 수수료",
+  "features.everything": "비즈니스에 필요한 모든 것을 한곳에",
+  "features.anyTrade": "모든 업종을 위해 만들었습니다",
+  "ai.badge": "FieldQuo AI",
+  "ai.title": "내 비즈니스에 물어보고 제대로 된 답을 받으세요",
+  "ai.body":
+    "FieldQuo AI는 일반적인 조언이 아니라 내 견적, 청구서, 비용을 읽습니다. 이번 달 견적 수주율이 어떤지, 지난달 자재가 더 저렴했는지 물어보면 실제 숫자에 근거한 답이 돌아옵니다.",
+  "ai.samples.pricing": "“지난 분기와 비교해 가격을 너무 낮게 매기고 있나요?”",
+  "ai.samples.topClients": "“올해 가장 많이 결제한 고객은 누구인가요?”",
+  "ai.samples.materials": "“지금 미리 사둘 자재가 있나요?”",
+  "ai.chat.question": "이번 달 견적 수주율은 어떤가요?",
+  "ai.chat.answer":
+    "견적 14건을 보내 6건이 승인되었습니다 — 수주율 43%로, 지난달 31%에서 올랐습니다. 페인팅 견적의 수주율이 가장 높습니다.",
+  "resources.title": "무료 자료",
+  "resources.help.description": "설정과 사용을 돕는 FieldQuo 가이드",
+  "resources.faq.description": "자주 받는 질문에 대한 간단한 답변",
+  "resources.contact.description": "사람이 직접 답변해 드립니다",
+  "pricing.popular": "가장 많이 선택",
+  "pricing.selected": "선택됨",
+  "pricing.firstMonth": "첫 14일",
+  "pricing.free": "무료",
+  "pricing.then": "이후",
+  "pricing.perMonthShort": "/월",
+  "pricing.seatsUnlimited": "직원 계정 무제한",
+  "pricing.seatsOne": "직원 계정 1개",
+  "pricing.seatsMany": "직원 계정 {count}개",
+  "pricing.rbacSeats": "관리자 계정 1개 + 권한 설정 사용자 {count}명",
+  "pricing.crewIncluded": "현장 인원 {count}명 포함 — 무료",
+  "pricing.custom.title": "인원이 더 필요하신가요? 맞춤 요금제를 만들어 보세요.",
+  "pricing.custom.body":
+    "사용자 {baseSeats}명을 넘으면 필요한 만큼 추가할 수 있습니다. 사용자를 하나 추가하면 현장 인원도 하나 함께 늘어나며, 요금은 사용자당 월 {seatPrice}로 위 단계와 같습니다.",
+  "pricing.custom.seats": "사용자",
+  "pricing.custom.quickPicks": "빠른 선택",
+  "pricing.custom.fewer": "한 명 줄이기",
+  "pricing.custom.more": "한 명 늘리기",
+  "pricing.custom.cap":
+    "사용자 {maxSeats}명, 현장 인원 {maxCrew}명까지 — 합쳐서 {maxPeople}명입니다. 그보다 큰 회사인가요?",
+  "pricing.custom.contact": "문의하기",
+  "pricing.custom.annual": "또는 연 {amount}, 1년 단위 청구",
+  "pricing.annualDeal.payMonths": "{paid}개월 치를 내고 12개월 사용 (월간 대비 {saves} 절약)",
+  "pricing.annualDeal.payOneMonth": "1개월 치를 내고 12개월 사용 (월간 대비 {saves} 절약)",
+  "pricing.annualDeal.saves": "월 요금 12개월분 대비 {saves}({percent}%) 절약",
+  "pricing.annualDeal.noDiscount": "연간 할인 없음 — 월 요금 12개월분과 같습니다",
+  "pricing.annualDeal.costsMore": "연간 할인 없음 — 월 요금 12개월분보다 {extra} 더 듭니다",
+  "pricing.annualDeal.noMonthly": "연간 전용 — 비교할 월 요금이 없습니다",
+  "pricing.annualDeal.none": "연간 옵션 없음",
+  "pricing.offer.perMonth": "월 {amount}",
+  "pricing.offer.regularPrice": "정가",
+  "pricing.offer.billedYearly": "1년에 한 번 {amount} 청구",
+  "pricing.offer.billedYearOne": "첫해에 {amount} 청구",
+  "pricing.offer.youSaveYear": "1년에 {amount} 절약",
+  "pricing.offer.youSaveYearOne": "첫해에 {amount} 절약",
+  "pricing.offer.firstYearThen": "첫 12개월 동안이며, 이후 연 {amount}",
+  "pricing.offer.firstMonthsThen": "첫 {months}개월 동안이며, 이후 월 {amount}",
+  "pricing.offer.firstMonthThen": "첫 달 동안이며, 이후 월 {amount}",
+  "pricing.offer.endsOn": "{date} 혜택 종료",
+  "pricing.offer.ribbon": "{percent}% 할인",
+  "pricing.offer.tabYear": "1년 약정",
+  "pricing.offer.tabSave": "{percent}% 절약",
+  "pricing.offer.tabSaveUpTo": "최대 {percent}% 절약",
+  "pricing.offer.tabMonthly": "월간",
+  "pricing.offer.withheld":
+    "{label} 가격은 새 요금제, 또는 갱신 시점부터 시작되는 변경에 적용됩니다. 오늘 바로 1년 요금제로 올리는 경우에는 적용되지 않습니다.",
+  "pricing.seatsOneIncluded": "사용자 1명 — 견적, 작업, 청구",
+  "pricing.seatsManyIncluded": "사용자 {count}명 — 견적, 작업, 청구",
+  "pricingPage.currencyBasis":
+    "가격은 한 가지입니다. 어떤 돈으로 청구되는지는 가입할 때 적는 사업장 주소에 따릅니다. 캐나다 회사는 캐나다 달러, 호주 회사는 호주 달러, 영국 회사는 영국 파운드, EU 회사는 유로, 그 밖의 모든 나라는 미국 달러로 청구되며, 어느 쪽이든 환산한 금액이 아니라 같은 숫자입니다.",
+  "pricingPage.currencyPicker": "가격 표시 통화",
+  "pricingPage.vatNote":
+    "파운드와 유로 가격은 VAT 전 금액입니다. VAT가 적용되는 곳에서는 결제 시 해당 국가의 세율로 더해지며, 유효한 VAT 번호를 입력하면 부과되지 않습니다.",
+  "pricing.fullAccess": "전체 이용 — 견적, 청구, 일정 관리, 분석",
+  "pricing.quoteLimit": "월 견적 최대 {count}건",
+  "pricing.aiIncluded": "AI 코파일럿 포함",
+  "faq.title": "자주 묻는 질문",
+  "faq.items.install.q": "따로 설치해야 하는 것이 있나요?",
+  "faq.items.install.a": "아니요 — FieldQuo는 브라우저에서 전부 돌아갑니다. 휴대폰에서도 접속할 수 있습니다.",
+  "faq.items.onlinePayment.q": "고객이 청구서를 온라인으로 결제할 수 있나요?",
+  "faq.items.onlinePayment.a":
+    "네. 본인 Stripe 계정을 연결하면 고객이 청구서 이메일에서 바로 결제할 수 있고, 대금은 곧바로 본인에게 들어옵니다.",
+  "faq.items.financing.q": "고객이 나눠서 결제할 수 있나요?",
+  "faq.items.financing.a":
+    "네, Stripe가 해당 사업자에게 이 기능을 열어주는 경우에 가능합니다. 설정 → 결제에서 할부 결제를 켜면 고객이 결제 단계에서 Klarna로 청구서를 나눠 낼 수 있고, Stripe가 해당 사업자를 승인한 곳에서만 Affirm도 가능합니다. 고객을 승인할지는 제공업체가 결정하며, 본인은 수수료를 뺀 전액을 평소 지급 일정에 따라 미리 받습니다(Affirm은 정산까지 영업일 기준 2일이 걸릴 수 있습니다).",
+  "faq.items.permissions.q": "직원이 무엇을 보고 무엇을 할 수 있는지 정할 수 있나요?",
+  "faq.items.permissions.a":
+    "네. 팀원마다 역할(직원, 감독자, 관리자)이 있고, 그 역할이 무엇을 만들고 배정하고 열어볼 수 있는지를 정합니다.",
+  "faq.items.trade.q": "제 업종이 목록에 없으면 어떻게 하나요?",
+  "faq.items.trade.a":
+    "FieldQuo는 시공이나 홈서비스 업종이라면 어디에나 쓸 수 있습니다. 업종과 상관없이 서비스 분류를 켜고 끄고, 가격은 직접 정할 수 있습니다.",
+  "faq.items.contract.q": "계약이나 장기 약정이 있나요?",
+  "faq.items.contract.a": "없습니다. 요금제는 월 단위이며 언제든 해지할 수 있습니다.",
+  "footer.product": "제품",
+  "footer.company": "회사",
+  "footer.legal": "법적 고지",
+  "footer.privacy": "개인정보",
+  "footer.terms": "이용약관",
+  "footer.security": "보안",
+  "footer.rights": "모든 권리 보유.",
+  "footer.tagline": "시공업체와 홈서비스 전문가를 위한 올인원 플랫폼 — 견적, 일정 관리, 청구, 결제를 한곳에서.",
+  "footer.links.help": "도움말 센터",
+  "footer.links.faq": "자주 묻는 질문",
+  "footer.links.blog": "블로그",
+  "footer.links.contact": "문의하기",
+  "footer.links.about": "소개",
+  "footer.links.careers": "채용",
+  "footer.links.privacy": "개인정보 처리방침",
+  "footer.links.terms": "서비스 이용약관",
+  "footer.links.security": "보안",
+  "theme.label": "테마",
+  "theme.light": "라이트",
+  "theme.dark": "다크",
+  "theme.system": "시스템 설정 따르기",
+  "pricingPage.title": "간단하고 투명한 요금제",
+  "pricingPage.subtitle":
+    "모든 요금제에 견적, 청구, 일정 관리가 들어 있습니다. 팀 규모에 맞는 요금제를 선택하세요.",
+  "pricingPage.perMonth": "/월",
+  "pricingPage.currencyNote":
+    "모든 가격은 {currency} 기준입니다. 청구 통화는 가입할 때 선택한 국가에 따라 정해집니다.",
+  "pricingPage.taxNote": "해당되는 세금은 별도입니다.",
+  "pricingPage.processingFees":
+    "결제 수납: 카드 결제는 건당 {card}, 캐나다 계좌 이체는 {debit}이며, 각 결제가 은행에 들어가기 전에 차감됩니다. 따로 청구되는 일은 없고, 결제 기능에 월 요금도 없습니다.",
+  "pricingPage.videoPosts":
+    "동영상 게시물: 모든 요금제에 월 {included}건이 포함됩니다. 동영상 팩은 월 {price}로 최대 {videos}건을 더 올릴 수 있고, 한 건당 길이는 {length}까지이며, 한 동영상을 Instagram, Facebook, TikTok에 올려도 한 건으로 계산됩니다.",
+  "pricingPage.emptyTitle": "요금제를 확정하는 중입니다 — 잠시 후 다시 확인해 주세요.",
+  "pricingPage.emptyCta": "선공개 요금 문의하기",
+  "notFound.title": "해당 페이지를 찾을 수 없습니다",
+  "notFound.body":
+    "링크가 깨졌거나 페이지가 옮겨졌을 수 있습니다. 긴 링크는 생각보다 자주 문자 메시지에서 중간이 잘립니다 — 주소 전체가 맞는지 확인해 보세요.",
+  "notFound.home": "홈으로 돌아가기",
+  "common.loading": "불러오는 중…",
+  "common.learnMore": "자세히 보기",
+  "common.getStarted": "시작하기",
+  "common.back": "뒤로",
+  "feature.leads.name": "리드 관리",
+  "feature.leads.summary":
+    "모든 문의를 하나의 목록에 모아 관심도 순으로 정리하고, 클릭 한 번으로 견적으로 바꿉니다.",
+  "feature.lead_form.name": "웹사이트용 문의 양식",
+  "feature.lead_form.summary":
+    "어떤 사이트에든 붙일 수 있는 양식입니다. 들어온 내용은 메일함이 아니라 리드 목록에 쌓입니다.",
+  "feature.quotes.name": "견적",
+  "feature.quotes.summary": "직접 정한 단가로 견적을 만들고, 방이나 공정별로 묶고, 사진을 넣습니다.",
+  "feature.priced_options.name": "기본·추천·최상 옵션",
+  "feature.priced_options.summary": "같은 작업을 세 가지 가격으로 보내고 고객이 원하는 것을 고르게 합니다.",
+  "feature.quote_send.name": "이메일로 견적 보내기",
+  "feature.quote_send.summary": "버튼 하나로 내 주소에서 PDF를 첨부해 고객의 언어로 견적을 메일로 보냅니다.",
+  "feature.quote_pdf.name": "내 색상을 입힌 견적 PDF",
+  "feature.quote_pdf.summary":
+    "내 로고와 브랜드 색상이 들어간 PDF입니다. 어디에도 FieldQuo라고 적혀 있지 않습니다.",
+  "feature.online_approval.name": "고객이 온라인에서 승인하고 서명",
+  "feature.online_approval.summary":
+    "고객이 링크를 열어 추가 항목을 고르고 서명하면 작업이 확정됩니다. 인쇄도, 전화를 주고받을 일도 없습니다.",
+  "feature.ai_quote_review.name": "AI 견적 검토",
+  "feature.ai_quote_review.summary":
+    "보내기 전에 빠뜨린 것, 수주한 견적들과 비교해 가격이 어디쯤 있는지, 더 명확한 문장을 알려줍니다.",
+  "feature.add_on_upsell.name": "추천 추가 항목",
+  "feature.add_on_upsell.summary":
+    "견적 맨 아래에 선택 항목을 내 지난 기록에서 뽑은 가격으로 붙여두면, 고객이 체크할 수 있습니다.",
+  "feature.follow_ups.name": "자동 후속 연락",
+  "feature.follow_ups.summary":
+    "답이 없는 견적은 내가 따로 기억하지 않아도 내가 정한 일정에, 내 문구로 독촉됩니다.",
+  "feature.voice_receptionist.name": "AI 전화 응대",
+  "feature.voice_receptionist.summary":
+    "사다리에 올라가 있을 때 전화를 받아 내용을 받아 적고, 방문 일정을 잡고, 녹음을 남겨둡니다.",
+  "feature.voice_callbacks.name": "확인 전화",
+  "feature.voice_callbacks.summary":
+    "내일 방문 일정을 미리 전화로 확인해, 오전 시간을 노쇼로 날리지 않게 합니다.",
+  "feature.call_to_quote.name": "통화 내용으로 작성된 견적",
+  "feature.call_to_quote.summary":
+    "전화한 사람이 설명한 내용이 견적 초안으로 돌아오고, 열어서 고쳐 보내면 됩니다.",
+  "feature.booking_page.name": "온라인 예약 페이지",
+  "feature.booking_page.summary":
+    "고객이 실제 예약 가능 시간에서 시간을 고르고, 이동 시간과 도착 시간대가 함께 반영됩니다.",
+  "feature.booking_deposit.name": "예약금을 받아 시간 확보",
+  "feature.booking_deposit.summary": "예약할 때 방문비를 받고, 작업이 진행되면 청구서에서 차감합니다.",
+  "feature.website_builder.name": "내 웹사이트",
+  "feature.website_builder.summary":
+    "이미 알려주신 내용으로 작성된 사이트를 본인 주소에 올리고, 블록 단위로 직접 고칠 수 있습니다.",
+  "feature.instant_quotes.name": "즉시 온라인 견적",
+  "feature.instant_quotes.summary":
+    "방문자가 몇 가지 질문에 답하면, 내가 정한 단가로 그 자리에서 가격 범위를 받습니다.",
+  "feature.self_quote.name": "고객이 직접 견적 내보기",
+  "feature.self_quote.summary":
+    "집주인이 작업을 설명하고 사진을 올리는 공개 양식입니다. 작성이 시작된 견적으로 들어옵니다.",
+  "feature.kitchen_designer.name": "주방·캐비닛 디자이너",
+  "feature.kitchen_designer.summary":
+    "배치를 그리고 마감을 고르면 캐비닛 가격과 평면도가 그대로 견적에 들어갑니다.",
+  "feature.paint_takeoff.name": "작업 능률로 계산하는 페인팅 가격",
+  "feature.paint_takeoff.summary":
+    "방이나 벽면을 재고 바탕재를 고르면, 견적이 내 단가로 작업 시간을 계산하고 도포량으로 페인트 양을 뽑습니다.",
+  "feature.aerial_measure.name": "하늘에서 실측",
+  "feature.aerial_measure.summary":
+    "주소를 입력하면 지붕 면적과 경사가 나오고, 현장에 나가지 않고 진입로나 테라스를 따라 그릴 수 있습니다.",
+  "feature.funnels.name": "리드 퍼널",
+  "feature.funnels.summary": "광고나 전단용 여러 단계 랜딩 페이지와, 사람들이 어디서 이탈하는지에 대한 수치입니다.",
+  "feature.email_campaigns.name": "이메일 캠페인",
+  "feature.email_campaigns.summary":
+    "한 번 써서 내 주소로 고객 명단에 보내고, 누구에게 닿았는지 확인합니다.",
+  "feature.door_hanger_routes.name": "전단 배포 경로",
+  "feature.door_hanger_routes.summary":
+    "돌 거리를 계획하고 배정하고, 팀이 동네를 도는 동안 들른 곳을 체크합니다.",
+  "feature.review_requests.name": "리뷰 요청",
+  "feature.review_requests.summary": "작업이 완료 처리되면 고객에게 리뷰를 정중하게 한 번 부탁합니다.",
+  "feature.testimonials.name": "내 사이트의 고객 후기",
+  "feature.testimonials.summary": "고객이 남긴 말을 모아 웹사이트와 견적서에 보여줍니다.",
+  "feature.referrals.name": "다른 시공업체 추천하기",
+  "feature.referrals.summary":
+    "요금제를 쓰는 중이라면 초대를 보낼 수 있습니다. 상대가 요금제를 선택하면 상대에게 한 달 무료가, 상대가 결제를 시작하면 본인에게 한 달 무료가 생깁니다.",
+  "feature.embeds.name": "붙여 넣는 위젯",
+  "feature.embeds.summary": "이미 쓰고 있는 웹사이트에 한 줄만 붙여 예약, 견적 양식, 리뷰를 넣습니다.",
+  "feature.bio_link.name": "프로필용 링크 하나",
+  "feature.bio_link.summary":
+    "Instagram이나 차량 스티커에 쓸 브랜드 페이지 하나로, 제공하는 모든 것을 가리킵니다.",
+  "feature.subcontractor_bids.name": "하도급 업체",
+  "feature.subcontractor_bids.summary":
+    "함께 일하는 업체를 등록해 두고, 합의한 금액으로 한 업체를 작업에 투입하고, 지급한 내역과 연간 합계를 기록하고, 보험과 보험료 완납 증명 만료일을 관리합니다.",
+  "feature.jobs.name": "작업",
+  "feature.jobs.summary": "승인된 견적이 작업 범위, 주소, 서류가 그대로 붙은 작업이 됩니다.",
+  "feature.scheduling.name": "일정 관리와 배차",
+  "feature.scheduling.summary": "방문을 캘린더에 넣고, 갈 사람을 배정하고, 팀 전체의 한 주를 한눈에 봅니다.",
+  "feature.crew_shifts.name": "현장 교대 근무",
+  "feature.crew_shifts.summary": "다음 주 근무표를 만들어 공개하면, 각자 자기 교대를 확인합니다.",
+  "feature.hr_compliance.name": "직원 서류와 법규 준수",
+  "feature.hr_compliance.summary":
+    "사람마다 파일 하나. 자격증과 면허의 만료 알림, 신규 입사 체크리스트, 이름으로 서명한 사내 규정, 그리고 누가 무엇을 빠뜨렸는지 보는 화면입니다.",
+  "feature.recurring_jobs.name": "반복 작업",
+  "feature.recurring_jobs.summary": "주간, 월간, 계절 작업이 스스로 다시 캘린더에 올라갑니다.",
+  "feature.appointment_reminders.name": "방문 알림",
+  "feature.appointment_reminders.summary":
+    "도착하기 전에 고객에게 문자가 가서, 가봤더니 문이 잠겨 있는 일이 줄어듭니다.",
+  "feature.client_reschedule.name": "고객이 직접 일정 변경",
+  "feature.client_reschedule.summary": "확정 안내에 담긴 링크로 고객이 전화하지 않고 방문 일정을 옮깁니다.",
+  "feature.job_costing.name": "작업 원가 계산",
+  "feature.job_costing.summary":
+    "견적한 금액과 비교한 인건비, 자재비, 비용이라 실제로 얼마를 벌었는지 알 수 있습니다.",
+  "feature.materials.name": "작업에 들어간 자재",
+  "feature.materials.summary": "현장에 들어간 것, 든 비용, 아직 사야 할 것.",
+  "feature.job_photos.name": "작업 전후 사진",
+  "feature.job_photos.summary": "작업별로 정리된 사진을 견적서, 청구서, 웹사이트에 바로 넣을 수 있습니다.",
+  "feature.checklists.name": "작업 체크리스트",
+  "feature.checklists.summary": "현장에서 해야 할 일 목록을, 그 일을 하는 사람이 직접 체크합니다.",
+  "feature.suggested_tasks.name": "다음 할 일 제안",
+  "feature.suggested_tasks.summary":
+    "이런 작업에 보통 필요한 일들을 작업이 먼저 제안해, 빠뜨리는 것이 없게 합니다.",
+  "feature.tasks.name": "할 일 목록",
+  "feature.tasks.summary": "챙겨야 할 모든 일을, 미뤘을 때 가장 아픈 순서로 정렬합니다.",
+  "feature.work_areas.name": "작업 구역",
+  "feature.work_areas.summary": "큰 작업을 방이나 구역으로 나눠 각각 다른 사람에게 맡깁니다.",
+  "feature.time_clock.name": "출퇴근 기록",
+  "feature.time_clock.summary": "팀원이 어떤 휴대폰에서든 지금 하고 있는 작업에 맞춰 출퇴근을 기록합니다.",
+  "feature.timesheets.name": "직접 승인하는 근무 시간표",
+  "feature.timesheets.summary": "근무 시간이 실제 작업에 묶여 올라오고, 급여로 넘어가기 전에 본인이 승인합니다.",
+  "feature.crew_inbox.name": "현장 수신함",
+  "feature.crew_inbox.summary": "팀원이 한 번호로 사진과 상황을 문자로 보내면, 알맞은 작업에 스스로 정리됩니다.",
+  "feature.time_off.name": "휴가와 공휴일",
+  "feature.time_off.summary": "신청은 알맞은 관리자에게 가고, 잔여 일수는 스스로 쌓이고, 캘린더도 그것을 압니다.",
+  "feature.invoices.name": "청구서",
+  "feature.invoices.summary":
+    "승인된 견적이 견적서와 똑같이 보이는 청구서가 됩니다. 그 견적으로 만들었기 때문입니다.",
+  "feature.invoice_send.name": "청구서 보내기",
+  "feature.invoice_send.summary": "내 주소에서 청구서 링크와 바로 결제 버튼을 담아 메일로 보냅니다.",
+  "feature.invoice_changes.name": "수정 내역이 남는 청구서",
+  "feature.invoice_changes.summary":
+    "발행한 청구서를 고쳐도 이전 것이 그대로 남아, 무엇을 합의했는지 다툴 일이 없습니다.",
+  "feature.card_payments.name": "카드로 결제받기",
+  "feature.card_payments.summary":
+    "고객이 자기 휴대폰에서 결제하면, 대금은 저희가 아니라 본인 계좌로 들어갑니다.",
+  "feature.offline_payment_methods.name": "그 밖의 모든 결제 방법",
+  "feature.offline_payment_methods.summary":
+    "계좌 이체, 수표, 현금 — 미국에서는 Zelle, Venmo, Cash App, 수표까지 — 보낼 곳과 함께 청구서에 인쇄됩니다.",
+  "feature.stripe_connect.name": "내 정산 계좌",
+  "feature.stripe_connect.summary": "은행을 한 번 연결하면, 모든 고객 결제가 바로 그 계좌로 정산됩니다.",
+  "feature.financing.name": "고객이 매달 나눠 내게 하기",
+  "feature.financing.summary": "집주인이 미뤄두던 큰 작업을 위해 결제 단계에서 할부 결제를 켭니다.",
+  "feature.service_plans.name": "유지 관리 플랜",
+  "feature.service_plans.summary":
+    "고객을 정기 플랜에 가입시키면, 따로 말하지 않아도 카드가 일정에 맞춰 결제됩니다.",
+  "feature.client_portal.name": "고객 포털",
+  "feature.client_portal.summary": "고객이 자기 견적, 청구서, 아직 남은 금액을 보는 링크 하나.",
+  "feature.sales_tax.name": "주소에 맞는 판매세",
+  "feature.sales_tax.summary": "세율을 한 번 설정해 두면, 작업하는 지역에 맞는 세율이 문서에 들어갑니다.",
+  "feature.dashboard.name": "대시보드",
+  "feature.dashboard.summary": "견적한 것, 수주한 것, 예약된 것, 받을 것을 오늘 아침 기준으로 한 화면에.",
+  "feature.break_even.name": "내 손익분기 가격",
+  "feature.break_even.summary": "실제 간접비로 계산한, 하루에 얼마가 들어와야 비로소 한 푼이라도 남는지.",
+  "feature.benchmark.name": "내 가격 비교",
+  "feature.benchmark.summary":
+    "같은 업종 다른 업체와 비교해 내 단가와 수주율이 어디에 있는지 — 본인을 포함해 누구의 이름도 나오지 않습니다.",
+  "feature.monthly_digest.name": "월간 정리",
+  "feature.monthly_digest.summary": "한 달에 한 번, 내 숫자를 차트가 아니라 문장으로 설명해 드립니다.",
+  "feature.goals.name": "매출 목표",
+  "feature.goals.summary": "한 해 목표를 정하고, 얼마나 앞서거나 뒤처져 있는지 봅니다.",
+  "feature.expenses.name": "비용과 간접비",
+  "feature.expenses.summary": "지출을 기록하고, 작업에 속한 것과 회사에 속한 것을 나눕니다.",
+  "feature.marketing_spend.name": "내 광고가 가져다준 값",
+  "feature.marketing_spend.summary":
+    "채널별 지출을 기록하고 — Meta Ads는 자동으로 가져옵니다 — 일을 끌어오기 위해 하는 모든 활동을 합친 리드당 비용을 봅니다.",
+  "feature.payroll.name": "급여",
+  "feature.payroll.summary":
+    "승인된 근무 시간이 급여 지급으로 이어지고, 사람마다 건네줄 수 있는 PDF 급여 명세서가 나옵니다.",
+  "feature.contractor_payouts.name": "앱에서 외주 인력에게 지급",
+  "feature.contractor_payouts.summary":
+    "명단에서 외주로 표시된 사람의 승인된 근무 시간은 실제 이체로 그 사람 은행 계좌에 들어갑니다.",
+  "feature.price_book.name": "내 가격표",
+  "feature.price_book.summary": "내 서비스와 단가를 한곳에. 다시 입력하지 않고 스프레드시트에서 가져옵니다.",
+  "feature.material_costs.name": "자재 원가와 소요량",
+  "feature.material_costs.summary":
+    "페인트 1리터나 합판 한 장이 내게 얼마인지, 이 정도 규모의 작업이 그것을 얼마나 먹는지.",
+  "feature.team_access.name": "팀 역할과 권한",
+  "feature.team_access.summary":
+    "각자가 무엇을 보고 바꿀 수 있는지 항목별로 정하고, 화면에서만이 아니라 서버에서 지켜집니다.",
+  "feature.white_label.name": "모든 것에 내 이름이 들어갑니다",
+  "feature.white_label.summary":
+    "집주인이 보는 모든 견적서, 청구서, 페이지, 이메일에 내 로고와 내 색상이 들어갑니다.",
+  "feature.own_email_domain.name": "내 주소로 보내는 이메일",
+  "feature.own_email_domain.summary":
+    "도메인을 한 번 인증하면, 모든 메일이 공용 주소가 아니라 내 주소에서 나갑니다.",
+  "feature.quote_email_wording.name": "직접 쓰는 안내 메일",
+  "feature.quote_email_wording.summary":
+    "견적 메일의 문구를 항목별로 바꿀 수 있고, 견적을 작성한 언어를 그대로 유지합니다.",
+  "feature.document_layouts.name": "내 견적서·청구서 양식",
+  "feature.document_layouts.summary": "인쇄 문서에 어떤 항목이 들어갈지, 어느 것을 기본으로 쓸지 고릅니다.",
+  "feature.contract_terms.name": "모든 문서에 들어가는 내 약관",
+  "feature.contract_terms.summary": "결제 조건과 계약 문구가 보내는 문서에 스스로 붙습니다.",
+  "feature.languages.name": "고객의 언어",
+  "feature.languages.summary":
+    "고객이 쓰는 언어로 견적을 보내고, 서명된 문서는 서명할 때의 문장을 그대로 유지합니다.",
+  "feature.ai_copilot.name": "FieldQuo AI에 물어보기",
+  "feature.ai_copilot.summary": "내 비즈니스에 대한 질문을 평소 말로 물어보면, 내 숫자에서 답이 나옵니다.",
+  "feature.activity_log.name": "누가 무엇을 바꿨는지",
+  "feature.activity_log.summary": "모든 전송, 수정, 승인을 이름과 시간과 함께 남기는 기록.",
+  "feature.clients.name": "고객 목록",
+  "feature.clients.summary": "모든 고객과 그 현장, 거래 이력을 지금 어디에 있든 그대로 가져옵니다.",
+  "feature.priced_options.limits":
+    "가격 계산은 만들어져 있고 세 가지 견적도 내부적으로 만들어낼 수 있지만, 아직 이를 위한 화면이 없습니다. 그래서 지금은 세 가지를 직접 만드셔야 합니다. 이 기능 때문에 구매하실 거라면 먼저 문의해 주세요.",
+  "footer.links.glossary": "용어집",
+  "resources.glossary.description":
+    "견적서, 계약서, 유치권 통지에 나오는 용어를 쉬운 말로 풀어 정리했습니다.",
+  "auth.aside.login.heading": "하루가 돌아가는 데 필요한 모든 것",
+  "auth.aside.login.point1": "현장에서 견적을 만들어 집 앞을 떠나기 전에 보내세요.",
+  "auth.aside.login.point2":
+    "방문을 예약하고, 근무 시간과 자재를 기록하고, 작업에 실제로 들어간 것으로 청구하세요.",
+  "auth.aside.login.point3":
+    "온라인으로 결제를 받으세요 — 청구서에는 내 로고가, 보낸 사람 자리에는 내 이름이 들어갑니다.",
+  "auth.aside.login.newHere": "처음이신가요? 사업장을 만드는 데 몇 분이면 되고, 처음 14일은 무료입니다.",
+  "auth.aside.login.newHereCta": "14일 무료 체험 시작하기",
+  "auth.aside.signup.heading": "지금 설정하는 것",
+  "auth.aside.signup.point1":
+    "내 로고와 내 브랜드 색상이 들어간 견적서와 청구서. 고객이 보는 어디에도 저희 이름은 없습니다.",
+  "auth.aside.signup.point2":
+    "작업, 방문, 근무 시간, 자재를 견적과 비교해 원가로 잡아, 하나하나 얼마를 남겼는지 알 수 있습니다.",
+  "auth.aside.signup.point3": "예약 페이지, 웹사이트, 온라인 결제가 모두 같은 캘린더를 가리킵니다.",
+  "auth.aside.signup.billing":
+    "{trial}. 오늘은 카드도, 요금제도 필요하지 않습니다 — 무료 14일이 끝나기 전에 앱 안에서 요금제를 선택하시고, 선택하기 전까지는 아무것도 청구되지 않습니다.",
+  "auth.aside.trades": "페인팅부터 지붕 공사까지 {count}개 업종을 위해 만들었습니다.",
+};
+
 const it = {
   // Navigazione
   "nav.features": "Funzionalità",
@@ -4889,7 +5393,7 @@ const it = {
 };
 
 const MARKETING = Object.fromEntries(
-  Object.entries({ en, fr, es, uk, pa, tl, de, zh, it }).map(([code, dict]) => [
+  Object.entries({ en, fr, es, uk, pa, tl, de, zh, ko, it }).map(([code, dict]) => [
     code,
     {
       ...dict,

@@ -1280,6 +1280,15 @@ const KEPT_AS_ENGLISH = [
       "acronym, but not inside a product name.",
   },
   {
+    language: "ko",
+    key: "featurePage.fieldquo-ai.label",
+    reason:
+      "'FieldQuo AI' — brand name, as above. Korean writes the acronym as " +
+      "'AI' in ordinary use (인공지능 is the expansion, not what anyone says), " +
+      "so there is no Korean to put here that would not be renaming the " +
+      "product. The page's other strings are Korean.",
+  },
+  {
     language: "zh",
     key: "featurePage.fieldquo-ai.label",
     reason:
@@ -1470,7 +1479,29 @@ for (const x of KEPT_AS_ENGLISH) {
     String(MESSAGES.en[x.key]).length,
   );
 }
-ok("the exemption list is short enough to read", KEPT_AS_ENGLISH.length <= 8, KEPT_AS_ENGLISH.length);
+// ── What "short enough" has to mean once there are ten languages ──────────
+//
+// This bounded the number of ENTRIES at 8, which worked while the list held a
+// handful of one-off exceptions. It stopped working the moment a brand name
+// needed exempting in every language that does not transliterate it: one more
+// language is one more entry for the SAME key, and the bound would start
+// failing for a reason that has nothing to do with the list sprawling.
+//
+// What the bound is actually guarding is that this stays a list of named
+// exceptions and does not become a dumping ground for anything a translator
+// left in English. That is a question about distinct KEYS, not rows — so it
+// is counted that way, with a generous row cap behind it to catch real growth.
+const EXEMPT_KEYS = new Set(KEPT_AS_ENGLISH.map((x) => x.key));
+ok(
+  "the exemption list covers only a handful of distinct keys",
+  EXEMPT_KEYS.size <= 3,
+  [...EXEMPT_KEYS],
+);
+ok(
+  "...and has not sprawled past one entry per language per key",
+  KEPT_AS_ENGLISH.length <= EXEMPT_KEYS.size * LANGUAGES.length,
+  KEPT_AS_ENGLISH.length,
+);
 
 /* Ukrainian and Punjabi do not share an alphabet with English, so "is this
    translated" is answerable without judgement: the string must carry its own

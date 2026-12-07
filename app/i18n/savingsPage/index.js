@@ -22,6 +22,7 @@ import { SAVINGS_PAGE_PA } from "./pa.js";
 import { SAVINGS_PAGE_TL } from "./tl.js";
 import { SAVINGS_PAGE_DE } from "./de.js";
 import { SAVINGS_PAGE_ZH } from "./zh.js";
+import { SAVINGS_PAGE_KO } from "./ko.js";
 import { SAVINGS_PAGE_IT } from "./it.js";
 
 export const SAVINGS_PAGE_MESSAGES = {
@@ -33,6 +34,7 @@ export const SAVINGS_PAGE_MESSAGES = {
   tl: SAVINGS_PAGE_TL,
   de: SAVINGS_PAGE_DE,
   zh: SAVINGS_PAGE_ZH,
+  ko: SAVINGS_PAGE_KO,
   it: SAVINGS_PAGE_IT,
 };
 

@@ -156,7 +156,16 @@ ok("e164 of an empty or non-string is null", e164("") === null && e164(null) ===
 
 // ───────────────────────────────────────────────────────────────────────────
 console.log("\n4. The words — one table, every language");
-ok("nine languages: the eight document languages plus zh", BOOKING_MODE_LANGUAGES.length === 9 && SUPPORTED_EMAIL_LANGUAGES.every((l) => BOOKING_MODE_LANGUAGES.includes(l)) && BOOKING_MODE_LANGUAGES.includes("zh"));
+// Held to the EMAIL languages rather than to a number. That list is
+// Object.keys(EMAIL_COPY), so it grows with the product; the literal 9 here
+// (and the "plus zh" in its name) was accurate for one day and then described
+// the wrong set. What matters is that a client who can be written to can also
+// be shown a booking mode.
+ok(
+  `every client language has a booking mode (${SUPPORTED_EMAIL_LANGUAGES.length})`,
+  SUPPORTED_EMAIL_LANGUAGES.every((l) => BOOKING_MODE_LANGUAGES.includes(l)),
+  SUPPORTED_EMAIL_LANGUAGES.filter((l) => !BOOKING_MODE_LANGUAGES.includes(l)),
+);
 for (const lang of BOOKING_MODE_LANGUAGES) {
   const dict = BOOKING_MODE_COPY[lang];
   const label = BOOKING_MODES.map((m) => bookingModeLabel(m, lang));

@@ -13,7 +13,7 @@
 // together, not one of them.
 //
 // SUMMIT_RIDGE_TRANSLATIONS are faithful renderings of that English into
-// the showcase's other languages (fr, es, uk, pa, tl, de, it, zh) — drafted,
+// the showcase's other languages (fr, es, uk, pa, tl, de, it, zh, ko) — drafted,
 // not natively authored, so a native reader should look them over before
 // they are treated as final. Punjabi is written in Gurmukhi. The English
 // stays the source: change it first, then carry the change into every
@@ -1214,6 +1214,165 @@ export const SUMMIT_RIDGE_TRANSLATIONS = {
     "insuranceTitle": "样本 / 演示 – 非有效保险",
     "insuranceSummary": "商业综合责任保险证明 · 虚构保险公司 DemoSure",
     "waiverTitle": "屋面项目确认事项（{n} / 2）"
+  },
+  // ── Korean, appended after zh ─────────────────────────────────────────────
+  //
+  // SUMMIT_RIDGE_TRANSLATIONS is ordered as the showcase was translated (fr
+  // es uk pa tl de it zh), not as app/i18n/languages.js lists the offered
+  // languages, so ko goes at the end. Same shape as the English: 33 story
+  // lines with the two blank ones around the bullet list, nine steps in
+  // order, ten acknowledgements in order.
+  //
+  // Drafted, not natively authored — the file header's caveat covers this
+  // block too.
+  //
+  // Vocabulary follows lib/documents/serviceContent.ko.js's roofing scope so
+  // the showcase and a real Korean roofing quote use one set of words:
+  // 지붕 바탕판 (roof deck), 후레싱 (flashing), 방수 시트 (underlayment),
+  // 용마루 (ridge), 골 (valley), 홈통 (gutter), 처마 (eaves). 견적서 for the
+  // quote and 청구서 for the invoice, never 세금계산서.
+  //
+  // The ten acknowledgements are what a client signs, so they are rendered
+  // flat: 책임지지 않습니다 stays a refusal of liability, 승인이 필요하며
+  // 금액이 올라갈 수 있습니다 keeps the price warning, and nothing gains a
+  // 보증 or a 기한 the English does not give. The company speaks as 저희 and
+  // addresses the homeowner as 고객님, except in the acknowledgements, where
+  // the English says "the homeowner" / "customer" in the third person and so
+  // does this (주택 소유주 / 고객).
+  ko: {
+    "about": {
+      "headline": "가장 소중한 것을 지키기 위해",
+      "story": [
+        "Summit Ridge Roofing에서 저희는 지붕이 슁글과 못 그 이상이라고 믿습니다 — 지붕은 고객님의 집과 가족, 그리고 그 아래의 모든 것을 지켜 주는 것입니다.",
+        "저희 이야기",
+        "Summit Ridge Roofing은 2012년에 단순한 목표 하나로 문을 열었습니다: 주택 소유주에게 믿을 수 있는 지붕 서비스와 솔직한 제안, 그리고 저희가 자부심을 가지고 보증할 수 있는 시공을 제공하는 것입니다.",
+        "작은 지역 지붕 시공팀으로 시작한 저희는 이제 지역 전체의 주택 소유주와 사업장을 상대하는 신뢰받는 팀으로 성장했습니다. 그동안 긴급 보수와 작은 주택 지붕부터 지붕 시스템 전체 시공과 외부 개조까지 1,500건이 넘는 지붕 공사를 완료했습니다.",
+        "그렇게 성장했어도 저희 방식은 달라지지 않았습니다. 저희는 모든 집을 저희 집처럼 대합니다.",
+        "제대로 된 지붕 공사",
+        "지붕을 교체하거나 보수하는 일이 부담스러울 수 있다는 것을 저희는 알고 있습니다. 그 과정을 최대한 간단하게 만드는 것이 저희의 일입니다.",
+        "처음 점검부터 마지막 정리까지, 저희 팀은 무엇을 확인했고 무엇을 권하며 비용은 얼마이고 다음에는 무엇이 진행되는지 계속 알려 드립니다.",
+        "저희 서비스는 다음과 같습니다:",
+        "",
+        "* 주택 지붕 교체",
+        "* 지붕 보수",
+        "* 긴급 지붕 서비스",
+        "* 아스팔트 슁글 지붕",
+        "* 금속 지붕",
+        "* 평지붕 시스템",
+        "* 지붕 점검",
+        "* 폭풍과 강풍 피해 보수",
+        "* 홈통과 외부 개선",
+        "",
+        "저희 팀을 소개합니다",
+        "저희 시공팀은 세부까지 신경 쓰는 경험 많은 지붕 전문가들로 이루어져 있습니다.",
+        "모든 공사는 경험 많은 공사 책임자가 관리하며, 저희 팀은 철거부터 최종 점검까지 정해진 시공 절차와 안전 절차를 따릅니다.",
+        "훌륭한 시공은 고객님의 집을 존중하는 일이기도 하다고 저희는 믿습니다. 조경을 보호하고, 현장을 정돈된 상태로 유지하며, 빈틈없이 정리하고, 공사가 끝났다고 보기 전에 최종 점검을 함께 돌아보는 것입니다.",
+        "면허. 보험. 책임.",
+        "Summit Ridge Roofing은 사업 운영에 맞는 영업 배상책임보험과 산업재해 보험을 유지하고 있습니다.",
+        "저희는 저희 시공을 보증하며, 모든 공사에 대해 견적서와 계약서, 보증서, 청구서, 공사 기록을 포함한 명확한 서류를 드립니다.",
+        "저희의 약속",
+        "명확한 소통. 좋은 시공. 뜻밖의 일 없음.",
+        "저희는 선택할 수 있는 방법을 설명하고, 자세한 견적서를 드리고, 공사가 진행되는 동안 계속 알려 드리며, 고객님이 무엇에 대해 비용을 내는지 정확히 아시도록 합니다.",
+        "작은 보수가 필요하시든 지붕 전체 교체가 필요하시든, Summit Ridge Roofing은 앞으로 여러 해 동안 고객님의 집을 지키는 데 함께할 준비가 되어 있습니다.",
+        "Summit Ridge Roofing",
+        "튼튼하게 지었습니다. 오래가도록 지었습니다."
+      ].join("\n")
+    },
+    "process": {
+      "steps": [
+        {
+          "num": 1,
+          "title": "점검과 상담",
+          "body": "모든 공사는 지붕 점검에서 시작합니다. 저희 지붕 전문가가 슁글과 후레싱, 환기구, 골, 지붕 관통부, 홈통 등 중요한 부위의 상태를 확인합니다. 눈에 보이는 손상은 모두 기록하고, 고객님의 걱정과 예산, 집에 대한 계획을 함께 이야기합니다. 일부 공사에서는 항공 실측과 사진을 함께 사용해 지붕을 안전하고 정확하게 확인하기도 합니다."
+        },
+        {
+          "num": 2,
+          "title": "자세한 견적",
+          "body": "점검이 끝나면 권하는 작업을 항목별로 정리한 명확한 견적서를 준비합니다. 제안서에는 공사 범위와 지붕 시스템, 자재, 예상 수량, 선택 가능한 추가 항목, 보증 내용, 공사 총액이 들어갑니다. 가능한 방법이 여러 가지라면 각 선택지를 설명해 드려 고객님이 충분히 알고 결정하실 수 있게 합니다."
+        },
+        {
+          "num": 3,
+          "title": "승인과 일정",
+          "body": "고객님이 제안서를 승인하시고 필요한 계약금을 완료하시면, 공사가 저희 시공 일정에 올라갑니다. 자재를 주문하기 전에 선택한 자재와 색상, 현장 출입 요건, 그 밖의 세부 사항을 확인합니다. 시공일이 가까워지면 저희 팀이 일정 안내와 알림을 보내 드립니다."
+        },
+        {
+          "num": 4,
+          "title": "자재 반입과 현장 준비",
+          "body": "작업을 시작하기 전에 지붕 자재를 반입하고 저희 시공팀이 현장을 준비합니다. 조경과 외장재, 창, 차도, 데크 등 집 주변을 보호하기 위해 합리적인 조치를 합니다. 또한 자재와 장비, 폐기물을 두는 지정 구역을 정합니다."
+        },
+        {
+          "num": 5,
+          "title": "철거와 지붕 바탕판 점검",
+          "body": "지붕을 교체할 때는 기존 지붕 자재를 걷어 내어 지붕 바탕판이 드러나게 합니다. 드러난 바탕판에서 노화와 누수 피해, 썩음, 그리고 처음 점검에서는 볼 수 없었던 다른 상태를 확인합니다. 추가 보수가 필요하면 그 내용을 기록하고, 원래 범위를 벗어나는 작업은 진행하기 전에 고객님과 상의합니다."
+        },
+        {
+          "num": 6,
+          "title": "지붕 시스템 시공",
+          "body": "지붕 바탕판이 준비되면 선택한 규격과 해당 제조사 요건에 따라 새 지붕 시스템을 시공합니다. 공사에 따라 다음이 포함될 수 있습니다: 지붕 바탕판 → 결빙과 누수 방지층 → 방수 시트 → 물끊기와 후레싱 → 슁글 또는 지붕 자재 → 용마루 환기 → 용마루 캡과 마감 부재 골과 굴뚝, 천창, 환기구, 그 밖의 지붕 관통부는 방수가 특히 중요한 자리이므로 특별히 주의합니다."
+        },
+        {
+          "num": 7,
+          "title": "정리와 현장 점검",
+          "body": "시공이 끝나면 저희 시공팀이 지붕 폐기물을 반출하고 현장을 빈틈없이 정리합니다. 작업 구역을 점검하고, 필요한 곳에서는 자석 수거 도구를 사용해 집 주변에 떨어진 지붕용 못과 금속 조각을 찾아냅니다."
+        },
+        {
+          "num": 8,
+          "title": "최종 품질 점검",
+          "body": "공사 책임자가 최종 점검을 하여 지붕 시스템과 마감 세부를 확인합니다. 완료된 작업을 고객님과 함께 살펴보고, 남은 질문에 답하며, 해당 공사 서류와 보증 서류를 드립니다."
+        },
+        {
+          "num": 9,
+          "title": "보증과 이후 지원",
+          "body": "시공팀이 떠난 뒤에도 관계가 끝나지는 않습니다. 공사 기록과 청구서, 사진, 해당 보증 내용은 그대로 보관되며, 질문이 있으시거나 앞으로 지붕 서비스가 필요하시면 저희 팀이 도와드립니다."
+        }
+      ]
+    },
+    "waivers": [
+      {
+        "title": "집과 조경에 관한 확인",
+        "text": "지붕 공사에는 떨어지는 폐기물과 사다리, 장비, 폐기물 수거함, 자재 반입이 따릅니다. 시공업체는 합리적인 조치를 하며, 주택 소유주에게는 자동차와 깨지기 쉬운 야외 물건을 옮겨 달라고 요청합니다."
+      },
+      {
+        "title": "기존 손상 / 기존 상태",
+        "text": "시공업체는 기존의 누수, 구조 결함, 노화된 바탕판, 갈라진 조적, 이전에 잘못 시공된 지붕 등에 대해 책임지지 않습니다."
+      },
+      {
+        "title": "숨은 손상 / 추가 작업 승인",
+        "text": "썩거나 손상된 바탕판은 철거한 뒤에야 드러날 수 있습니다. 추가 작업에는 승인이 필요하며 금액이 올라갈 수 있습니다."
+      },
+      {
+        "title": "실내 진동에 관한 확인",
+        "text": "지붕 공사는 진동을 일으킬 수 있습니다. 고객은 벽과 천장에 걸린 깨지기 쉬운 물건을 고정해 주셔야 합니다."
+      },
+      {
+        "title": "차도 / 자재 반입에 관한 확인",
+        "text": "배송 트럭과 트레일러, 폐기물 수거함의 진입 또는 자재 적치를 허락하는 내용이며, 기존 상태가 좋지 않거나 적합하지 않은 노면에 대해서는 그에 맞는 제한이 있습니다."
+      },
+      {
+        "title": "위성 안테나 / 지붕 설비 승인",
+        "text": "철거와 재설치에는 제3자가 필요할 수 있고, 신호 방향은 서비스 제공업체가 다시 맞추어야 할 수 있습니다."
+      },
+      {
+        "title": "날씨로 인한 지연에 관한 확인",
+        "text": "비와 바람, 안전하지 않은 기온, 자재 지연, 그 밖에 시공업체가 통제할 수 없는 상황으로 일정이 바뀔 수 있습니다."
+      },
+      {
+        "title": "사진 촬영과 기록 동의",
+        "text": "견적과 손상 기록, 진행 상황, 보증 기록을 위해, 그리고 — 원하시는 경우 별도로 — 홍보를 위해 집을 촬영하는 것을 허락하는 내용입니다."
+      },
+      {
+        "title": "완료 / 최종 점검에 관한 확인",
+        "text": "고객이 최종 점검을 함께 돌아보았음을 확인하고, 최종 마무리 전에 남은 하자를 지적할 수 있다는 내용입니다."
+      },
+      {
+        "title": "변경 지시서 승인",
+        "text": "원래 범위를 벗어나는 작업에 대해 추가 비용까지 포함하여 서면으로 승인하는 내용입니다."
+      }
+    ],
+    "tagline": "튼튼하게 지었습니다. 오래가도록 지었습니다.",
+    "insuranceTitle": "샘플 / 시연용 – 유효한 보험이 아님",
+    "insuranceSummary": "영업 배상책임보험 증명서 · 가상의 보험사 DemoSure",
+    "waiverTitle": "지붕 공사 확인 사항 ({n} / 2)"
   }
 };
 

@@ -114,6 +114,7 @@ import pa from "./pa.js";
 import tl from "./tl.js";
 import de from "./de.js";
 import zh from "./zh.js";
+import ko from "./ko.js";
 import it from "./it.js";
 
 // Extensions included on purpose, and relative rather than "@/": this module is
@@ -121,7 +122,7 @@ import it from "./it.js";
 // resolver has neither the bundler's alias map nor its extension guessing. The
 // same reasoning is spelled out on the import in appMessages.js, where leaving
 // it off silently broke the coverage gate.
-export const FEATURE_PAGE_MESSAGES = { en, fr, es, uk, pa, tl, de, zh, it };
+export const FEATURE_PAGE_MESSAGES = { en, fr, es, uk, pa, tl, de, zh, ko, it };
 
 /** Every key English carries — the list the coverage check holds the rest to. */
 export const FEATURE_PAGE_MESSAGE_KEYS = Object.keys(en);

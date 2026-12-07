@@ -454,13 +454,19 @@ async function main() {
     // both providers, Stripe deciding each, and Affirm's range only as {min}
     // / {max} from the provider table — never a typed figure.
     const app = read("app/i18n/appMessages.js");
+    // Counted off the file rather than written down. Both assertions below
+    // said `=== 18` — nine locales times two keys — and started failing the
+    // day Korean was added, reporting a missing sentence when what had
+    // happened was a new language. The number of language blocks is right
+    // there in the source this check already reads.
+    const APP_LOCALES = (app.match(/^const [a-z]{2} = \{$/gm) || []).length;
     const desc = keyed(app, "app\\.setPayments\\.financing(?:Desc|Note)");
     ok(`Settings › Payments description and note in all ${desc.length / 2} locales name Klarna and Affirm, no range, no 'today'`,
-      desc.length === 18 && desc.every(({ value }) => /Klarna/.test(value) && /Affirm/.test(value) && !RANGE.test(value) && !/\b50\b|30[ ,.]?000/.test(value) && !WHEN.test(value)),
+      desc.length === APP_LOCALES * 2 && desc.every(({ value }) => /Klarna/.test(value) && /Affirm/.test(value) && !RANGE.test(value) && !/\b50\b|30[ ,.]?000/.test(value) && !WHEN.test(value)),
       desc.filter(({ value }) => !/Klarna/.test(value) || /\b50\b|30[ ,.]?000/.test(value)).map((x) => x.value.slice(0, 50)));
     const active = keyed(app, "app\\.setPayments\\.affirm(?:Active|WrongCurrency)");
-    ok("  ^ 'Affirm: active' prints {min}–{max} from the provider table (9 locales), with a wrong-currency line beside it",
-      active.length === 18 && active.filter((x) => x.key.endsWith("Active")).every(({ value }) => /\{min\}/.test(value) && /\{max\}/.test(value) && !/\$|30[ ,.]?000/.test(value)) &&
+    ok(`  ^ 'Affirm: active' prints {min}–{max} from the provider table (${APP_LOCALES} locales), with a wrong-currency line beside it`,
+      active.length === APP_LOCALES * 2 && active.filter((x) => x.key.endsWith("Active")).every(({ value }) => /\{min\}/.test(value) && /\{max\}/.test(value) && !/\$|30[ ,.]?000/.test(value)) &&
         /financingBounds\("affirm"/.test(read("app/app/settings/payments/page.js")) && /affirmWrongCurrency/.test(read("app/app/settings/payments/page.js")));
     ok("help centre (en/fr/es) and the in-app article: every Affirm sentence names Klarna too (or is the settle caveat), no range, no 'today'",
       helpBad.length === 0 && /Klarna/.test(block), helpBad.slice(0, 6).join("; "));
