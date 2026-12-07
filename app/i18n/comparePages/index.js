@@ -25,11 +25,15 @@
 // that has drifted narrower in translation reads as a promise in the reader's
 // own language, which is worse than the English it replaced.
 //
-// Mandarin is here because the catalogue carries it (see the CATALOGUE_ONLY
-// note in scripts/check-language-completeness.mjs) even though the picker does
-// not offer it yet. It is not gated by check:translations, so it is the one
-// file that can fall behind quietly — which is why it is written rather than
-// left out.
+// Mandarin was here before the picker offered it: the catalogue carried zh
+// while app/i18n/languages.js deliberately did not, because no Han face was
+// bundled for the PDF renderer. That held-back state ended on 2026-12-07 —
+// the face is bundled and zh is offered — so this file is now an ordinary
+// language catalogue rather than one written ahead of its picker.
+//
+// What has NOT changed is the reason it needs watching: /compare is not gated
+// by check:translations, so this is still the one catalogue that can fall
+// behind English quietly, in any language.
 
 // Extensions included on purpose, exactly as featurePages/index.js carries
 // them. Webpack resolves either way, but scripts/check-translations.mjs and

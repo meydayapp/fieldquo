@@ -1,6 +1,6 @@
 // app/i18n/languages.js
 //
-// The languages FieldQuo supports, and why these six.
+// The languages FieldQuo supports, and why these nine.
 //
 // English and French are Canada's official languages — non-negotiable.
 // Spanish is the largest non-English language in the US by an enormous
@@ -33,6 +33,23 @@ export const LANGUAGES = [
   { code: "tl", label: "TL", name: "Tagalog", nativeName: "Tagalog", dir: "ltr" },
   { code: "de", label: "DE", name: "German", nativeName: "Deutsch", dir: "ltr" },
   { code: "it", label: "IT", name: "Italian", nativeName: "Italiano", dir: "ltr" },
+  // ── Simplified Chinese, offered 2026-12-07 at the owner's request ────────
+  //
+  // The header above says Mandarin was deliberately left out. That was true
+  // and the reason was never the speaker count: the DOCUMENT side could not
+  // draw it. lib/documents/pdfFont.js bundled no Han face, so a Chinese quote
+  // PDF would have reached a homeowner as blank boxes on their contractor's
+  // own letterhead — the one failure mode AGENTS.md puts above all others.
+  //
+  // What unblocked it is a Noto Sans SC subset in the font chain, swept the
+  // same way Korean was (21,950 renders, 0 crashes) and proved by rendering a
+  // real quote and reading it back off the page, not by reasoning about it.
+  //
+  // Simplified only. `zh` throughout this repo is zh-Hans, the catalogues are
+  // written in it, and the bundled face is the SC cut — a traditional form
+  // renders as a blank box. Offering zh-Hant means another catalogue and
+  // another 3 MB face, and nobody has asked for one.
+  { code: "zh", label: "中", name: "Chinese", nativeName: "简体中文", dir: "ltr" },
 ];
 
 export const LANGUAGE_CODES = LANGUAGES.map((l) => l.code);

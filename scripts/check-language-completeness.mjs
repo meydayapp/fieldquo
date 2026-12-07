@@ -75,30 +75,23 @@ const stripComments = (src) =>
 // claims its document tables are done gets held to that claim below — all four
 // tables, key-for-key with English — so deleting a German block can never leave
 // a comment here quietly asserting it is still there.
-// ── Why this says HAN and not CJK (2026-11-08) ─────────────────────────────
+// ── Emptied 2026-12-07, when Chinese was turned on ────────────────────────
 //
-// It read "no CJK font is registered" until a Korean face went into
-// lib/documents/pdfFont.js. A CJK font is now registered — Noto Sans KR — and
-// that sentence would have read as already satisfied to the next person to
-// look, who would then flip zh on and send a Chinese homeowner a quote full of
-// blank boxes. Noto Sans KR carries Hangul, not Han: the two scripts share the
-// "CJK" label and share no glyphs.
+// This held exactly one entry, `zh`, for two stated reasons: no Han face was
+// bundled, so a Chinese quote PDF would have printed blank boxes; and the four
+// document tables were unwritten. Both are now done — lib/documents/pdfFont.js
+// carries a Noto Sans SC subset in the fallback chain, and documentLabels,
+// clientDocCopy, emailCopy and receiptEmailCopy all have `zh` blocks — so the
+// entry is deleted rather than reworded. A held-back language with no reason
+// left to be held back is just a missing step.
 //
-// Han is held back on size, not safety. It was subsetted and swept the same way
-// Hangul was (all 20,992 ideographs, both weights, zero crashes); it costs
-// 3.2 MB of inline base64 per PDF lambda against Hangul's 2.2 MB.
-// scripts/build-pdf-fonts.mjs carries the measured numbers and the recipe.
-//
-// Note the second blocker, which the font does not clear: zh has no tables in
-// documentLabels.js, clientDocCopy.js, emailCopy.js or receiptEmailCopy.js.
-// Shipping the Han face alone would remove the reason named here and leave the
-// real one unwritten, so both have to land before zh is offered.
-const CATALOGUE_ONLY = {
-  zh: {
-    tablesComplete: false,
-    why: "no HAN font is registered in lib/documents/pdfFont.js (the Korean face there covers Hangul only), so a Chinese quote PDF would render as blank boxes — and the four document tables are still unwritten",
-  },
-};
+// Kept as an empty object rather than removed, because the MECHANISM is the
+// valuable part and the next language will need it: a catalogue that exists
+// but is not offered must say why, in a form a human can check, so that it
+// never looks identical to a forgotten step. `tablesComplete` is the flag that
+// separates "waiting on a translator" from "waiting on something else"; see
+// assertion 4, which holds any language claiming it to all eight tables.
+const CATALOGUE_ONLY = {};
 
 // Offered, plus anything held back that claims its tables are done.
 const mustHaveTables = [
@@ -245,16 +238,60 @@ for (const [file, what, table] of TABLES) {
   }
 }
 
-// ── 5. The document languages the PDF fonts can actually draw ──────────────
+// ── 5. Every offered language's SCRIPT is actually bundled, and in the chain ─
 //
-// The constraint behind CATALOGUE_ONLY, asserted rather than trusted: if a CJK
-// face is ever registered, this fails and sends someone back to reconsider
-// whether Mandarin should now be offered.
+// This used to assert the opposite: "no CJK face is registered, so holding
+// Mandarin back is still correct". That was the right guard while zh was held
+// back — it would fail the day someone bundled a CJK face, and send them here
+// to reconsider. It fired exactly as designed when the Han face landed.
+//
+// Turned around now that Chinese is offered. The risk is no longer that a face
+// appears unnoticed; it is that one DISAPPEARS while the picker still offers
+// the language — a face deleted to shrink a lambda, or a chain edited in a
+// refactor — and a Chinese quote silently goes back to blank boxes on a
+// homeowner's document.
+//
+// Registered is NOT enough, and this repo has the scar to prove it: the
+// Gurmukhi faces are registered and deliberately held OUT of PDF_FONT because
+// they crash fontkit while shaping, so Punjabi renders mojibake to this day.
+// A grep for Font.register would call that language fixed. So both halves are
+// asserted: the bytes are imported AND the family is in the fallback chain.
+//
+// scripts/check-pdf-fonts.mjs is the real evidence — it renders PDFs and reads
+// the glyphs back. This is the cheap structural half that runs in every check
+// sweep and names the language rather than the font.
 const fontSrc = stripComments(read("lib/documents/pdfFont.js"));
+const SCRIPT_FACES = {
+  zh: { bytes: /NOTO_SANS_SC_(REGULAR|BOLD)/, chain: /PDF_FONT\s*=\s*\[[^\]]*CHINESE/, script: "Han" },
+  ko: { bytes: /NOTO_SANS_KR_(REGULAR|BOLD)/, chain: /PDF_FONT\s*=\s*\[[^\]]*KOREAN/, script: "Hangul" },
+};
+for (const [code, { bytes, chain, script }] of Object.entries(SCRIPT_FACES)) {
+  // Only a language the picker OFFERS can put that script on a document.
+  // Korean is here ready for the day it is offered; until then it is skipped
+  // rather than asserted, because the Korean face earns its place on free text
+  // (a client named 김민준 on an English quote) and that is not this check's
+  // question.
+  if (!pickerCodes.includes(code)) continue;
+  ok(
+    `"${code}" is offered and a ${script} face is bundled`,
+    bytes.test(fontSrc),
+    "the picker offers this language but lib/documents/pdfFont.js imports no face for its script — every document in it would print blank boxes",
+  );
+  ok(
+    `"${code}" is offered and its ${script} face is IN the fallback chain`,
+    chain.test(fontSrc),
+    "the face is imported but not in PDF_FONT, which is the Gurmukhi arrangement — registered and never drawn",
+  );
+}
+
+// Punjabi is the standing exception and is asserted as such, so the gap stays
+// visible instead of fading into the file. The Gurmukhi faces are registered
+// and held out of the chain because they crash fontkit; a Punjabi quote still
+// renders mojibake, no better and no worse than before the font work.
 ok(
-  "no CJK face is registered, so holding Mandarin back is still correct",
-  !/CJK|NotoSansSC|NotoSansTC|SourceHanSans/i.test(fontSrc),
-  "a CJK font appears to be registered — revisit CATALOGUE_ONLY.zh above",
+  '"pa" is offered while its Gurmukhi face is still held out of the chain',
+  /PDF_FONT_GURMUKHI/.test(fontSrc) && !/PDF_FONT\s*=\s*\[[^\]]*GURMUKHI/.test(fontSrc),
+  "the Gurmukhi arrangement has changed — if the shaping crash is fixed, say so here and in lib/documents/pdfFont.js",
 );
 
 

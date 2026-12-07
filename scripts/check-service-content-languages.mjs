@@ -40,9 +40,22 @@ const ENGLISH = /\b(the|and|with|your|we|is|are|of)\b/i;
 const SCRIPT = {
   uk: /[Ѐ-ӿ]/, // Cyrillic
   pa: /[਀-੿]/, // Gurmukhi
+  zh: /[\u4e00-\u9fff]/, // Han. Cheap, and the one assertion that catches an
+  // English block copied in under a zh name — which the ENGLISH word test
+  // above would also catch, but only for prose containing one of its nine
+  // words. A Chinese catalogue with no Han in it is wrong whatever it says.
 };
 
-ok("the eight document languages are the eight catalogues", LANGUAGE_CODES.every((l) => cats[l]) && Object.keys(cats).length === 8, Object.keys(cats));
+// Derived from LANGUAGE_CODES rather than a literal count. This read "=== 8"
+// and failed the day Chinese became the ninth document language — correctly,
+// but for the wrong reason: the catalogue WAS there, and the number was the
+// only thing stale. A hard-coded total turns "a language was added" into a
+// failure indistinguishable from "a catalogue is missing".
+ok(
+  `the ${LANGUAGE_CODES.length} document languages are the ${LANGUAGE_CODES.length} catalogues`,
+  LANGUAGE_CODES.every((l) => cats[l]) && Object.keys(cats).length === LANGUAGE_CODES.length,
+  Object.keys(cats),
+);
 ok("presetLanguage: 'fr-CA' → fr, 'ES' → es, 'pt' → en, null → en",
   presetLanguage("fr-CA") === "fr" && presetLanguage("ES") === "es" && presetLanguage("pt") === "en" && presetLanguage(null) === "en");
 

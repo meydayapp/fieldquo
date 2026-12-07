@@ -1,10 +1,15 @@
 // app/i18n/comparePages/zh.js
 //
-// Simplified Chinese. Catalogue-only: Mandarin is not offered in the language
-// picker yet — no CJK font is registered for the PDF renderer — so this file is
-// NOT gated by check:translations. It is the one catalogue that can fall behind
-// English quietly, which is the reason to diff it against en.js by hand
-// whenever /compare changes rather than waiting for a build to complain.
+// Simplified Chinese. This said "catalogue-only: Mandarin is not offered in
+// the language picker yet — no CJK font is registered for the PDF renderer",
+// which was true when it was written and stopped being true on 2026-12-07: a
+// Noto Sans SC subset is in the fallback chain in lib/documents/pdfFont.js and
+// app/i18n/languages.js offers zh.
+//
+// Still NOT gated by check:translations, which is the part that matters here —
+// this is the one catalogue that can fall behind English quietly, so diff it
+// against en.js by hand whenever /compare changes rather than waiting for a
+// build to complain.
 //
 // The concessions and the hedges are kept exactly as narrow as the English.
 // Chinese reads a bare negative as a statement about the competitor, so
