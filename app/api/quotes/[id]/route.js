@@ -38,6 +38,7 @@ import { shareTokenData } from "@/lib/quotes/shareToken";
 import { withCapturedMeasureImages } from "@/lib/measure/measureImages";
 import { normaliseSiteAddress } from "@/lib/geo/geocodeJob";
 import { offlineDiscountPctFor } from "@/lib/payments/offlineDiscount";
+import { readPromoInput } from "@/lib/quotes/promoDiscount";
 import { canUseKitchenDesigner } from "@/lib/kitchen/access";
 import { linkInstantVisits } from "@/lib/quotes/linkInstantVisits";
 import { loadFamilyAppointments, QUOTE_MEASURE_WHERE } from "@/lib/schedule/appointmentFamily";
@@ -450,6 +451,22 @@ export async function PATCH(request, { params }) {
     offlineDiscountPct = offlineDiscountPctFor(companyOffer);
   }
 
+  // ── The time-limited promotion ──────────────────────────────────────────
+  //
+  // The same pure reader POST uses. `stored` is this row as it stands, which
+  // is what lets an estimator edit the notes on a quote whose promotion ended
+  // last month without being refused for a term they are not touching — only
+  // a CHANGED deadline is held to being in the future. The expiry it is
+  // measured against is the one this save will leave behind, not necessarily
+  // the one on the row.
+  const promo = readPromoInput({
+    promoDiscountAmount: body?.promoDiscountAmount,
+    promoEndsAt: body?.promoEndsAt,
+    validUntil: validUntil !== undefined ? validUntil : existing.validUntil,
+    stored: existing,
+  });
+  if (!promo.ok) return NextResponse.json({ error: promo.error }, { status: 400 });
+
   // ── The client's PO ───────────────────────────────────────────────────────
   //
   // Absent leaves it; "" clears it (lib/documents/clientPo.js). Editable while
@@ -572,6 +589,10 @@ export async function PATCH(request, { params }) {
     ...(newClient && { clientId: newClient.id }),
     ...(poChanging && { clientPoNumber }),
     ...(offlineDiscountPct !== undefined && { offlineDiscountPct }),
+    // The promotion. Nothing is written when the request said nothing about
+    // it — the distinction a status-only PATCH (accept, decline, send) needs,
+    // which must not clear a live offer on its way past.
+    ...(promo.data || {}),
     ...(validUntil !== undefined && {
       validUntil: validUntil ? new Date(validUntil) : null,
     }),

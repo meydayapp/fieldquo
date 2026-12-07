@@ -139,6 +139,102 @@ Read `AGENTS.md` first for the product goal and the non-negotiables.
 
 ---
 
+## Time-limited promotion on a quote: the option, the banner with a timer, the 24-hour text (7 December 2026)
+
+The owner: "I had previously asked that when I create a quote for TrueFinish I
+wanted to have the option to set a temporary promotion time limited discount. I
+believe that is not done yet? In the quote page it should also have a banner
+with a timer. And a text reminder sent to the client when there's 24 hours left
+for the discount to expire. Like make sure you confirm now to save $x,xxx.00."
+
+It was not done. `Quote` carried a flat `discount`, a `validUntil` and the
+conditional `offlineDiscountPct` pair, and nothing time-limited at all. Built
+generically for every trade and tenant — TrueFinish is the lens, not the scope.
+
+### What shipped (not deployed — worktree branch, unpushed)
+
+- **The quote's total stays the full price.** The promotion is a conditional
+  saving applied AT APPROVAL, mirroring `offlineDiscountChosen`; what the client
+  pays lands in `acceptedTotal` / `acceptedSubtotal` / `acceptedTax`. Baking it
+  into `total` and putting it back when the clock ran out would change what a
+  sent document says (non-negotiable #6) and invalidate
+  `signature.documentHash`.
+- **One pure module**, `lib/quotes/promoDiscount.js`: the clamps, the three
+  document states (offer / row / ended), the countdown, the save-time refusals,
+  the reminder verdict and the copy table for all eight offered languages.
+- **The builder control** (`app/components/quotes/PromoField.js`) — amount or
+  percent entry (converted by the existing `discountAmountFromPercent`) plus the
+  end date, on both layouts, with the refusal printed before the save.
+- **The deadline may not outlive `validUntil`** — refused by both quote routes,
+  never clamped. A date box becomes 23:59:59.999Z of the day picked, so
+  "Confirm by the 12th" holds through the 12th.
+- **The banner with a live countdown** on `/q/[token]`: days / hours / minutes,
+  ticking every 20 s, the saving as money in the document's language and
+  currency, "Confirm by 12 December to save $1,200.00". Once the deadline passes
+  it says the offer ended and the figures go back to the full price — it is not
+  hidden. Contrast measured on `washPair`/`neutralPair` at ≥ 4.5:1 across
+  yellow, white, black, mid-grey and navy brands; the clock is `aria-hidden` so
+  a screen reader is not told the time every 20 seconds.
+- **The PDF and the covering email** carry the deadline and the saving through
+  `lib/documentSections/TotalsSection.js`, in the same slot the offline-discount
+  line uses, so no surface contradicts the page.
+- **The invoice folds the saving into its discount**
+  (`createInvoiceFromQuote.js`) — without it, subtotal − discount + tax would
+  stop equalling the `acceptedTotal` the client signed.
+- **The 24-hour text**, hourly at :12 (`/api/cron/quote-promo-reminders`), in
+  the owner's approved wording, in the document's language, from the company's
+  number in the company's name. Skips an accepted/declined/draft quote, an
+  archived one, a `historicalImportedAt` row, a client with no mobile, a quote
+  with no share link, an SMS opt-out, the per-client auto-message gate, a
+  promotion already over, and anything already stamped; the stamp is claimed by
+  a conditional UPDATE before the carrier is called.
+
+### Measured
+
+- `npm run check:quote-promo` — 280 assertions, 13 mutants, 13 caught.
+- SMS segments for the approved wording: en/tl/it 2, fr/es/uk/pa/de 4. The
+  wording carries a quote number, a company name, two money figures, a deadline
+  and a URL, so no language fits one segment. The SMS copy uses a plain hyphen
+  rather than an em dash, which halved en/tl/it from 4 segments to 2 (one
+  non-ASCII character makes the whole message UCS-2 at 70 chars). FieldQuo meters
+  nothing per client text; only a brought-number company pays its carrier.
+
+### Schema (applied by hand — NOT `db push`)
+
+Four columns on `Quote`, applied with `ALTER TABLE ... ADD COLUMN IF NOT
+EXISTS` via `prisma db execute`, because the migrate diff for this change opens
+with `DROP TABLE` on all ten live `Community*` tables and three `Community*`
+enums that are absent from `schema.prisma`:
+
+```sql
+ALTER TABLE "Quote" ADD COLUMN IF NOT EXISTS "promoDiscountAmount" DECIMAL(12,2);
+ALTER TABLE "Quote" ADD COLUMN IF NOT EXISTS "promoEndsAt" TIMESTAMP(3);
+ALTER TABLE "Quote" ADD COLUMN IF NOT EXISTS "promoDiscountChosen" BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE "Quote" ADD COLUMN IF NOT EXISTS "promoReminderSentAt" TIMESTAMP(3);
+```
+
+Verified from `information_schema`: four columns present with the right types,
+ten `Community*` tables still there.
+
+### Not built — for the owner
+
+- **Eleven languages were asked for (en fr es uk pa tl de it ko pt ru);
+  `app/i18n/languages.js` exports EIGHT** (en fr es uk pa tl de it) and
+  `app/i18n/appMessages.js` has nine catalogues (those eight plus zh). All eight
+  offered languages are covered and the check asserts over `LANGUAGE_CODES`
+  itself, so adding ko/pt/ru fails the check rather than shipping an English
+  fallback. Korean, Portuguese and Russian copy was NOT invented for codes the
+  product cannot select.
+- **No company-editable template** for the reminder text. Offering one means a
+  settings screen, and a box that saves nothing is worse than built-in wording.
+- **No promotion on an invoice**, and a duplicate does not carry one: a deadline
+  is a fact about a moment that has passed.
+- **No Invoice column recording the promo share** of its discount, the way
+  `Invoice.offlineDiscountAmount` records the other. The money is right; the
+  invoice simply shows a larger discount without naming that part of it.
+
+---
+
 ## Client referrals: who sent whom, what it was worth, and downstream work on the campaign line (6 December 2026)
 
 The owner: "There is no referral to see and understand if a new client came

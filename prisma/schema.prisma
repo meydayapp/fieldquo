@@ -3951,6 +3951,59 @@ model Quote {
   /// invoice raised from the quote reads it (lib/invoices/createInvoiceFromQuote.js).
   offlineDiscountChosen Boolean @default(false)
 
+  // ── The time-limited promotion ─────────────────────────────────────────
+  //
+  // "Confirm by Friday and save $1,200." A saving the estimator offers on
+  // THIS quote with a deadline of its own, decided at approval from the
+  // server's clock. lib/quotes/promoDiscount.js is the one place the rules
+  // live; nothing here is ever baked into `total`.
+  //
+  /// What the promotion takes off, as an AMOUNT. Null means this quote
+  /// offers no promotion — not "zero off", which is a promise of nothing.
+  ///
+  /// An amount and not a percentage, for the two reasons lib/quotes/totals.js
+  /// rule 1 gives for the flat discount: there is nowhere to keep a
+  /// percentage (a second column plus a rule about which one wins), and a
+  /// number nothing reads back is AGENTS.md's first failure class. Percent
+  /// entry is a UI convenience converted before it is stored
+  /// (discountAmountFromPercent). It also keeps the promise it printed: the
+  /// banner says "save $1,200" and a client who then ticks $800 of extras
+  /// still saves $1,200, where a percentage would quietly have grown.
+  ///
+  /// NOT folded into `total`. The quote's total stays the full price, the
+  /// saving is conditional on approving in time, and what the client
+  /// actually pays lands in acceptedTotal / acceptedSubtotal / acceptedTax.
+  /// Baking it in and raising it when the clock ran out would change what a
+  /// sent document says (non-negotiable #6) and break the sha256 in
+  /// `signature.documentHash`.
+  promoDiscountAmount Decimal? @db.Decimal(12, 2)
+  /// When the promotion ends. DISTINCT from `validUntil`, which is when the
+  /// QUOTE expires: a quote good for 30 days may carry a 7-day offer, and
+  /// that gap is the whole point of the feature. A lapsed promotion does not
+  /// expire the quote — it is still live, at full price.
+  ///
+  /// May not outlive `validUntil`: an offer that survives the document's own
+  /// validity is incoherent. Refused on save by both quote routes rather
+  /// than clamped — clamping changes a term the estimator typed without
+  /// telling them. Null when no promotion is offered.
+  promoEndsAt DateTime?
+  /// Whether the promotion still stood when the client approved. Written
+  /// ONLY by the public approval route, which decides it from its own clock
+  /// and its own row — the browser sends no flag for it at all, so there is
+  /// nothing for a page edit to lie about. The invoice raised from the quote
+  /// folds the same amount into its discount
+  /// (lib/invoices/createInvoiceFromQuote.js), or subtotal − discount + tax
+  /// would stop equalling the total the client signed.
+  promoDiscountChosen Boolean @default(false)
+  /// When the "24 hours left" text was sent, so it is sent exactly once.
+  /// Claimed by a conditional UPDATE in the hourly pass before the carrier
+  /// is called (app/api/cron/quote-promo-reminders), the same way
+  /// Appointment.reminderSentAt is: two overlapping runs must not both text
+  /// a homeowner. Null means no reminder has been sent — including on every
+  /// quote whose promotion ended before this existed, which no backfill
+  /// invents one for.
+  promoReminderSentAt DateTime?
+
   // ── Per-quote control of the two optional email sections ────────────────
   //
   // THREE states, and the third is the point. NULL means "follow the company
