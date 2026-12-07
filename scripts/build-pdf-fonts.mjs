@@ -160,43 +160,51 @@ const KOREAN = [
   "U+25CC", // dotted circle: what an orphaned jamo falls back to
 ].join(",");
 
-// ── Mandarin is NOT built here, and that is a size decision ────────────────
+// ── Mandarin, and why GB 2312 level 1 and not level 1+2 ───────────────────
 //
-// It is not a safety one. The Han subset was generated and swept the same way
-// Korean was — all 20,992 CJK Unified Ideographs singly and in clusters, both
-// weights, plus the hostile strings — and it came back 26,242 renders, zero
-// crashes. Unlike Gurmukhi, nothing about Han shaping breaks fontkit.
+// Han was held back here on size until 2026-12-07, not on safety: the sweep
+// came back 26,242 renders and zero crashes, and nothing about Han shaping
+// breaks fontkit the way stacked Gurmukhi matras do. What changed is that the
+// owner asked for Chinese and the cost is now bought deliberately rather than
+// avoided by default.
 //
-// What stops it is cost, measured both weights as base64:
+// Measured both weights as base64, which is what actually lands in the lambda:
 //
 //   GB 2312 level 1      (3,755 Hanzi)   3,163 KB
 //   GB 2312 level 1+2    (6,763 Hanzi)   5,806 KB
 //   all CJK ideographs  (20,992 Hanzi)  19,456 KB
 //
-// and, on every PDF render including English-only ones, +16 ms of first-render
-// time and +30 MB of heap on top of Korean's +14 ms / +16 MB. The faces are
-// loaded when the fallback chain is resolved, not when a Han character is
-// finally met, so an English quote pays it too.
+// Level 1 is taken. Level 2 is 2.6 MB more for characters that are rare in
+// running text — classical forms, rare surnames, place-name characters — and
+// the degradation for a character outside the subset is a blank box, not a
+// crash and not mojibake. Buying level 2 would nearly double the PDF lambda
+// to insure against a case that already fails visibly and locally.
 //
-// Note this is NOT the Gurmukhi arrangement. Gurmukhi is registered and held
-// out of the chain, and that costs 60 KB — cheap enough that keeping the faces
-// on hand is free. Registering a Han face costs the full 3 MB whether or not
-// anything draws with it, because pdfFont.js imports the bytes statically. So
-// holding Mandarin back means NOT shipping it, and the honest form of "held
-// back" is this recipe rather than a dead import.
+// What this subset does NOT cover, said plainly because it lands on a
+// client-facing document: the catalogue in lib/i18n/documentLabels.js is
+// knowable and is asserted character-by-character by
+// scripts/check-pdf-fonts.mjs. Client-entered free text is NOT knowable — a
+// homeowner surnamed 龔, a street name, a note typed by a bilingual
+// estimator. Those are the reason the subset is a frequency standard rather
+// than the catalogue's own character set: a catalogue-shaped subset would
+// render every fixed label perfectly and box a customer's name.
 //
-// To enable it, add the two faces below to FACES and the families to the chain
-// in lib/documents/pdfFont.js:
+// Simplified only. Noto Sans SC does not carry the traditional forms a
+// Taiwanese or Hong Kong homeowner would read; Noto Sans TC is a separate
+// 3 MB face and `zh` in this repo is Simplified. A traditional character
+// outside GB 2312 boxes exactly as a rare simplified one does.
 //
-//   { family: "NotoSansSC", weight: "Regular", source: "variable", wght: 400,
-//     ranges: MANDARIN, out: "notoSansScRegular.js", export: "NOTO_SANS_SC_REGULAR" },
-//   { family: "NotoSansSC", weight: "Bold", source: "variable", wght: 700,
-//     ranges: MANDARIN, out: "notoSansScBold.js", export: "NOTO_SANS_SC_BOLD" },
-//
-// with MANDARIN being the KOREAN list minus the Jamo entries and with
-// "KSX1001" replaced by "GB2312-1". Then widen the budget assertion in
-// scripts/check-pdf-fonts.mjs, which exists to stop exactly this growing
-// unnoticed.
+// Jamo and the compatibility-Jamo block are deliberately absent from the
+// list below. Those are Hangul composition and a Korean list marker; the
+// Korean face carries them and per-code-point substitution reaches it.
+const MANDARIN = [
+  "U+0020,U+00A0", // space, nbsp: cheap, and a run is measured with them
+  "U+3000-303F", // CJK punctuation: ideographic space, 、。「」《》〜
+  "GB2312-1", // replaced with the 3,755 Hanzi — see scripts/cjk-ranges.py
+  "U+FF01-FF60", // fullwidth forms: ！（）：，and fullwidth digits/letters
+  "U+FFE0-FFE6", // fullwidth currency, ￥ among them
+  "U+200B-200D,U+FEFF", // zero-width space/joiners, BOM
+].join(",");
 
 const FACES = [
   { family: "NotoSans", weight: "Regular", ranges: LATIN_CYRILLIC, out: "notoSansRegular.js", export: "NOTO_SANS_REGULAR" },
@@ -205,6 +213,8 @@ const FACES = [
   { family: "NotoSansGurmukhi", weight: "Bold", ranges: GURMUKHI, out: "notoSansGurmukhiBold.js", export: "NOTO_SANS_GURMUKHI_BOLD" },
   { family: "NotoSansKR", weight: "Regular", source: "variable", wght: 400, ranges: KOREAN, out: "notoSansKrRegular.js", export: "NOTO_SANS_KR_REGULAR" },
   { family: "NotoSansKR", weight: "Bold", source: "variable", wght: 700, ranges: KOREAN, out: "notoSansKrBold.js", export: "NOTO_SANS_KR_BOLD" },
+  { family: "NotoSansSC", weight: "Regular", source: "variable", wght: 400, ranges: MANDARIN, out: "notoSansScRegular.js", export: "NOTO_SANS_SC_REGULAR" },
+  { family: "NotoSansSC", weight: "Bold", source: "variable", wght: 700, ranges: MANDARIN, out: "notoSansScBold.js", export: "NOTO_SANS_SC_BOLD" },
 ];
 
 // ── Licence, per face and not per project ──────────────────────────────────
@@ -235,6 +245,16 @@ const LICENCES = {
     file: "OFL-SourceHanSans.txt",
     rfn: "'Source' (Adobe) — not used by this face's name",
     url: `${GOOGLE_OFL}/notosanskr/OFL.txt`,
+  },
+  // Same OFL 1.1 notice, same Adobe copyright, same 'Source' reserved name —
+  // Noto Sans SC and Noto Sans KR are both region cuts of Source Han Sans. The
+  // file is shared rather than fetched twice: `url` is omitted so the download
+  // below is skipped when the KR face has already put it there, and the two
+  // faces' generated headers both point a reader at the one notice.
+  NotoSansSC: {
+    file: "OFL-SourceHanSans.txt",
+    rfn: "'Source' (Adobe) — not used by this face's name",
+    url: `${GOOGLE_OFL}/notosanssc/OFL.txt`,
   },
 };
 

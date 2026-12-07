@@ -44,6 +44,8 @@ import { NOTO_SANS_GURMUKHI_REGULAR } from "@/lib/documents/fonts/notoSansGurmuk
 import { NOTO_SANS_GURMUKHI_BOLD } from "@/lib/documents/fonts/notoSansGurmukhiBold";
 import { NOTO_SANS_KR_REGULAR } from "@/lib/documents/fonts/notoSansKrRegular";
 import { NOTO_SANS_KR_BOLD } from "@/lib/documents/fonts/notoSansKrBold";
+import { NOTO_SANS_SC_REGULAR } from "@/lib/documents/fonts/notoSansScRegular";
+import { NOTO_SANS_SC_BOLD } from "@/lib/documents/fonts/notoSansScBold";
 import { DOCUMENT_LABELS, documentLabels } from "@/lib/i18n/documentLabels";
 import { LANGUAGE_CODES } from "@/app/i18n/languages";
 import { renderDocumentPdfBuffer } from "@/app/admin/lib/pdf/renderDocumentPdf";
@@ -359,15 +361,15 @@ async function main() {
   // somebody remembered to add, which is the only form that still works when
   // the next language arrives. It reads the shipped font bytes, so it cannot
   // drift from what is actually embedded.
+  // Every face that is IN the chain, per weight. The Gurmukhi faces are
+  // deliberately absent because they are deliberately out of PDF_FONT — this
+  // set has to mirror the chain, not the register() calls, or `pa` would
+  // report as covered while still rendering mojibake.
+  const inChain = (...srcs) =>
+    new Set(srcs.flatMap((src) => [...cmapCodePoints(Buffer.from(src.replace(/^data:[^,]+,/, ""), "base64"))]));
   const COVERED = {
-    regular: new Set([
-      ...cmapCodePoints(Buffer.from(NOTO_SANS_REGULAR.replace(/^data:[^,]+,/, ""), "base64")),
-      ...cmapCodePoints(Buffer.from(NOTO_SANS_KR_REGULAR.replace(/^data:[^,]+,/, ""), "base64")),
-    ]),
-    bold: new Set([
-      ...cmapCodePoints(Buffer.from(NOTO_SANS_BOLD.replace(/^data:[^,]+,/, ""), "base64")),
-      ...cmapCodePoints(Buffer.from(NOTO_SANS_KR_BOLD.replace(/^data:[^,]+,/, ""), "base64")),
-    ]),
+    regular: inChain(NOTO_SANS_REGULAR, NOTO_SANS_SC_REGULAR, NOTO_SANS_KR_REGULAR),
+    bold: inChain(NOTO_SANS_BOLD, NOTO_SANS_SC_BOLD, NOTO_SANS_KR_BOLD),
   };
   // Whitespace and the controls the layout engine consumes itself are not
   // glyphs and are not the font's job.
@@ -692,21 +694,26 @@ async function main() {
 
   // ── 4. What happens when a glyph exists nowhere ─────────────────────────
   //
-  // Hangul used to be this section's subject and is now section 5's: a Korean
-  // face IS bundled. Han is not — Mandarin is held back on size, not on
-  // safety, and scripts/build-pdf-fonts.mjs carries the numbers. A contractor
-  // can still type a Chinese character into a note, so the behaviour has to be
-  // known here rather than discovered by a customer.
+  // This section's subject keeps being promoted. It was Hangul until a Korean
+  // face was bundled, then Han until a Chinese one was (2026-12-07). Japanese
+  // kana is what is left: no face here carries it, and a contractor with a
+  // Japanese-speaking client can type it into a note today.
+  //
+  // The section is worth keeping through each promotion because the property
+  // it asserts is not about any one script. It is that an UNDRAWABLE character
+  // costs one blank box and never a rejected renderToBuffer. That is the whole
+  // reason Gurmukhi is held out of the chain, and it is the line between a
+  // quote that looks wrong and a Send button that errors.
   section("4. a script with no bundled face degrades visibly, not silently");
 
-  const cjk = "厨房 kitchen";
+  const kana = "ひらがな kitchen";
   const doc = React.createElement(
     Document,
     null,
     React.createElement(
       Page,
       { size: "LETTER", style: { padding: 20, fontFamily: PDF_FONT, fontSize: 10 } },
-      React.createElement(View, null, React.createElement(Text, null, cjk)),
+      React.createElement(View, null, React.createElement(Text, null, kana)),
     ),
   );
   const { runs } = decodePdf(await renderToBuffer(doc));
@@ -716,10 +723,7 @@ async function main() {
     "the Latin half of a mixed string still renders correctly",
     latinPart,
   );
-  // The point of this section is that the degradation does not THROW. A
-  // missing glyph must cost one blank box, never a rejected renderToBuffer on
-  // a live quote send.
-  let hanThrew = null;
+  let kanaThrew = null;
   try {
     await renderToBuffer(
       React.createElement(
@@ -728,15 +732,15 @@ async function main() {
         React.createElement(
           Page,
           { size: "LETTER", style: { padding: 20, fontFamily: PDF_FONT, fontSize: 10 } },
-          React.createElement(Text, null, "报价单 厨房装修 陈伟 — 1420 Bathurst St"),
+          React.createElement(Text, null, "見積書 ひらがな カタカナ — 1420 Bathurst St"),
         ),
       ),
     );
   } catch (e) {
-    hanThrew = e;
+    kanaThrew = e;
   }
-  ok(!hanThrew, "a Chinese client name renders (as boxes) rather than throwing", hanThrew?.message);
-  console.log(`  note   Han renders as ${JSON.stringify(latinPart.replace(/[ ]?kitchen/, ""))} — no Han face is bundled; see build-pdf-fonts.mjs`);
+  ok(!kanaThrew, "a Japanese client name renders (as boxes) rather than throwing", kanaThrew?.message);
+  console.log(`  note   kana renders as ${JSON.stringify(latinPart.replace(/[ ]?kitchen/, ""))} — no kana face is bundled`);
 
   // ── 5. Korean, to the standard the Gurmukhi comment set ─────────────────
   //
@@ -906,15 +910,23 @@ async function main() {
   //
   // The faces are inline base64 inside a Vercel lambda, so a face is a bundle
   // cost in every route that renders a PDF — and there are a dozen of them.
-  // Korean is 2.2 MB of the 2.5 MB below; the full Hangul block would have
-  // been 7.3 MB and a Han face is another 3.2 MB.
+  // Korean is 2.2 MB of the 5.6 MB below and Chinese 3.2 MB. The full Hangul
+  // block would have been 7.3 MB instead of 2.2, and all 20,992 CJK
+  // ideographs 19.5 MB instead of 3.2 — both were cut to a national standard
+  // (KS X 1001, GB 2312 level 1) for exactly this line's sake.
   //
   // This is an assertion and not a console.log because the failure it guards
   // is silent: widening a range list by one line is a two-character diff that
   // can double a lambda, and nothing else in CI would mention it.
   section("7. the inline font payload stays inside its budget");
 
-  const BUDGET = 2_800_000;
+  // Raised from 2,800,000 on 2026-12-07, when the Chinese face was bought
+  // deliberately. The headroom is the same shape as before — a few hundred KB
+  // over the real payload, enough that a range list can gain a line without a
+  // false failure and not enough to hide a second CJK face, which is the only
+  // edit that could double this again. Noto Sans TC would be ~3 MB more and
+  // must come here and argue for itself.
+  const BUDGET = 6_000_000;
   const faceBytes = [
     ["notoSansRegular", NOTO_SANS_REGULAR],
     ["notoSansBold", NOTO_SANS_BOLD],
@@ -922,6 +934,8 @@ async function main() {
     ["notoSansGurmukhiBold", NOTO_SANS_GURMUKHI_BOLD],
     ["notoSansKrRegular", NOTO_SANS_KR_REGULAR],
     ["notoSansKrBold", NOTO_SANS_KR_BOLD],
+    ["notoSansScRegular", NOTO_SANS_SC_REGULAR],
+    ["notoSansScBold", NOTO_SANS_SC_BOLD],
   ];
   let payload = 0;
   for (const [name, src] of faceBytes) {
@@ -930,9 +944,195 @@ async function main() {
   }
   ok(
     payload <= BUDGET,
-    `the six faces total ${(payload / 1024).toFixed(0)} KB as base64, budget ${(BUDGET / 1024).toFixed(0)} KB`,
+    `the ${faceBytes.length} faces total ${(payload / 1024).toFixed(0)} KB as base64, budget ${(BUDGET / 1024).toFixed(0)} KB`,
     payload,
   );
+
+  // ── 8. Han, to the standard section 5 set for Hangul ────────────────────
+  //
+  // Gurmukhi is registered and held OUT of the chain because 39 of the 69 real
+  // `pa` labels crash fontkit while shaping. That is the bar any new face has
+  // to clear before it goes IN: not "Han has no conjuncts so it should be
+  // fine", which is precisely the reasoning the Gurmukhi comment is a monument
+  // to, but every code point rendered and counted.
+  //
+  // Unlike Korean, Chinese IS an offered document language, so section 1
+  // already sweeps every `zh` label and asserts coverage per character. This
+  // section is about the SCRIPT, which is far wider than the catalogue: the
+  // client's name, the job address and a scope note typed by a bilingual
+  // estimator are the majority of a quote and are in no catalogue anywhere.
+  section("8. every Han ideograph, in the chain, both weights");
+
+  const hanIn = [];
+  const hanOut = [];
+  {
+    // Read from the shipped bytes, not from the GB 2312 derivation that
+    // generated them — the range list is what was asked for, the cmap is what
+    // arrived. pyftsubset drops a requested code point the source lacks
+    // without a word, which is how the missing arrows in build-pdf-fonts.mjs
+    // were found.
+    const cmapCodes = cmapCodePoints(
+      Buffer.from(NOTO_SANS_SC_REGULAR.replace(/^data:[^,]+,/, ""), "base64"),
+    );
+    for (let cp = 0x4e00; cp <= 0x9fff; cp++) {
+      (cmapCodes.has(cp) ? hanIn : hanOut).push(String.fromCodePoint(cp));
+    }
+    ok(
+      hanIn.length === 3755,
+      `the SC face carries exactly the 3,755 GB 2312 level-1 Hanzi (${hanIn.length} of 20,992)`,
+      hanIn.length,
+    );
+  }
+
+  // 8a. Nothing throws — including the 17,237 ideographs the subset does NOT
+  // carry, which is the case that must degrade rather than reject. That is the
+  // entire difference between this face and the Gurmukhi one.
+  for (const [label, list] of [
+    ["in-subset ideographs", hanIn],
+    ["OUT-of-subset ideographs", hanOut],
+  ]) {
+    let crashed = 0;
+    for (const ch of list) {
+      try {
+        await renderToBuffer(
+          React.createElement(
+            Document,
+            null,
+            React.createElement(
+              Page,
+              { size: "LETTER", style: { padding: 20, fontFamily: PDF_FONT, fontSize: 9 } },
+              React.createElement(Text, null, ch),
+            ),
+          ),
+        );
+      } catch {
+        crashed += 1;
+      }
+    }
+    ok(crashed === 0, `all ${list.length} ${label} render without throwing`, crashed);
+  }
+
+  // 8b. Drawn, not merely survived. "It did not throw" is not "it reached the
+  // page", which is the distinction this file keeps a PDF decoder for.
+  for (const [weight, chain] of [
+    ["regular", PDF_FONT],
+    ["bold", PDF_FONT_BOLD],
+  ]) {
+    const CHUNK = 40;
+    const chunks = [];
+    for (let i2 = 0; i2 < hanIn.length; i2 += CHUNK) chunks.push(hanIn.slice(i2, i2 + CHUNK).join(""));
+    const notDrawn = [];
+    for (const chunk of chunks) {
+      const { runs: r } = decodePdf(
+        await renderToBuffer(
+          React.createElement(
+            Document,
+            null,
+            React.createElement(
+              Page,
+              { size: [4000, 300], style: { padding: 20, fontFamily: chain, fontSize: 9 } },
+              React.createElement(Text, null, chunk),
+            ),
+          ),
+        ),
+      );
+      const drawnChars = new Set([...r.map((x) => x.text).join("")]);
+      for (const ch of chunk) if (!drawnChars.has(ch)) notDrawn.push(ch);
+    }
+    ok(
+      notDrawn.length === 0,
+      `all ${hanIn.length} GB 2312 level-1 Hanzi round-trip off the page (${weight})`,
+      notDrawn.slice(0, 8),
+    );
+  }
+
+  // 8c. By the SC face, not by Noto Sans's .notdef.
+  {
+    const { runs: r } = decodePdf(
+      await renderToBuffer(
+        React.createElement(
+          Document,
+          null,
+          React.createElement(
+            Page,
+            { size: "LETTER", style: { padding: 20, fontFamily: PDF_FONT_BOLD, fontSize: 10 } },
+            React.createElement(Text, null, "报价单 厨房橱柜翻新"),
+          ),
+        ),
+      ),
+    );
+    ok(
+      r.some((x) => x.face === "NotoSansSC-Bold"),
+      "bold Han is drawn by NotoSansSC-Bold, not by the regular face or Noto Sans",
+      r.map((x) => x.face),
+    );
+  }
+
+  // ── 8d. The four contested marks, and why the chain order is what it is ──
+  //
+  // The SC and KR faces overlap on 169 code points — CJK punctuation and the
+  // fullwidth forms — and whichever family comes first in PDF_FONT draws them
+  // for BOTH languages. 165 of the 169 are byte-identical in the two faces,
+  // outlines and advance widths, because both are cuts of one Source Han Sans.
+  // Four are not: ！：；？ differ because the convention differs. SC sets the
+  // mark at the left of its em box, KR centres it, and Chinese drawn by the
+  // Korean face reads "报价 ：五千元" — a gap before the colon, which is wrong
+  // in Chinese and is not subtle at document size.
+  //
+  // So SC is deliberately ahead of KR in the chain. This asserts the OUTCOME
+  // rather than the ordering: a refactor that reorders the array, or an
+  // upstream Noto release that changes which face carries what, fails here
+  // with the mark named instead of shipping quietly wrong punctuation.
+  for (const [mark, name] of [
+    ["：", "fullwidth colon"],
+    ["；", "fullwidth semicolon"],
+    ["？", "fullwidth question mark"],
+    ["！", "fullwidth exclamation mark"],
+  ]) {
+    const { runs: r } = decodePdf(
+      await renderToBuffer(
+        React.createElement(
+          Document,
+          null,
+          React.createElement(
+            Page,
+            { size: "LETTER", style: { padding: 20, fontFamily: PDF_FONT, fontSize: 10 } },
+            React.createElement(Text, null, `报价${mark}五千元`),
+          ),
+        ),
+      ),
+    );
+    ok(
+      r.some((x) => x.face === "NotoSansSC-Regular") && !r.some((x) => x.face === "NotoSansKR-Regular"),
+      `the ${name} is drawn by the Chinese face, not the Korean one`,
+      r.map((x) => x.face),
+    );
+  }
+
+  // 8e. Hangul did not move. The chain reorder above is only safe because the
+  // two faces do not overlap on the scripts themselves — SC carries no Hangul
+  // — and that is asserted rather than assumed, because it is the thing a
+  // wider SC subset would quietly break.
+  {
+    const { runs: r } = decodePdf(
+      await renderToBuffer(
+        React.createElement(
+          Document,
+          null,
+          React.createElement(
+            Page,
+            { size: "LETTER", style: { padding: 20, fontFamily: PDF_FONT, fontSize: 10 } },
+            React.createElement(Text, null, "견적서 주방 리모델링"),
+          ),
+        ),
+      ),
+    );
+    ok(
+      r.some((x) => x.face === "NotoSansKR-Regular") && !r.some((x) => x.face === "NotoSansSC-Regular"),
+      "putting Chinese first did not take Hangul away from the Korean face",
+      r.map((x) => x.face),
+    );
+  }
 
   console.log(`\n${fail === 0 ? "ALL PASS" : `${fail} FAILED`}`);
   process.exit(fail ? 1 : 0);

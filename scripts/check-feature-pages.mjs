@@ -1280,6 +1280,15 @@ const KEPT_AS_ENGLISH = [
       "acronym, but not inside a product name.",
   },
   {
+    language: "zh",
+    key: "featurePage.fieldquo-ai.label",
+    reason:
+      "'FieldQuo AI' — brand name, as above. Chinese writes the acronym as " +
+      "'AI' in ordinary use anyway (人工智能 is the expansion, not what anyone " +
+      "says), so there is no Chinese to put here that would not be renaming " +
+      "the product. The page's other strings are Chinese.",
+  },
+  {
     language: "tl",
     key: "featurePage.fieldquo-ai.label",
     reason:
@@ -1685,9 +1694,28 @@ for (const language of OTHER) {
   const { pages, markup, index } = byLanguage.get(language);
 
   // (a) Every page renders at all, and renders something.
+  //
+  // ── Why the floor is not one number ──────────────────────────────────────
+  //
+  // 800 characters is a proxy for "this page has prose on it rather than a
+  // heading and an empty shell", and it was calibrated on alphabetic scripts
+  // where it has a lot of headroom: the French, German and Italian pages all
+  // clear it comfortably.
+  //
+  // It is the wrong unit for Chinese. A Han character is roughly a morpheme,
+  // so the same content is about a third of the character count — the
+  // kitchen-designer page carries all 16 of its keys, fully translated, in 387
+  // characters of prose against English's 1,300. Measured across the
+  // catalogue, not guessed at from one page.
+  //
+  // Lowering the floor for everyone would be the easy fix and the wrong one:
+  // it would weaken a real check on seven languages to accommodate one. So the
+  // floor is per script, and Chinese gets the same proportional bar the others
+  // get rather than a token one.
+  const PROSE_FLOOR = language === "zh" ? 300 : 800;
   {
-    const empty = FEATURE_PAGE_SLUGS.filter((s) => pages.get(s).length < 800);
-    ok(`${language}: all ${FEATURE_PAGE_SLUGS.length} pages render real content`,
+    const empty = FEATURE_PAGE_SLUGS.filter((s) => pages.get(s).length < PROSE_FLOOR);
+    ok(`${language}: all ${FEATURE_PAGE_SLUGS.length} pages render real content (floor ${PROSE_FLOOR})`,
       empty.length === 0, empty.join(" "));
   }
 
