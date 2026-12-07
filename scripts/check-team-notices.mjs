@@ -45,6 +45,7 @@ import {
   quoteViewedNotice,
   changeOrderApprovedNotice,
 } from "@/lib/notifications/teamEmails";
+import { LANGUAGE_CODES } from "@/app/i18n/languages";
 import { TEAM_NOTICE_PAIRS, teamNoticeFrom, groupReaders, COMPANY_INBOX, readerSeesMoney } from "@/lib/email/teamNotice";
 import { TEAM_NOTICE_LANGUAGES, teamNoticeCopy } from "@/lib/i18n/teamNoticeCopy";
 import { memberReaders } from "@/lib/notifications/teamReaders";
@@ -437,7 +438,7 @@ for (const v of VISIT_CASES) {
     ok(/appointmentId: booking\.appointmentId \|\| null,/.test(read(f)), `${f} passes the appointment for the button`);
   }
 }
-ok(SUPPORTED_EMAIL_LANGUAGES.length === 9, "the visit letters' nine languages (zh office readers fall back to the company's)");
+ok(SUPPORTED_EMAIL_LANGUAGES.length === LANGUAGE_CODES.length, `the visit letters' ${LANGUAGE_CODES.length} languages — the offered set, key for key`);
 
 // ── 5. The senders, executed against stubs ─────────────────────────────────
 console.log("5. Senders");

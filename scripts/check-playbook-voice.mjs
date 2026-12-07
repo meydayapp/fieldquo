@@ -43,6 +43,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
+import { APP_MESSAGES } from "@/app/i18n/appMessages";
 import { STAGES, STAGE_KEYS } from "@/lib/sales/playbook/stages";
 import { seedPlaybooks, NEXT_STEP_OFFER, CLOSE_ASK } from "@/lib/sales/playbook/defaults";
 import { seedObjections } from "@/lib/sales/playbook/objections";
@@ -84,7 +85,7 @@ const section = (t) => console.log(`\n${t}\n`);
 
 const catalogue = read("app/i18n/appMessages.js");
 const timesInCatalogue = (key) => (catalogue.match(new RegExp(`"${key.replace(/\./g, "\\.")}":`, "g")) || []).length;
-const ALL_CATALOGUES = LANGUAGE_CODES.length + 1; // the nine in languages.js plus zh, which the catalogue carries
+const ALL_CATALOGUES = Object.keys(APP_MESSAGES).length; // read off the catalogue: zh was once catalogue-only, and a "+1" for it double-counts now that it is offered
 
 // ═══════════════════════════════════════════════════════════════════════════
 section("1. The rep's screen shows a two-word stage name and the lines — the author's note is collapsed");
