@@ -4425,6 +4425,18 @@ const en = {
   "app.quoteNew.validUntilHint": "Starts at 30 days from today. Change it, or clear it if this quote should never expire.",
   "app.quoteNew.validUntilCleared": "No expiry date. The client has no reason to answer today, and the review will say so.",
   "app.quoteNew.validUntilStored": "The date already on this quote. Change it, or clear it if this quote should never expire.",
+  // ── A time-limited promotion on one quote ──────────────────────────────
+  // Not a discount: the total stays the full price and the saving is the
+  // client's for approving before the deadline (lib/quotes/promoDiscount.js).
+  "app.quotePromo.label": "Time-limited promotion",
+  "app.quotePromo.endsAt": "Promotion ends",
+  "app.quotePromo.hint": "The client's quote shows a countdown and what they save. Nothing comes off the price unless they approve before it ends.",
+  "app.quotePromo.builderNote": "Not in the total — the client only saves this by approving before {date}.",
+  "app.quotePromo.afterValidUntil": "The promotion can't end after the quote itself expires. Move it earlier, or extend the quote's expiry.",
+  "app.quotePromo.inPast": "That date has passed. Pick one in the future, or clear the promotion.",
+  "app.quotePromo.needsDate": "Set the date the promotion ends — a saving with no deadline isn't time-limited.",
+  "app.quotePromo.needsAmount": "Enter how much the promotion takes off, or clear the end date.",
+
   "app.quoteDiscount.modeAmount": "Amount",
   "app.quoteDiscount.modePercent": "Percent",
   "app.quoteDiscount.percentHint": "{amount} off. Saved as an amount, so set it again if the price changes later.",
@@ -4533,6 +4545,7 @@ const en = {
   "app.autoMessages.sender.portal_link_bulk": "Portal link (sent to all clients)",
   "app.autoMessages.sender.marketing_campaign": "Email campaign",
   "app.autoMessages.sender.appointment_confirmation": "Appointment confirmation",
+  "app.autoMessages.sender.quote_promo_reminder": "Quote promotion ending text",
   "app.autoMessages.sender.appointment_reminder": "Appointment reminder text",
   "app.autoMessages.sender.on_my_way": "On-my-way text",
   "app.autoMessages.sender.ai_employee_reply": "AI employee reply (kept as a draft)",
@@ -24591,6 +24604,15 @@ const fr = {
   "app.quoteNew.validUntilHint": "Fixée à 30 jours à partir d'aujourd'hui. Modifiez-la, ou effacez-la si cette soumission ne doit jamais expirer.",
   "app.quoteNew.validUntilCleared": "Aucune date d'expiration. Le client n'a aucune raison de répondre aujourd'hui, et la révision le signalera.",
   "app.quoteNew.validUntilStored": "La date déjà inscrite sur cette soumission. Modifiez-la, ou effacez-la si elle ne doit jamais expirer.",
+  "app.quotePromo.label": "Promotion à durée limitée",
+  "app.quotePromo.endsAt": "Fin de la promotion",
+  "app.quotePromo.hint": "La soumission du client affiche un compte à rebours et le montant économisé. Rien n'est retranché du prix s'il n'approuve pas avant la fin.",
+  "app.quotePromo.builderNote": "Pas dans le total — le client économise ce montant seulement en approuvant avant le {date}.",
+  "app.quotePromo.afterValidUntil": "La promotion ne peut pas se terminer après l'expiration de la soumission. Avancez-la ou prolongez la validité.",
+  "app.quotePromo.inPast": "Cette date est passée. Choisissez-en une à venir ou retirez la promotion.",
+  "app.quotePromo.needsDate": "Indiquez la date de fin de la promotion — un rabais sans échéance n'est pas à durée limitée.",
+  "app.quotePromo.needsAmount": "Indiquez le montant retranché par la promotion ou effacez la date de fin.",
+
   "app.quoteDiscount.modeAmount": "Montant",
   "app.quoteDiscount.modePercent": "Pourcent",
   "app.quoteDiscount.percentHint": "Rabais de {amount}. Enregistré comme montant : refaites-le si le prix change plus tard.",
@@ -24693,6 +24715,7 @@ const fr = {
   "app.autoMessages.sender.portal_link_bulk": "Lien du portail (envoyé à tous les clients)",
   "app.autoMessages.sender.marketing_campaign": "Campagne de courriels",
   "app.autoMessages.sender.appointment_confirmation": "Confirmation de rendez-vous",
+  "app.autoMessages.sender.quote_promo_reminder": "Texto de fin de promotion sur une soumission",
   "app.autoMessages.sender.appointment_reminder": "Texto de rappel de rendez-vous",
   "app.autoMessages.sender.on_my_way": "Texto « en route »",
   "app.autoMessages.sender.ai_employee_reply": "Réponse de l'employé IA (gardée en brouillon)",
@@ -44107,6 +44130,7 @@ const es = {
   "app.autoMessages.sender.portal_link_bulk": "Enlace al portal (enviado a todos los clientes)",
   "app.autoMessages.sender.marketing_campaign": "Campaña de correo",
   "app.autoMessages.sender.appointment_confirmation": "Confirmación de cita",
+  "app.autoMessages.sender.quote_promo_reminder": "Mensaje de fin de promoción del presupuesto",
   "app.autoMessages.sender.appointment_reminder": "Mensaje de recordatorio de cita",
   "app.autoMessages.sender.on_my_way": "Mensaje de «en camino»",
   "app.autoMessages.sender.ai_employee_reply": "Respuesta del empleado de IA (guardada como borrador)",
@@ -50092,6 +50116,15 @@ const es = {
   }),
 
   // ── Descuento en el presupuesto ──────────────────────────────────────────
+  "app.quotePromo.label": "Promoción por tiempo limitado",
+  "app.quotePromo.endsAt": "La promoción termina",
+  "app.quotePromo.hint": "El presupuesto del cliente muestra una cuenta atrás y lo que ahorra. No se descuenta nada del precio si no aprueba antes de que termine.",
+  "app.quotePromo.builderNote": "No está en el total: el cliente solo ahorra esto si aprueba antes del {date}.",
+  "app.quotePromo.afterValidUntil": "La promoción no puede terminar después de que venza el presupuesto. Adelántela o amplíe la validez.",
+  "app.quotePromo.inPast": "Esa fecha ya pasó. Elija una futura o quite la promoción.",
+  "app.quotePromo.needsDate": "Indique la fecha en que termina la promoción: un ahorro sin plazo no es por tiempo limitado.",
+  "app.quotePromo.needsAmount": "Indique cuánto descuenta la promoción o borre la fecha de fin.",
+
   "app.quoteDiscount.modeAmount": "Importe",
   "app.quoteDiscount.modePercent": "Porcentaje",
   "app.quoteDiscount.percentHint":
@@ -64801,6 +64834,15 @@ const uk = {
   "app.quoteNew.validUntilHint": "За замовчуванням 30 днів від сьогодні. Змініть або очистьте, якщо цей кошторис не повинен спливати.",
   "app.quoteNew.validUntilCleared": "Без терміну дії. Клієнтові немає причини відповідати сьогодні, і перевірка про це скаже.",
   "app.quoteNew.validUntilStored": "Дата, яка вже стоїть у цьому кошторисі. Змініть або очистьте, якщо він не повинен спливати.",
+  "app.quotePromo.label": "Акція на обмежений час",
+  "app.quotePromo.endsAt": "Акція завершується",
+  "app.quotePromo.hint": "У кошторисі клієнта з'являться таймер і сума економії. Якщо він не підтвердить до завершення, від ціни нічого не відніметься.",
+  "app.quotePromo.builderNote": "Не входить до підсумку — клієнт зекономить це лише підтвердивши до {date}.",
+  "app.quotePromo.afterValidUntil": "Акція не може завершуватися після закінчення строку дії кошторису. Перенесіть її раніше або продовжте строк.",
+  "app.quotePromo.inPast": "Ця дата вже минула. Виберіть майбутню або приберіть акцію.",
+  "app.quotePromo.needsDate": "Укажіть дату завершення акції — знижка без строку не є обмеженою в часі.",
+  "app.quotePromo.needsAmount": "Укажіть суму знижки або очистьте дату завершення.",
+
   "app.quoteDiscount.modeAmount": "Сума",
   "app.quoteDiscount.modePercent": "Відсоток",
   "app.quoteDiscount.percentHint": "Знижка {amount}. Зберігається як сума, тож задайте її знову, якщо ціна пізніше зміниться.",
@@ -64906,6 +64948,7 @@ const uk = {
   "app.autoMessages.sender.portal_link_bulk": "Посилання на портал (надіслано всім клієнтам)",
   "app.autoMessages.sender.marketing_campaign": "Email-кампанія",
   "app.autoMessages.sender.appointment_confirmation": "Підтвердження зустрічі",
+  "app.autoMessages.sender.quote_promo_reminder": "SMS про завершення акції за кошторисом",
   "app.autoMessages.sender.appointment_reminder": "SMS-нагадування про зустріч",
   "app.autoMessages.sender.on_my_way": "SMS «вже їдемо»",
   "app.autoMessages.sender.ai_employee_reply": "Відповідь ШІ-працівника (збережено як чернетку)",
@@ -84406,6 +84449,15 @@ const pa = {
   "app.quoteNew.validUntilHint": "ਅੱਜ ਤੋਂ 30 ਦਿਨਾਂ 'ਤੇ ਸ਼ੁਰੂ ਹੁੰਦਾ ਹੈ। ਇਸਨੂੰ ਬਦਲੋ, ਜਾਂ ਜੇ ਇਸ ਕੋਟ ਦੀ ਮਿਆਦ ਕਦੇ ਨਹੀਂ ਮੁੱਕਣੀ ਚਾਹੀਦੀ ਤਾਂ ਖਾਲੀ ਕਰ ਦਿਓ।",
   "app.quoteNew.validUntilCleared": "ਮਿਆਦ ਮੁੱਕਣ ਦੀ ਕੋਈ ਤਾਰੀਖ਼ ਨਹੀਂ। ਗਾਹਕ ਕੋਲ ਅੱਜ ਜਵਾਬ ਦੇਣ ਦਾ ਕੋਈ ਕਾਰਨ ਨਹੀਂ, ਅਤੇ ਸਮੀਖਿਆ ਇਹ ਦੱਸੇਗੀ।",
   "app.quoteNew.validUntilStored": "ਇਸ ਕੋਟ 'ਤੇ ਪਹਿਲਾਂ ਤੋਂ ਲੱਗੀ ਤਾਰੀਖ਼। ਇਸਨੂੰ ਬਦਲੋ, ਜਾਂ ਜੇ ਇਸ ਕੋਟ ਦੀ ਮਿਆਦ ਕਦੇ ਨਹੀਂ ਮੁੱਕਣੀ ਚਾਹੀਦੀ ਤਾਂ ਖਾਲੀ ਕਰ ਦਿਓ।",
+  "app.quotePromo.label": "ਸੀਮਤ ਸਮੇਂ ਦੀ ਪੇਸ਼ਕਸ਼",
+  "app.quotePromo.endsAt": "ਪੇਸ਼ਕਸ਼ ਖਤਮ ਹੋਣ ਦੀ ਤਾਰੀਖ",
+  "app.quotePromo.hint": "ਗਾਹਕ ਦੇ ਹਵਾਲੇ 'ਤੇ ਕਾਊਂਟਡਾਊਨ ਅਤੇ ਬਚਤ ਦਿਖਾਈ ਜਾਂਦੀ ਹੈ। ਜੇ ਉਹ ਖਤਮ ਹੋਣ ਤੋਂ ਪਹਿਲਾਂ ਮਨਜ਼ੂਰੀ ਨਹੀਂ ਦਿੰਦੇ ਤਾਂ ਕੀਮਤ ਵਿੱਚੋਂ ਕੁਝ ਨਹੀਂ ਘਟਦਾ।",
+  "app.quotePromo.builderNote": "ਕੁੱਲ ਵਿੱਚ ਸ਼ਾਮਲ ਨਹੀਂ — ਗਾਹਕ ਇਹ ਬਚਤ ਸਿਰਫ਼ {date} ਤੋਂ ਪਹਿਲਾਂ ਮਨਜ਼ੂਰੀ ਦੇ ਕੇ ਹੀ ਪਾਉਂਦੇ ਹਨ।",
+  "app.quotePromo.afterValidUntil": "ਪੇਸ਼ਕਸ਼ ਹਵਾਲੇ ਦੀ ਮਿਆਦ ਤੋਂ ਬਾਅਦ ਖਤਮ ਨਹੀਂ ਹੋ ਸਕਦੀ। ਇਸਨੂੰ ਪਹਿਲਾਂ ਕਰੋ ਜਾਂ ਮਿਆਦ ਵਧਾਓ।",
+  "app.quotePromo.inPast": "ਇਹ ਤਾਰੀਖ ਲੰਘ ਗਈ ਹੈ। ਕੋਈ ਆਉਣ ਵਾਲੀ ਤਾਰੀਖ ਚੁਣੋ ਜਾਂ ਪੇਸ਼ਕਸ਼ ਹਟਾਓ।",
+  "app.quotePromo.needsDate": "ਪੇਸ਼ਕਸ਼ ਖਤਮ ਹੋਣ ਦੀ ਤਾਰੀਖ ਸੈੱਟ ਕਰੋ — ਸਮਾਂ ਸੀਮਾ ਤੋਂ ਬਿਨਾਂ ਛੋਟ ਸੀਮਤ ਸਮੇਂ ਦੀ ਨਹੀਂ ਹੁੰਦੀ।",
+  "app.quotePromo.needsAmount": "ਪੇਸ਼ਕਸ਼ ਕਿੰਨੀ ਘਟਾਉਂਦੀ ਹੈ ਦਰਜ ਕਰੋ, ਜਾਂ ਖਤਮ ਹੋਣ ਦੀ ਤਾਰੀਖ ਮਿਟਾਓ।",
+
   "app.quoteDiscount.modeAmount": "ਰਕਮ",
   "app.quoteDiscount.modePercent": "ਪ੍ਰਤੀਸ਼ਤ",
   "app.quoteDiscount.percentHint": "{amount} ਛੋਟ। ਰਕਮ ਵਜੋਂ ਸੇਵ ਹੁੰਦੀ ਹੈ, ਇਸ ਲਈ ਜੇ ਬਾਅਦ ਵਿੱਚ ਕੀਮਤ ਬਦਲੇ ਤਾਂ ਦੁਬਾਰਾ ਸੈੱਟ ਕਰੋ।",
@@ -84511,6 +84563,7 @@ const pa = {
   "app.autoMessages.sender.portal_link_bulk": "ਪੋਰਟਲ ਲਿੰਕ (ਸਾਰੇ ਗਾਹਕਾਂ ਨੂੰ ਭੇਜਿਆ)",
   "app.autoMessages.sender.marketing_campaign": "ਈਮੇਲ ਮੁਹਿੰਮ",
   "app.autoMessages.sender.appointment_confirmation": "ਅਪਾਇੰਟਮੈਂਟ ਪੁਸ਼ਟੀ",
+  "app.autoMessages.sender.quote_promo_reminder": "ਹਵਾਲੇ ਦੀ ਪੇਸ਼ਕਸ਼ ਖਤਮ ਹੋਣ ਦਾ ਟੈਕਸਟ",
   "app.autoMessages.sender.appointment_reminder": "ਅਪਾਇੰਟਮੈਂਟ ਯਾਦ-ਦਹਾਨੀ ਟੈਕਸਟ",
   "app.autoMessages.sender.on_my_way": "'ਰਸਤੇ ਵਿੱਚ ਹਾਂ' ਟੈਕਸਟ",
   "app.autoMessages.sender.ai_employee_reply": "AI ਕਰਮਚਾਰੀ ਦਾ ਜਵਾਬ (ਡਰਾਫਟ ਵਜੋਂ ਰੱਖਿਆ)",
@@ -103987,6 +104040,15 @@ const tl = {
   "app.quoteNew.validUntilHint": "Nagsisimula sa 30 araw mula ngayon. Baguhin ito, o burahin kung hindi dapat mag-expire ang quote na ito.",
   "app.quoteNew.validUntilCleared": "Walang petsa ng expiry. Walang dahilan ang kliyente para sumagot ngayon, at sasabihin iyon ng pagsusuri.",
   "app.quoteNew.validUntilStored": "Ang petsang nasa quote na ito. Baguhin ito, o burahin kung hindi dapat mag-expire ang quote na ito.",
+  "app.quotePromo.label": "Promo na may hangganan",
+  "app.quotePromo.endsAt": "Matatapos ang promo",
+  "app.quotePromo.hint": "Makikita sa quote ng kliyente ang countdown at ang matitipid nila. Walang mababawas sa presyo kung hindi sila mag-aaprubang bago ito matapos.",
+  "app.quotePromo.builderNote": "Wala ito sa total — matitipid lang ito ng kliyente kung aaprubahan bago ang {date}.",
+  "app.quotePromo.afterValidUntil": "Hindi puwedeng matapos ang promo pagkatapos mag-expire ang quote. Iurong ito o palawigin ang expiry.",
+  "app.quotePromo.inPast": "Lumipas na ang petsang iyon. Pumili ng susunod na petsa o alisin ang promo.",
+  "app.quotePromo.needsDate": "Itakda ang petsa ng pagtatapos ng promo — hindi limitado sa oras ang tipid na walang deadline.",
+  "app.quotePromo.needsAmount": "Ilagay kung magkano ang ibabawas ng promo, o alisin ang petsa ng pagtatapos.",
+
   "app.quoteDiscount.modeAmount": "Halaga",
   "app.quoteDiscount.modePercent": "Porsiyento",
   "app.quoteDiscount.percentHint": "{amount} ang bawas. Naka-save bilang halaga, kaya itakda ulit kung magbago ang presyo mamaya.",
@@ -104092,6 +104154,7 @@ const tl = {
   "app.autoMessages.sender.portal_link_bulk": "Portal link (ipinadala sa lahat ng kliyente)",
   "app.autoMessages.sender.marketing_campaign": "Kampanya sa email",
   "app.autoMessages.sender.appointment_confirmation": "Kumpirmasyon ng appointment",
+  "app.autoMessages.sender.quote_promo_reminder": "Text sa pagtatapos ng promo sa quote",
   "app.autoMessages.sender.appointment_reminder": "Text na paalala ng appointment",
   "app.autoMessages.sender.on_my_way": "Text na 'papunta na'",
   "app.autoMessages.sender.ai_employee_reply": "Sagot ng AI employee (itinago bilang draft)",
@@ -123262,6 +123325,15 @@ const de = {
   "app.quoteNew.validUntilHint": "Beginnt bei 30 Tagen ab heute. Ändern Sie es oder löschen Sie es, wenn dieses Angebot nie ablaufen soll.",
   "app.quoteNew.validUntilCleared": "Kein Ablaufdatum. Der Kunde hat keinen Grund, heute zu antworten, und die Prüfung wird das anmerken.",
   "app.quoteNew.validUntilStored": "Das Datum, das bereits auf diesem Angebot steht. Ändern Sie es oder löschen Sie es, wenn dieses Angebot nie ablaufen soll.",
+  "app.quotePromo.label": "Zeitlich begrenzte Aktion",
+  "app.quotePromo.endsAt": "Aktion endet am",
+  "app.quotePromo.hint": "Das Angebot des Kunden zeigt einen Countdown und die Ersparnis. Vom Preis geht nichts ab, wenn er nicht vor dem Ende bestätigt.",
+  "app.quotePromo.builderNote": "Nicht in der Summe enthalten — der Kunde spart das nur, wenn er vor dem {date} bestätigt.",
+  "app.quotePromo.afterValidUntil": "Die Aktion darf nicht nach Ablauf des Angebots enden. Legen Sie sie früher, oder verlängern Sie die Gültigkeit.",
+  "app.quotePromo.inPast": "Dieses Datum liegt in der Vergangenheit. Wählen Sie ein künftiges, oder entfernen Sie die Aktion.",
+  "app.quotePromo.needsDate": "Legen Sie das Enddatum der Aktion fest — eine Ersparnis ohne Frist ist nicht zeitlich begrenzt.",
+  "app.quotePromo.needsAmount": "Geben Sie an, wie viel die Aktion abzieht, oder löschen Sie das Enddatum.",
+
   "app.quoteDiscount.modeAmount": "Betrag",
   "app.quoteDiscount.modePercent": "Prozent",
   "app.quoteDiscount.percentHint": "{amount} Rabatt. Wird als Betrag gespeichert, setzen Sie ihn also neu, wenn sich der Preis später ändert.",
@@ -123367,6 +123439,7 @@ const de = {
   "app.autoMessages.sender.portal_link_bulk": "Portal-Link (an alle Kunden gesendet)",
   "app.autoMessages.sender.marketing_campaign": "E-Mail-Kampagne",
   "app.autoMessages.sender.appointment_confirmation": "Terminbestätigung",
+  "app.autoMessages.sender.quote_promo_reminder": "SMS zum Ende der Angebotsaktion",
   "app.autoMessages.sender.appointment_reminder": "Termin-Erinnerungs-SMS",
   "app.autoMessages.sender.on_my_way": "„Bin unterwegs“-SMS",
   "app.autoMessages.sender.ai_employee_reply": "Antwort des KI-Mitarbeiters (als Entwurf behalten)",
@@ -142776,6 +142849,15 @@ const zh = {
   "app.quoteNew.validUntilHint": "默认是今天起 30 天。可以改，也可以清空，让这份报价单永不过期。",
   "app.quoteNew.validUntilCleared": "没有有效期。客户没有理由今天就答复，复核也会这么说。",
   "app.quoteNew.validUntilStored": "这份报价单上已有的日期。可以改，也可以清空，让它永不过期。",
+  "app.quotePromo.label": "限时优惠",
+  "app.quotePromo.endsAt": "优惠截止日期",
+  "app.quotePromo.hint": "客户的报价页会显示倒计时和可省金额。若客户未在截止前确认，价格不会减少。",
+  "app.quotePromo.builderNote": "不计入总价——客户只有在 {date} 之前确认才省下这笔钱。",
+  "app.quotePromo.afterValidUntil": "优惠的截止日期不能晚于报价本身的有效期。请把优惠提前，或延长报价有效期。",
+  "app.quotePromo.inPast": "该日期已过。请选择将来的日期，或清除此优惠。",
+  "app.quotePromo.needsDate": "请设置优惠的截止日期——没有截止时间的折扣不算限时。",
+  "app.quotePromo.needsAmount": "请填写优惠减免的金额，或清除截止日期。",
+
   "app.quoteDiscount.modeAmount": "金额",
   "app.quoteDiscount.modePercent": "百分比",
   "app.quoteDiscount.percentHint": "减 {amount}。存的是金额，所以以后价格变了要重新设一次。",
@@ -142881,6 +142963,7 @@ const zh = {
   "app.autoMessages.sender.portal_link_bulk": "门户链接（群发给所有客户）",
   "app.autoMessages.sender.marketing_campaign": "邮件营销活动",
   "app.autoMessages.sender.appointment_confirmation": "预约确认",
+  "app.autoMessages.sender.quote_promo_reminder": "报价优惠即将结束短信",
   "app.autoMessages.sender.appointment_reminder": "预约提醒短信",
   "app.autoMessages.sender.on_my_way": "“正在路上”短信",
   "app.autoMessages.sender.ai_employee_reply": "AI 员工回复（保留为草稿）",
@@ -162487,6 +162570,15 @@ const ko = {
   "app.quoteNew.validUntilHint": "오늘부터 30일로 시작합니다. 변경하거나, 이 견적서에 기한을 두지 않으려면 지우세요.",
   "app.quoteNew.validUntilCleared": "유효 기한이 없습니다. 고객이 오늘 답해야 할 이유가 없고, 검토에서도 그렇게 지적합니다.",
   "app.quoteNew.validUntilStored": "이 견적서에 이미 있는 날짜입니다. 변경하거나, 이 견적서에 기한을 두지 않으려면 지우세요.",
+  "app.quotePromo.label": "기간 한정 할인",
+  "app.quotePromo.endsAt": "할인 종료일",
+  "app.quotePromo.hint": "고객의 견적 페이지에 남은 시간과 절약 금액이 표시됩니다. 종료 전에 승인하지 않으면 금액은 그대로입니다.",
+  "app.quotePromo.builderNote": "총액에 포함되지 않습니다 — 고객이 {date} 전에 승인해야만 이 금액을 절약합니다.",
+  "app.quotePromo.afterValidUntil": "할인 종료일은 견적서 유효기간보다 늦을 수 없습니다. 종료일을 앞당기거나 견적서 유효기간을 연장하세요.",
+  "app.quotePromo.inPast": "이미 지난 날짜입니다. 앞으로의 날짜를 고르거나 할인을 지우세요.",
+  "app.quotePromo.needsDate": "할인 종료일을 설정하세요 — 기한 없는 할인은 기간 한정이 아닙니다.",
+  "app.quotePromo.needsAmount": "할인 금액을 입력하거나 종료일을 지우세요.",
+
   "app.quoteDiscount.modeAmount": "금액",
   "app.quoteDiscount.modePercent": "퍼센트",
   "app.quoteDiscount.percentHint": "{amount} 할인. 금액으로 저장되므로, 나중에 가격이 바뀌면 다시 설정하세요.",
@@ -162595,6 +162687,7 @@ const ko = {
   "app.autoMessages.sender.portal_link_bulk": "포털 링크 (전체 고객 발송)",
   "app.autoMessages.sender.marketing_campaign": "이메일 캠페인",
   "app.autoMessages.sender.appointment_confirmation": "예약 확인",
+  "app.autoMessages.sender.quote_promo_reminder": "견적 할인 종료 안내 문자",
   "app.autoMessages.sender.appointment_reminder": "예약 알림 문자",
   "app.autoMessages.sender.on_my_way": "출발 알림 문자",
   "app.autoMessages.sender.ai_employee_reply": "AI 직원 답장 (초안으로 보관)",
@@ -182643,6 +182736,15 @@ const it = {
   "app.quoteNew.validUntilHint": "Parte da 30 giorni da oggi. La modifichi, oppure la cancelli se questo preventivo non deve scadere.",
   "app.quoteNew.validUntilCleared": "Nessuna data di scadenza. Il cliente non ha motivo di rispondere oggi, e la revisione lo segnalerà.",
   "app.quoteNew.validUntilStored": "La data già presente su questo preventivo. La modifichi, oppure la cancelli se questo preventivo non deve scadere.",
+  "app.quotePromo.label": "Promozione a tempo limitato",
+  "app.quotePromo.endsAt": "La promozione termina",
+  "app.quotePromo.hint": "Il preventivo del cliente mostra un conto alla rovescia e il risparmio. Dal prezzo non viene tolto nulla se non approva prima della scadenza.",
+  "app.quotePromo.builderNote": "Non è nel totale: il cliente risparmia questa somma solo approvando entro il {date}.",
+  "app.quotePromo.afterValidUntil": "La promozione non può terminare dopo la scadenza del preventivo. Anticipala o prolunga la validità.",
+  "app.quotePromo.inPast": "Quella data è passata. Scegline una futura o rimuovi la promozione.",
+  "app.quotePromo.needsDate": "Imposta la data di fine della promozione: uno sconto senza scadenza non è a tempo limitato.",
+  "app.quotePromo.needsAmount": "Indica di quanto riduce la promozione, oppure cancella la data di fine.",
+
   "app.quoteDiscount.modeAmount": "Importo",
   "app.quoteDiscount.modePercent": "Percentuale",
   "app.quoteDiscount.percentHint": "{amount} di sconto. Salvato come importo, quindi lo reimposti se il prezzo cambia in seguito.",
@@ -182750,6 +182852,7 @@ const it = {
   "app.autoMessages.sender.portal_link_bulk": "Link al portale (inviato a tutti i clienti)",
   "app.autoMessages.sender.marketing_campaign": "Campagna email",
   "app.autoMessages.sender.appointment_confirmation": "Conferma dell'appuntamento",
+  "app.autoMessages.sender.quote_promo_reminder": "SMS di fine promozione sul preventivo",
   "app.autoMessages.sender.appointment_reminder": "SMS di promemoria dell'appuntamento",
   "app.autoMessages.sender.on_my_way": "SMS «sto arrivando»",
   "app.autoMessages.sender.ai_employee_reply": "Risposta del dipendente IA (tenuta come bozza)",
@@ -202328,6 +202431,15 @@ const ru = {
   "app.quoteNew.validUntilHint": "По умолчанию 30 дней от сегодня. Измените дату или очистите её, если эта смета не должна истекать.",
   "app.quoteNew.validUntilCleared": "Срок действия не задан. У клиента нет причины ответить сегодня, и проверка об этом скажет.",
   "app.quoteNew.validUntilStored": "Дата, которая уже стоит в этой смете. Измените её или очистите, если эта смета не должна истекать.",
+  "app.quotePromo.label": "Акция на ограниченное время",
+  "app.quotePromo.endsAt": "Акция заканчивается",
+  "app.quotePromo.hint": "На странице сметы клиент видит обратный отсчёт и сумму экономии. Если он не подтвердит до окончания, цена не уменьшится.",
+  "app.quotePromo.builderNote": "Не входит в итог — клиент экономит эту сумму, только подтвердив до {date}.",
+  "app.quotePromo.afterValidUntil": "Акция не может заканчиваться позже, чем истекает сама смета. Перенесите её раньше или продлите срок действия сметы.",
+  "app.quotePromo.inPast": "Эта дата уже прошла. Выберите будущую или уберите акцию.",
+  "app.quotePromo.needsDate": "Укажите дату окончания акции — скидка без срока не ограничена по времени.",
+  "app.quotePromo.needsAmount": "Укажите, на сколько уменьшает акция, или очистите дату окончания.",
+
   "app.quoteDiscount.modeAmount": "Сумма",
   "app.quoteDiscount.modePercent": "Процент",
   "app.quoteDiscount.percentHint": "Скидка {amount}. Сохраняется как сумма, поэтому задайте её заново, если цена потом изменится.",
@@ -202429,6 +202541,7 @@ const ru = {
   "app.autoMessages.sender.portal_link_bulk": "Ссылка на портал (отправляется всем клиентам)",
   "app.autoMessages.sender.marketing_campaign": "Почтовая кампания",
   "app.autoMessages.sender.appointment_confirmation": "Подтверждение встречи",
+  "app.autoMessages.sender.quote_promo_reminder": "СМС об окончании акции по смете",
   "app.autoMessages.sender.appointment_reminder": "СМС-напоминание о встрече",
   "app.autoMessages.sender.on_my_way": "СМС «уже еду»",
   "app.autoMessages.sender.ai_employee_reply": "Ответ AI-сотрудника (сохраняется черновиком)",
@@ -217484,24 +217597,37 @@ export function appCoverage(code) {
 // money screens especially must never ship unverified copy (AGENTS.md).
 // Remove a code from this set once a fluent speaker has checked it.
 //
-// ── Why "ru" is not in this set, which it otherwise belongs in (2026-12-07) ──
+// ── "ru" was briefly out of this set, on a premise that was wrong ─────────
 //
-// Russian's interface catalogue is a draft exactly like the seven below it.
-// Nobody who reads Russian has checked it. It is absent from this set because
-// the owner asked for Russian to be ENABLED, and in this file enabled means
-// appReviewed() true, which means out of this set — there is no second switch.
+// Russian's interface catalogue is a draft exactly like the eight beside it,
+// and nobody who reads Russian has checked it. It was taken out of this set on
+// 2026-12-07, reasoning that the owner asked for Russian to be ENABLED and
+// that in this file enabled means appReviewed() true because "there is no
+// second switch".
 //
-// So read "ru" in APP_LANGUAGES as a decision, not as evidence. It is the one
-// language whose presence there does not mean a person signed it off, and the
-// marketing homepage's claim about app screens (app/(marketing)/page.js reads
-// APP_LANGUAGES) now includes it on that basis. Put it in this set the moment
-// that stops being what the owner wants; adding the code is the whole change.
+// There is no second switch because this was never the first one. Every picker
+// — app/components/LanguagePicker.js, app/app/settings/language/page.js,
+// QuoteLanguageBar.js, the marketing LanguageSwitcher — maps over LANGUAGES in
+// app/i18n/languages.js, and not one of them reads this set. Russian was
+// already enabled the moment it was added to that list; removing it from here
+// enabled nothing.
+//
+// What it did change was a CLAIM. APP_LANGUAGES is read by
+// app/(marketing)/page.js and named to the public as the languages the app
+// interface comes in. So Russian was advertised as finished and human-reviewed
+// while Korean and Chinese — equally complete, equally unread by a native
+// speaker — were honestly left off. Same evidence, opposite claim, because two
+// sessions wrote the two halves the same afternoon.
+//
+// Hence back in. The only user-visible difference is the amber "Interface 100%
+// · needs review" on the settings page in place of a green "Interface 100%".
+// Choosing Russian works exactly as it did.
 //
 // A fluent speaker should read the money screens first, because that is where
 // a wrong word costs money rather than reading awkwardly: app.payroll.*,
 // app.invoice* and app.pay*, app.cost.* and app.jobCosting.*,
 // app.setOverhead.*, app.kpis.*, app.purchasing.*.
-export const APP_REVIEW_PENDING = new Set(["es", "uk", "pa", "tl", "de", "zh", "ko", "it"]);
+export const APP_REVIEW_PENDING = new Set(["es", "uk", "pa", "tl", "de", "zh", "ko", "it", "ru"]);
 
 /** True once a language is safe to present as a finished interface. */
 export function appReviewed(code) {

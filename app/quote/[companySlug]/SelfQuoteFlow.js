@@ -651,6 +651,12 @@ export default function SelfQuoteFlow({ companySlug, embedded = false, look: loo
                   failedLabel={copy.uploadFailed}
                   rejectedLabel={copy.uploadRejected}
                   tooLargeLabel={copy.uploadTooLarge}
+                  clipTooLongLabel={copy.uploadClipTooLong}
+                  inICloudLabel={copy.uploadInICloud}
+                  wrongTypeLabel={copy.uploadWrongType}
+                  stalledLabel={copy.uploadStalled}
+                  skippedLabel={copy.uploadSkipped}
+                  limitsHint={copy.uploadLimits}
                   removeLabel={copy.uploadRemove}
                 />
               </div>

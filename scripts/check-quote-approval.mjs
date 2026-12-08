@@ -314,15 +314,21 @@ const flowSrc = strip(read(FLOW));
 // which is the thing a prop can never override. Asserting the string's absence
 // from the file would fail on the default and teach the next person to delete
 // the default, which is the opposite of the fix.
+// The use sites moved on 2026-12-07: the batch walk is lib/media/selection.js
+// and the uploader now turns a skip CODE into one of these sentences
+// (reasonFor), so the labels are read there rather than passed to setError one
+// at a time. What is being asserted is unchanged — the PROP is rendered, never
+// a literal — and the English default must still be in the file, because every
+// /app caller relies on it.
 for (const [prop, useSite] of [
   ["busyLabel", "{busy ? busyLabel : label}"],
-  ["failedLabel", "setError(failedLabel)"],
+  ["failedLabel", 'if (s.code === "network") return failedLabel;'],
   // Since the direct-to-Cloudinary upload (2026-09-25) the server's reason
-  // arrives as err.serverMessage; the label must be the very next fallback,
+  // arrives as serverMessage; the label must be the very next fallback,
   // with no helper-authored English sentence ahead of it.
   ["rejectedLabel", "signedOutLabel : rejectedLabel)"],
   ["removeLabel", "aria-label={removeLabel}"],
-  ["limitLabel", "setError(limitLabel(max))"],
+  ["limitLabel", 'if (s.code === "over_count") return limitLabel(max);'],
 ]) {
   ok(`MediaUploader takes ${prop}, with an English default`, new RegExp(`\\b${prop}\\s*=`).test(upSrc));
   ok(`…and renders the PROP, not a literal`, upSrc.includes(useSite));

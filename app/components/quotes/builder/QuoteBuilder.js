@@ -289,6 +289,10 @@ export function initialStateFromQuote(quote, { fallbackLabel = "Scope" } = {}) {
       processNotes: null,
       clientPhotos: [],
       discount: "",
+      // No promotion on a new quote. "" and "" mean nobody has offered one —
+      // not "zero off today", which is a promise of nothing.
+      promoDiscount: "",
+      promoEndsAt: "",
       taxEnabled: true,
       taxRate: null,
       validUntil: defaultValidUntil(),
@@ -338,6 +342,13 @@ export function initialStateFromQuote(quote, { fallbackLabel = "Scope" } = {}) {
     processNotes: quote.processNotes || "",
     clientPhotos: Array.isArray(quote.clientPhotos) ? quote.clientPhotos : [],
     discount: discount ? String(discount) : "",
+    // The promotion as saved. "" for a quote that offers none — and the pair
+    // is read back TOGETHER, because half of it is not an offer.
+    promoDiscount:
+      Number(quote.promoDiscountAmount) > 0 ? String(Number(quote.promoDiscountAmount)) : "",
+    promoEndsAt: quote.promoEndsAt
+      ? new Date(quote.promoEndsAt).toISOString().slice(0, 10)
+      : "",
     taxEnabled: quote.taxEnabled !== false,
     taxRate,
     // ── A stored quote with no expiry opens on the same SUGGESTION ────────
@@ -1308,6 +1319,15 @@ export function QuoteBuilderForm({
   // quote would make "add a note" require quote:assign for no reason.
   const [assignedToTouched, setAssignedToTouched] = useState(false);
   const [discount, setDiscount] = useState(start.discount ?? "");
+  // ── The time-limited promotion ───────────────────────────────────────────
+  //
+  // Deliberately NOT folded into `discount`: the discount is already off the
+  // price the client reads, and this is a saving they only get by approving
+  // before promoEndsAt — the server applies it at approval and the quote's
+  // own total stays the full price (lib/quotes/promoDiscount.js). So neither
+  // of these touches the totals computed below, which is the whole design.
+  const [promoDiscount, setPromoDiscount] = useState(start.promoDiscount ?? "");
+  const [promoEndsAt, setPromoEndsAt] = useState(start.promoEndsAt ?? "");
   const [taxEnabled, setTaxEnabled] = useState(start.taxEnabled !== false);
   const [taxRate, setTaxRate] = useState(
     // A quote with money on it carries the rate recovered from it. A quote
@@ -2775,6 +2795,15 @@ export function QuoteBuilderForm({
       ),
     );
     const costing = costingPayload();
+    // Is the promotion this save's business? It is when one is on the screen,
+    // and when the boxes no longer hold what they opened with — a promotion
+    // the estimator cleared has to reach the route as an empty pair, or
+    // cancelling one would be a control that appears to work and doesn't.
+    const promoStated =
+      Boolean(promoDiscount) ||
+      Boolean(promoEndsAt) ||
+      String(promoDiscount || "") !== String(start.promoDiscount || "") ||
+      String(promoEndsAt || "") !== String(start.promoEndsAt || "");
 
     // The body, as one pure function — lib/quotes/builderRequest.js. Both
     // layouts save through this one call, and scripts/check-doc-builder.mjs
@@ -2816,6 +2845,14 @@ export function QuoteBuilderForm({
       // Create only — on an edit the Presentation panel has already PATCHed
       // its own route, and this stays null.
       presentation: !isEdit ? presentation : null,
+      // ── The promotion, sent only when it is this save's business ────────
+      //
+      // Sent when the screen carries one, and when the boxes were CHANGED —
+      // including emptied, which is the only way "cancel the promotion"
+      // reaches the route. Otherwise `undefined`, so a save that never
+      // involved a promotion posts the same bytes it always did.
+      promoDiscount: promoStated ? promoDiscount : undefined,
+      promoEndsAt: promoStated ? promoEndsAt : undefined,
     });
 
     let quote = null;
@@ -4038,6 +4075,8 @@ export function QuoteBuilderForm({
           presentation, setPresentation,
           assignedToId, setAssignedToId, setAssignedToTouched,
           discount, setDiscount, appliedDiscount, taxableBase, taxEnabled, setTaxEnabled, taxRate, setTaxRate,
+          // The promotion. Neither moves `total` — see the state above.
+          promoDiscount, setPromoDiscount, promoEndsAt, setPromoEndsAt,
           setTaxRateTouched, taxNote, taxCaution, taxAssumed, taxSchemeNote, taxDetail, vatWorkType, setVatWorkType,
           validUntil, setValidUntil, validUntilDefaulted, subtotal, tax, total, estimate,
           taxLine,
@@ -4450,6 +4489,13 @@ export function QuoteBuilderForm({
         taxableBase={taxableBase}
         discount={discount}
         onDiscountChange={setDiscount}
+        // "Confirm by Friday and save $1,200" — a saving the CLIENT earns by
+        // approving in time, not money off this quote. It leaves `total`
+        // above alone on purpose (lib/quotes/promoDiscount.js).
+        promoDiscount={promoDiscount}
+        onPromoDiscountChange={setPromoDiscount}
+        promoEndsAt={promoEndsAt}
+        onPromoEndsAtChange={setPromoEndsAt}
         tax={tax}
         taxRate={taxRate}
         // Editable on a CREATE too, which it was not before. The resolver

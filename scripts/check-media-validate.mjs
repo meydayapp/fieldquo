@@ -166,9 +166,18 @@ const uploader = readFileSync(new URL("../app/components/MediaUploader.js", impo
 // scripts/check-direct-upload.mjs for those rules executed.
 ok("the uploader goes through the one helper, scoped by its uploadUrl", /uploadFile\(file, \{ endpoint: uploadUrl, purpose \}\)/.test(uploader));
 ok("…and no longer pre-refuses at Vercel's 4.5 MB (it isn't the limit any more)", !/overRequestLimit/.test(uploader));
-ok("a too-large refusal still names the size and the limit", /err\?\.code === "too_large"/.test(uploader) && /tooLargeLabel\(megabytes\(file\.size\)/.test(uploader));
-ok("the server's own reason still wins over every fallback", /err\?\.serverMessage \|\|/.test(uploader));
-ok("an expired session reads as one, not as a bad file", /err\?\.code === "signed_out"/.test(uploader) && /signedOutLabel/.test(uploader));
+// Since 2026-12-07 the batch walk lives in lib/media/selection.js and the
+// uploader turns a skip CODE into a sentence (scripts/check-upload-selection
+// .mjs executes the walk). The guarantees below are the same three as before —
+// both numbers in a size refusal, the server's reason ahead of the generic
+// fallback, an expired session saying so — asserted at their new use sites.
+ok("a too-large refusal still names the size and the limit", /s\.code === "too_large"/.test(uploader) && /tooLargeLabel\(size, limit\)/.test(uploader) && /megabytes\(s\.bytes\)/.test(uploader));
+ok("the server's own reason still wins over every fallback", /s\.serverMessage \|\|/.test(uploader));
+ok("an expired session reads as one, not as a bad file", /s\.code === "signed_out"/.test(uploader) && /signedOutLabel/.test(uploader));
+// The limits are now stated BEFORE the picker opens, from these very
+// constants, because a limit a person only meets as a refusal is a limit the
+// product kept secret. A literal would drift from what is enforced.
+ok("the limits the uploader announces are derived, never typed", /limitsHint\(megabytes\(PHOTO_MAX_BYTES\), megabytes\(VIDEO_MAX_BYTES\), max\)/.test(uploader));
 
 const route = readFileSync(new URL("../app/api/upload/route.js", import.meta.url), "utf8");
 ok("/api/upload still answers with a specific error for every refusal it can see", /Image uploads aren't configured/.test(route) && /error: verdict\.error/.test(route) && /explainCloudinaryError\(err\)/.test(route));

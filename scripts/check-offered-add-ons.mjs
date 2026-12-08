@@ -58,6 +58,11 @@ import {
   standardAddOnUnitScope,
 } from "@/app/data/standardAddOns";
 import { catalogueAddOnsFor, catalogueRowName } from "@/lib/quotes/offeredAddOns";
+// Counted, not typed: this file asserted "nine languages" twice, and the number
+// was wrong within a week of being written — twice, in one week, as Russian and
+// then Korean arrived. APP_MESSAGES is the list those blocks are, so a language
+// added without the key still fails, which is the thing the assertion is for.
+import { APP_MESSAGES } from "@/app/i18n/appMessages";
 import { builderOfferRows, offeredProductCategories } from "@/lib/quotes/builderOffers";
 import { duplicateAddOnPairs, upgradeWords } from "@/lib/quotes/addOnDuplicates";
 import { EXCLUSIVE_TRADES, tradeExcludedBy } from "@/lib/trades/catalog";

@@ -169,6 +169,32 @@ const TRANSLATIONS = {
     Wiring: "Verkabelung",
     Venting: "Abgasführung",
   },
+  // Russian. Groundworks is the work under the slab, not landscaping — the uk
+  // block reads «Роботи під плитою» for the same reason and Russian says it
+  // the same way. Quick Track keeps its Latin name: it is a product, printed
+  // on the panel a plumber lifts out of the box, and translating it would
+  // leave the homeowner looking for a word nobody on site uses. Recirc lines
+  // are «линии рециркуляции» — the loop that keeps hot water at the tap.
+  ru: {
+    Groundworks: "Работы под плитой",
+    Drainage: "Канализация",
+    "Garage Drain": "Слив в гараже",
+    Waterlines: "Водопровод",
+    "Tubs/Showers": "Ванны/Душевые",
+    Steamer: "Парогенератор",
+    "Recirc Lines": "Линии рециркуляции",
+    Gas: "Газ",
+    Finishing: "Чистовая отделка",
+    Insulating: "Изоляция",
+    Inslab: "В плите",
+    "Boiler Systems": "Котельные системы",
+    "Quick Track": "Панели Quick Track",
+    "Supply/Return Mains": "Магистрали подачи/обратки",
+    "Main Slab Heat": "Обогрев основной плиты",
+    "Upper Floor Slab Heat": "Обогрев плиты верхнего этажа",
+    Wiring: "Электропроводка",
+    Venting: "Вентиляция",
+  },
   it: {
     Groundworks: "Opere sotto soletta",
     Drainage: "Scarichi",
