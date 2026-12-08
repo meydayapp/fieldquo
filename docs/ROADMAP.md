@@ -152,8 +152,12 @@ The owner: "make sure we also have the text in all the other languages too."
 
 Two features were built in parallel off `757fdfb19` and neither was pushed: the
 time-limited quote promotion, and the upload failure reporting. While they sat,
-`origin/main` moved 8 commits and 178 files, and three of those commits added
-Chinese, Korean and Russian. `LANGUAGE_CODES` went from eight to eleven.
+`origin/main` moved 9 commits and 178 files, and three of those commits added
+Chinese, Korean and Russian. `LANGUAGE_CODES` went from eight to eleven. A
+tenth commit (`00f4d254e`, Russian back into `APP_REVIEW_PENDING`) landed on
+main while this merge was being built and is merged in too — worth saying out
+loud, because "current main" is a moving target and a branch that was current
+when the work started was one commit stale by the time it was committed.
 
 Both branches had written their new client-facing copy in the eight languages
 that existed when they were started. Merged as they stood, that is what a
