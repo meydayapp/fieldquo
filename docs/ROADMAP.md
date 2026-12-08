@@ -1,6 +1,6 @@
 # FieldQuo — current phase and what's left
 
-Last updated: 7 December 2026 (Korean had a font and no words. Chinese was blocked on a typeface; Korean was the opposite and had been for longer — `lib/documents/pdfFont.js` has carried a Noto Sans KR subset for weeks, drawing Korean client names onto English quotes, while `app/i18n/appMessages.js` had no `ko` object at all. (1) THE CATALOGUE — 19,142 keys, the whole app interface, written against the English block key-for-key and in its order, so it diffs cleanly against `en` where `zh` and `it` grew by accretion. Produced as fourteen slices and reassembled, every slice held to three assertions before it was let in: identical key list in identical order, identical `{placeholder}` set per key, and no `countedNoun("en")` or `pluralForm("en")` left behind. All 83 plural functions present at the same arity. Korean marks no number, so every `countedNoun` supplies only `other` — not a shortcut, since `Intl.PluralRules("ko")` returns "other" for every integer and a `one` form would be unreachable; `lib/i18n/plurals.js` needed no change. (2) THE MARKETING HALF WAS ALREADY WRITTEN AND UNREACHABLE. `check:translations` gates marketing coverage off `LANGUAGES`, so offering `ko` demanded 2,017 more keys — and 407 of the 408 base keys already existed on the parked branch `wip/i18n-ko-pt-ru-20261103`, stranded because that branch also refactored the base blocks into a `marketingBase/` directory and the refactor never landed. Reused rather than rewritten. Worse: `featurePages/ko.js`, `industries/ko.js`, `comparePages/ko.js` and `homePage/ko.js` have sat on main with content and NO `index.js` importing them, and `productPages/ko.js` was committed EMPTY — roughly four thousand Korean strings no reader could reach. All six directories are wired now and key-for-key with English. (3) THE DOCUMENT SIDE — `ko` blocks for documentLabels (71), clientDocCopy (468), emailCopy (92), receiptEmailCopy (22), teamNoticeCopy (80), clientAlertCopy (15), satisfaction (10), siteCopy (71), the review card, QR sheet and email, tracking, link labels, the offline payment methods and discount, the SMS templates, the pay-over-time guide and the arrival window, plus a new `lib/documents/serviceContent.ko.js` (64 trades) that prints into a quote's scope section. Proved by rendering a real `renderDocumentPdfBuffer` quote in Korean and reading it back — 견적서 masthead, 받는 분, 소계 / 합계, dates as 2026년 9월 30일. Korean is verb-final and its postpositions inflect on the sound of the word before them, which here is an arbitrary client name, amount or quote number, so no block attaches an inflecting particle to a placeholder; each block's comment records how. (4) WHAT IT TURNED UP ELSEWHERE, all pre-existing — `zh` shipped a literal Latin "s" on five keys (`{s}`/`{ps}`/`{phs}` are English plural suffixes the caller passes as "" or "s"; de/uk/pa/tl drop them, es correctly keeps them, zh kept them without the grammar to use them and printed "照片3张s"), now dropped for zh and never added for ko; `lib/i18n/timesOrdinal.js` had no `ko`, so a Korean re-open alert read "열람 (3rd time)"; documentLabels' date locale and `numberLocale` both lacked `ko`, so a Korean quote dated itself "September 30, 2026"; `check-drywall-finish-levels.mjs` hard-coded `=== 8` catalogues and had been stale since Chinese, and now counts off `LANGUAGE_CODES` like `check-service-content-languages.mjs`; and `check-feature-pages.mjs` bounded its English-exemption list at 8 ROWS, which one brand name per language breaks for a reason unrelated to sprawl, so it counts distinct KEYS now. (5) THE CHECK — `check:zh-pdf-charset` is now `check:cjk-pdf-charset` and sweeps both languages; its bold coverage set read only the Chinese bold face, which would have passed a Korean heading the Korean bold file cannot draw. Both faces are national-standard subsets (GB 2312 level 1, KS X 1001), so a rare character is a blank box, and every PDF-bound string in both languages is held to the embedded cmaps rather than to the range list that generated them. STILL OPEN: `ko` is in APP_REVIEW_PENDING — no native speaker has read any of it, and APP_LANGUAGES feeds a public claim on the marketing homepage; es, uk, pa, tl, de, zh and it are all in the same position. `countedNoun` renders `${count} ${word}` with a hard space, so Korean counts read "3 건의 문의" where a Korean writer would close the gap — a helper-level change that would move every language's rendering, so it was left alone and is recorded here instead.)
+Last updated: 8 December 2026 (the per-language tables outside the two i18n catalogues — see the entry below — and before that: Korean had a font and no words. Chinese was blocked on a typeface; Korean was the opposite and had been for longer — `lib/documents/pdfFont.js` has carried a Noto Sans KR subset for weeks, drawing Korean client names onto English quotes, while `app/i18n/appMessages.js` had no `ko` object at all. (1) THE CATALOGUE — 19,142 keys, the whole app interface, written against the English block key-for-key and in its order, so it diffs cleanly against `en` where `zh` and `it` grew by accretion. Produced as fourteen slices and reassembled, every slice held to three assertions before it was let in: identical key list in identical order, identical `{placeholder}` set per key, and no `countedNoun("en")` or `pluralForm("en")` left behind. All 83 plural functions present at the same arity. Korean marks no number, so every `countedNoun` supplies only `other` — not a shortcut, since `Intl.PluralRules("ko")` returns "other" for every integer and a `one` form would be unreachable; `lib/i18n/plurals.js` needed no change. (2) THE MARKETING HALF WAS ALREADY WRITTEN AND UNREACHABLE. `check:translations` gates marketing coverage off `LANGUAGES`, so offering `ko` demanded 2,017 more keys — and 407 of the 408 base keys already existed on the parked branch `wip/i18n-ko-pt-ru-20261103`, stranded because that branch also refactored the base blocks into a `marketingBase/` directory and the refactor never landed. Reused rather than rewritten. Worse: `featurePages/ko.js`, `industries/ko.js`, `comparePages/ko.js` and `homePage/ko.js` have sat on main with content and NO `index.js` importing them, and `productPages/ko.js` was committed EMPTY — roughly four thousand Korean strings no reader could reach. All six directories are wired now and key-for-key with English. (3) THE DOCUMENT SIDE — `ko` blocks for documentLabels (71), clientDocCopy (468), emailCopy (92), receiptEmailCopy (22), teamNoticeCopy (80), clientAlertCopy (15), satisfaction (10), siteCopy (71), the review card, QR sheet and email, tracking, link labels, the offline payment methods and discount, the SMS templates, the pay-over-time guide and the arrival window, plus a new `lib/documents/serviceContent.ko.js` (64 trades) that prints into a quote's scope section. Proved by rendering a real `renderDocumentPdfBuffer` quote in Korean and reading it back — 견적서 masthead, 받는 분, 소계 / 합계, dates as 2026년 9월 30일. Korean is verb-final and its postpositions inflect on the sound of the word before them, which here is an arbitrary client name, amount or quote number, so no block attaches an inflecting particle to a placeholder; each block's comment records how. (4) WHAT IT TURNED UP ELSEWHERE, all pre-existing — `zh` shipped a literal Latin "s" on five keys (`{s}`/`{ps}`/`{phs}` are English plural suffixes the caller passes as "" or "s"; de/uk/pa/tl drop them, es correctly keeps them, zh kept them without the grammar to use them and printed "照片3张s"), now dropped for zh and never added for ko; `lib/i18n/timesOrdinal.js` had no `ko`, so a Korean re-open alert read "열람 (3rd time)"; documentLabels' date locale and `numberLocale` both lacked `ko`, so a Korean quote dated itself "September 30, 2026"; `check-drywall-finish-levels.mjs` hard-coded `=== 8` catalogues and had been stale since Chinese, and now counts off `LANGUAGE_CODES` like `check-service-content-languages.mjs`; and `check-feature-pages.mjs` bounded its English-exemption list at 8 ROWS, which one brand name per language breaks for a reason unrelated to sprawl, so it counts distinct KEYS now. (5) THE CHECK — `check:zh-pdf-charset` is now `check:cjk-pdf-charset` and sweeps both languages; its bold coverage set read only the Chinese bold face, which would have passed a Korean heading the Korean bold file cannot draw. Both faces are national-standard subsets (GB 2312 level 1, KS X 1001), so a rare character is a blank box, and every PDF-bound string in both languages is held to the embedded cmaps rather than to the range list that generated them. STILL OPEN: `ko` is in APP_REVIEW_PENDING — no native speaker has read any of it, and APP_LANGUAGES feeds a public claim on the marketing homepage; es, uk, pa, tl, de, zh and it are all in the same position. `countedNoun` renders `${count} ${word}` with a hard space, so Korean counts read "3 건의 문의" where a Korean writer would close the gap — a helper-level change that would move every language's rendering, so it was left alone and is recorded here instead.)
 
 Last updated: 7 December 2026 (Chinese could not be sent at all, and the reason was a font. `zh` had been at 100% in both message catalogues for weeks and was offered nowhere, because `lib/documents/pdfFont.js` bundled no Han face: a Simplified Chinese quote would have reached a homeowner as blank boxes on their contractor's own letterhead, so `app/i18n/languages.js` held it out and `scripts/check-language-completeness.mjs` recorded why. Both halves are now done. (1) THE FACE — Noto Sans SC cut to GB 2312 level 1, the 3,755 most frequent simplified Hanzi, both weights, 3,161 KB of inline base64, built by the recipe `scripts/build-pdf-fonts.mjs` had been carrying unused since the Korean work. It is IN the fallback chain, which is the half that matters: Gurmukhi is registered and deliberately OUT because 39 of 69 Punjabi labels crash fontkit while shaping, and a grep for Font.register cannot tell those two states apart. Han cleared that bar by measurement, not by argument — 3,755 in-subset and 17,237 out-of-subset ideographs singly, 940 clusters in both weights, plus hostile strings: 21,950 renders, 0 crashes, and a character outside the subset degrades to a blank box rather than rejecting `renderToBuffer`, which is the whole distinction between a quote that looks wrong and a Send button that errors. A real quote and a real invoice were rendered and read, not reasoned about. (2) CHAIN ORDER, which is not the obvious one — SC and KR overlap on 169 code points of CJK punctuation and fullwidth forms, and whichever family is first draws them for BOTH languages. 165 of the 169 are byte-identical in the two faces, outlines and advance widths, because both are cuts of one Source Han Sans; four are not. ！：；？ differ because the convention does: SC sets the mark at the left of its em box, KR centres it, so Chinese drawn by the Korean face reads 「报价 ：五千元」 with a gap before the colon — wrong in Chinese and not subtle at document size. SC therefore goes AHEAD of Korean, which is a no-op for 165 glyphs down to the advance width, so Korean line breaking does not move; `check-pdf-fonts.mjs` §8 asserts the outcome per mark and that Hangul stayed on the Korean face. (3) COST, measured on an ENGLISH-only render because the faces load when the chain resolves and every PDF pays: heapUsed 44.2 MB Latin → 63.0 MB with Korean → 92.7 MB with Chinese (RSS 190.5 MB), first render 59 → 67 → 82 ms, warm render 4 ms throughout. Per lambda INSTANCE, not per render. The §7 budget rose from 2.8 MB to 6.0 MB against a real payload of 5,587 KB, with the headroom stated — a second CJK face (Noto Sans TC, ~3 MB) has to come there and argue for itself. Licence is SIL OFL 1.1, Adobe's, Reserved Font Name 'Source', which "Noto Sans SC" does not contain, so the subset keeps its name and the notice ships beside the bytes in `lib/documents/fonts/OFL-SourceHanSans.txt`. (4) THE TABLES, because shipping the font alone would have removed the recorded reason and left the real one unwritten — zh blocks for documentLabels (71), clientDocCopy (468), emailCopy (92), receiptEmailCopy (22), siteCopy (71), satisfaction (10), the review card/QR/email, tracking, link labels, the offline payment methods and discount, the SMS templates and the pay-over-time guide, plus a new `lib/documents/serviceContent.zh.js` (64 trades) that prints into the scope section of a quote. `CATALOGUE_ONLY` is now empty and the font assertion beside it is INVERTED: it used to assert that no CJK face was registered and fired exactly as designed when one landed; it now asserts that an offered language's script is bundled AND in the chain, so a face deleted to shrink a lambda fails by language name rather than reaching a homeowner. New `check:cjk-pdf-charset` (in `check:all`; it was `check:zh-pdf-charset` until Korean joined it the next day) reads the shipped cmaps and refuses any PDF-bound Chinese character outside them — the subset's real cost, which bit four trade terms: 封边板 for fascia and 屋面下沿板 for soffit (檐 is outside level 1), 椬条 for purlin, 放射性气体检测 for radon. (5) FOUND ON THE WAY, and wrong in every language since long before Chinese: the PDF masthead printed the literal "QUOTE"/"INVOICE" in the largest type on the page, and "Prepared for", "Details", "Reference" and "Valid until" were English literals sitting beside a translated "Date" — so a French devis was headed QUOTE and a German Rechnung INVOICE, in the PDF and in the covering email, which share `docTitle`. All now read from the catalogue (`reference` and `details` added as keys in all nine languages), and documentLabels' own locale map had no `zh`, so a Chinese quote dated itself "September 30, 2026" rather than 2026年9月30日. STILL OPEN: zh stays in APP_REVIEW_PENDING — none of this has been read by a native speaker, and APP_LANGUAGES feeds a public claim on the homepage; es/uk/pa/tl/de/it are all in the same position. The instant-estimate funnel stays English for Chinese by the explicit INSTANT_QUOTE_LANGUAGES gate. About twenty smaller per-language tables still have no zh block and fall back to English. And `lib/waivers/pdf.js` draws a ✓ (U+2713) that is in NO bundled face — broken on every waiver PDF in every language, English included, and not a Chinese problem.)
 
@@ -145,6 +145,82 @@ it exists to answer.
 Read `AGENTS.md` first for the product goal and the non-negotiables.
 
 ---
+
+## Fourteen tables a Russian company still read in English (8 December 2026)
+
+Russian reached `app/i18n` and the document catalogues on 7 December. The
+per-language tables that live OUTSIDE those catalogues were not all found.
+`scripts/check-language-completeness.mjs` names nine of them; there are closer
+to thirty, and a sweep of `lib/` and `app/` for every table carrying both `uk:`
+and `de:` but no `ru:` turned up fourteen. Six came from the Chinese/Korean
+session, which found them first; the sweep found three nobody had listed.
+
+In the order a Russian company would notice: every SMS (`lib/sms/templates.js`
+— `SMS_LANGUAGES` is hand-written and had no `"ru"`, so `pick()` sent the
+English reminder, confirmation and quote link), the arrival window in English
+AND in en-US's "1:45 PM" rather than ru-RU's 13:45
+(`lib/booking/arrivalWindow.js`), English drywall repair lines on a Russian
+quote, "Leave a review" in English beside four Russian buttons on the bio-link
+page, the tracking consent notice, the maintenance-plan offer on the quote
+page, "Includes:" above a Russian lawn program, section chips, 23 starter
+maintenance plans, the unpaid-leave policy, the changelog, and sixteen trade
+names written onto `Category` rows at create.
+
+**A voice reading the wrong words.** `lib/businessNumber/twiml.js` had
+`SAY_LANGUAGE` entries for `de`, `it`, `zh` and `uk` while
+`VOICEMAIL_GREETING` and `BRIDGE_PROMPT` carry only `en`, `fr` and `es` — so a
+German company's voicemail was a GERMAN text-to-speech voice reading the
+ENGLISH sentence, which is harder to follow than plain English, and the same
+for Italian, Chinese and Ukrainian. Rather than invent four languages, the
+voice now follows the words: `spokenLanguage(table, lang)` picks the language
+the TEXT came from, so an unlisted language gets the English voice with the
+English words and adding a greeting turns its voice on in the same edit.
+Russian arrived with both halves.
+
+**Money, in the cheaper direction.** `lib/ai/emailTranslationMeter.js` had no
+`ru` in `CHARS_PER_TOKEN` or `LENGTH_VS_ENGLISH`, so Russian fell to the
+3.0/1.2 defaults. On a 2,000-character, 20-string template that reserved 2,919
+tokens where Russian needs 2,826 — 3.3% high overall, 9% on the part that
+scales with the translated text. These estimates reserve credit before the
+call; the panel bills what the call spent, so this changes what a company is
+warned about, never what it pays.
+
+### Still owed: the counts, and they are not four
+
+The entry above records four scripts asserting a language count as a literal.
+The family is far larger: `grep -rn '=== 10' scripts/*.mjs | grep -iE
+'lang|catalog|APP_MESSAGES'` is 97 lines. They are mine — when Russian made it
+ten I bumped 87 of them from nine rather than deriving them, which bought one
+day. They do not all mean the same list (some the app catalogue, some
+`LANGUAGE_CODES`, some the document set), so they want reading one at a time,
+not a sed. Two in `check:offered-add-ons` that were still on 9 are fixed here,
+derived from `Object.keys(APP_MESSAGES).length`.
+
+### Still owed, and large: the service seeds speak eight languages
+
+`app/data/serviceSeeds/` — 24 trades, 132 categories, 1,084 services, 2,857
+template lines — is written in en, fr, es, it, de, uk, pa and tl. There is no
+`zh`, no `ko` and no `ru` anywhere in it.
+`scripts/check-seed-languages.mjs` passes 65,512 assertions and never notices,
+because `SEED_DOCUMENT_LANGUAGES` in `app/data/serviceSeeds/_templateLines.js`
+is a typed list of those same eight — the exact failure the entry above is
+about, at the largest scale in the repo.
+
+`seedText()` in `lib/services/seeds.js` then does what its comment promises: a
+company whose language the seeds do not carry gets the ENGLISH string as its
+own text, with no translation beside it. That is the honest fallback and it
+still means a Russian, Chinese or Korean contractor's quote prints English
+service names. Roughly 5,100 strings per language, identical for all three, so
+it wants one piece of work and not three. Order matters: translate first, add
+the code to `SEED_DOCUMENT_LANGUAGES` last, or you work against 5,000 red
+assertions. `app/data/serviceSeeds/fence_services.js` needs its positional
+`t8(en, fr, es, it, de, uk, pa, tl)` helper and `LANG8` array widened once, for
+all three, rather than three times.
+
+Verified: `npm run build` green on the merged tree; `check:translations` ends
+"All gated languages complete"; `check:language-completeness` 11 catalogues /
+11 offered; `check:duration` 91/0; `check:sms-template` 359/0;
+`check:plan-templates` 198/198; `check:offered-add-ons` 189/0.
 
 ## Two finished branches landed on a main that had grown three languages (7 December 2026)
 
@@ -305,15 +381,25 @@ case: its call site is a two-way ternary, and Ukrainian renders "2 осіб" the
 today. STILL OPEN: those call sites should ask `countedNoun`, which would fix
 Ukrainian and Punjabi at the same time.
 
-**ENABLED, and what that means.** `ru` is in `LANGUAGES` and NOT in
-`APP_REVIEW_PENDING`, so it is in `APP_LANGUAGES` beside English and French.
-That was the owner's instruction and it is a decision, not evidence: the
-interface catalogue is machine-translated and no Russian speaker has read it.
-Two surfaces now say otherwise — Settings › Language shows Russian with the
-green "Interface 100%" badge rather than the amber "needs review" the other
-seven drafted languages get, and the marketing homepage counts Russian among
-the languages the app itself is available in. Reversing that is one line: add
-`"ru"` to `APP_REVIEW_PENDING`. The screens a fluent speaker should read first,
+**ENABLED, and what that turned out to mean — this paragraph was wrong and is
+rewritten (8 December 2026).** `ru` is in `LANGUAGES`, and that is what makes it
+selectable: `LanguagePicker.js`, `settings/language`, `QuoteLanguageBar` and the
+marketing `LanguageSwitcher` all map over that list. It originally also said
+Russian had been taken OUT of `APP_REVIEW_PENDING`, on the reasoning that the
+owner asked for Russian to be enabled and that enabled means `appReviewed()`
+true because "there is no second switch". There is no second switch because
+that set was never the first one — nothing reads it to decide whether a language
+is offered. What it feeds is `APP_LANGUAGES`, which the marketing homepage names
+publicly as the languages the INTERFACE comes in. So removing `ru` enabled
+nothing and asserted something untrue: that a Russian speaker had reviewed the
+catalogue, while Chinese and Korean — the same machine-translated drafts, from
+the same week, equally unread — were honestly left off. Corrected on main the
+same evening by the session that spotted it. `ru` is back in the set; it stays
+selectable exactly as before, and Settings shows it the amber "Interface 100% —
+needs review" the other complete-but-unreviewed languages get. The owner's
+instruction is met, and the badge claiming a review nobody did is gone. The
+catalogue is still machine-translated: the screens a fluent speaker should read
+first,
 because a wrong word there costs money rather than reading awkwardly:
 `app.payroll.*`, `app.invoice*` and `app.pay*`, `app.cost.*` and
 `app.jobCosting.*`, `app.setOverhead.*`, `app.kpis.*`, `app.purchasing.*`.
