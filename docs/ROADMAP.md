@@ -320,6 +320,109 @@ ten `Community*` tables still there.
 
 ---
 
+## Uploads on a phone: a spinner that never ended, a batch one bad file killed, and an iCloud photo called "empty" (7 December 2026)
+
+The owner, on an iPhone: "when i try to upload more videos and pictures in the
+jobs i'm not able to upload them. it just stays in the selection page is it
+because they images have not downloaded? into the phone because of icloud?"
+
+He then asked whether we could "hide in the image selection anything that goes
+beyond the upload guidelines". **We cannot, and nothing here pretends to.** A
+web page cannot filter the OS photo picker by size, duration or file count:
+`accept` filters by MIME type and nothing else, and a file's size is only
+knowable after it has been chosen. What was built instead is everything the
+page CAN do, which turned out to be four real defects behind his one symptom.
+
+**(1) No deadline existed anywhere in `lib/media/uploadClient.js`.** A stalled
+upload left `busy` true with no error and no end — AGENTS.md's first rule
+exactly. The sign and verify legs now carry a plain `AbortController` deadline
+(20 s and 30 s; verify gets longer because our route waits on Cloudinary's
+Admin API behind it). The bytes leg deliberately does NOT: a legitimate 80 MB
+clip on a van's cellular connection is slow, not broken, and a fixed
+two-minute cap would kill it — a new dead control wearing the old one's
+clothes. That leg is judged on PROGRESS instead, which Cloudinary's XHR
+already reports: `createStallWatchdog` is re-armed on every progress event and
+fires only after **45 s with no bytes moving at all**, which on any working
+uplink does not happen. It is armed before `send()`, so a connection that
+never opens stalls rather than hanging. Its timer functions are injectable, so
+the check script proves on a virtual clock that a slow-but-progressing upload
+survives ten minutes — the assertion a total-elapsed version fails.
+
+**(2) Validation moved into the browser, at selection time** —
+`lib/media/selection.js`, every rule read from `lib/media/validate.js`
+(`classifyMedia` called as-is, plus a new exported `mediaCap()` extracted from
+inside it so the refusal can name the ceiling). No limit is restated: there is
+no "15" or "100" in the new module or in the uploader. An oversize clip no
+longer costs a `/sign` round trip in a driveway. **The server is still the
+authority** — `/api/upload/sign` and `/verify` classify, cap and verify every
+byte, and nothing here widens what they accept; this is the same rule, said
+earlier and more politely. Photos are deliberately NOT refused on size here:
+`shrinkImage.js` resizes to 2,560 px before signing, so a 15.1 MB iPhone JPEG
+uploads fine today and refusing it at selection would change what the product
+accepts.
+
+**(3) Partial success, with the failures named.** The old loop `break`ed out of
+the whole selection on a `network` error, so one file failing abandoned the
+rest — and the sentence named no file, so nineteen photos could vanish without
+the contractor knowing which twenty he had picked. Now everything that can go,
+goes, and what did not is reported by filename with its own reason
+("clip7.mov — that clip is 180 MB… The other 19 files went up."). Two stops
+remain and both are justified in comments: the attachment limit (nothing more
+can be stored) and `signed_out` (every later upload fails identically) — and
+even then the files it did not attempt are named rather than dropped.
+
+**(4) The iCloud case has its own sentence.** With Optimise Storage on, iOS
+hands the page a **zero-byte File** for a photo whose original is still in the
+cloud. That surfaced as "That file appears to be empty" — true and useless.
+It is now its own code, checked before anything else (a size we were not
+given must not feed any other verdict), and says what to do: open it in Photos
+first so it downloads, then add it again.
+
+**(5) The limits are stated before the picker opens.** "Photos up to 15 MB,
+clips up to 100 MB (about 90 seconds at 1080p, 15 at 4K), 12 at a time" — the
+two sizes composed from the exported constants so they cannot drift from what
+is enforced. The seconds are a judgement about what 100 MB buys on an iPhone
+and cannot be derived, so the check script fails if the clip cap ever moves,
+which sends someone back to rewrite the sentence instead of letting it quietly
+become false.
+
+**(6) And one the new error code uncovered.** `lib/offline/queue.js` decides
+whether a failed replay is retried or thrown away, and its `isNetworkFailure()`
+did not know about `stalled` — whose UploadError carries status 0, so
+`replayUpload`'s fallback read it as `classifyResponse(400)`, which is
+"refused". A photo queued on a phone with no signal would have been DELETED
+because the van drove through a dead spot. A stall is an answer that never
+came, so it is retried like any other, and a mutant proves it.
+
+**What is NOT fixed, and must not be claimed.** The owner's primary symptom —
+the picker never dismissing — happens entirely inside iOS, before a single
+line of ours runs: iOS is pulling originals down from iCloud and we are never
+handed anything. None of this touches that. What it fixes is every case where
+iOS DOES hand files over and we then failed silently or uselessly. Also
+deliberately not built: browser-side video compression, and any change to a
+limit's value — whether the 100 MB video cap should rise is an open question
+with a cost attached and is the owner's to decide.
+
+No schema change.
+
+### Checks
+
+`npm run check:upload-selection` — 169 executed assertions plus a 9-mutant
+pass (179 in all): a zero-byte file, a file with no `type` (the HEIC-over-AirDrop case), a
+name with no extension, a 101 MB clip, a 15.1 MB photo, a selection of twenty,
+a selection where only the seventh file is bad (both before upload and failing
+during it), and the stall watchdog on a virtual clock. The mutants that matter
+are the three failure modes this work could have introduced: a duplicated
+limit constant that disagrees with validate.js, a `break` that abandons the
+rest of a batch, and a total-elapsed timeout killing a slow-but-progressing
+upload, plus the two near-misses above (the dropped `offlineKey`, the
+stall-as-refusal). `check:media` and `check:quote-approval` were updated where
+the use sites they assert against moved — the guarantees are unchanged.
+`npm run build` is green: exit 0, including all six gates it runs before
+`next build`.
+
+---
+
 ## Client referrals: who sent whom, what it was worth, and downstream work on the campaign line (6 December 2026)
 
 The owner: "There is no referral to see and understand if a new client came
