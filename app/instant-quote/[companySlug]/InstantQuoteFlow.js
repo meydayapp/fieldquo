@@ -1584,6 +1584,12 @@ export default function InstantQuoteFlow({ companySlug, embedded = false, look: 
                       failedLabel={uploadCopy.uploadFailed}
                       rejectedLabel={uploadCopy.uploadRejected}
                       tooLargeLabel={uploadCopy.uploadTooLarge}
+                      clipTooLongLabel={uploadCopy.uploadClipTooLong}
+                      inICloudLabel={uploadCopy.uploadInICloud}
+                      wrongTypeLabel={uploadCopy.uploadWrongType}
+                      stalledLabel={uploadCopy.uploadStalled}
+                      skippedLabel={uploadCopy.uploadSkipped}
+                      limitsHint={uploadCopy.uploadLimits}
                       removeLabel={uploadCopy.uploadRemove}
                     />
                   </Section>

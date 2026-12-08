@@ -41,6 +41,7 @@ import { useState } from "react";
 import { Loader2, Ruler, Save, Send, Sparkles } from "lucide-react";
 import QuoteReadiness from "./QuoteReadiness";
 import DiscountField from "@/app/components/quotes/DiscountField";
+import PromoField from "@/app/components/quotes/PromoField";
 import { formatAppMoney } from "@/lib/format/money";
 import { useTranslation } from "@/app/hooks/useTranslation";
 import { useBottomDock } from "@/app/hooks/useBottomDock";
@@ -55,6 +56,16 @@ export default function QuoteTotalsBar({
   taxableBase = subtotal,
   discount,
   onDiscountChange,
+  // ── The time-limited promotion ─────────────────────────────────────────
+  //
+  // A saving the CLIENT gets for approving before a deadline, not money off
+  // the quote: `total` below is unchanged by it, which is why it is not in
+  // the figures the bar prints. Null handlers mean the control is not
+  // offered — an invoice has no promotion.
+  promoDiscount = "",
+  onPromoDiscountChange = null,
+  promoEndsAt = "",
+  onPromoEndsAtChange = null,
   tax,
   taxRate,
   // Editable wherever a caller passes a handler, which is now both create and
@@ -145,7 +156,8 @@ export default function QuoteTotalsBar({
 }) {
   const money = (n) => formatAppMoney(n, currency, "en");
   const terms = {
-    subtotal, discount, onDiscountChange, taxRate, onTaxRateChange, taxNote, taxCaution,
+    subtotal, discount, onDiscountChange, promoDiscount, onPromoDiscountChange,
+    promoEndsAt, onPromoEndsAtChange, taxRate, onTaxRateChange, taxNote, taxCaution,
     taxSchemeNote, taxAssumed, taxVat, taxLine, taxEnabled, onTaxToggle, validUntil,
     onValidUntilChange, validUntilDefaulted, currency,
   };
@@ -198,6 +210,10 @@ export function QuoteTermsFields({
   subtotal,
   discount,
   onDiscountChange,
+  promoDiscount = "",
+  onPromoDiscountChange = null,
+  promoEndsAt = "",
+  onPromoEndsAtChange = null,
   taxRate,
   onTaxRateChange = null,
   taxNote = "",
@@ -275,6 +291,21 @@ export function QuoteTermsFields({
           currency={currency}
         />
 
+      )}
+
+      {/* Only where a caller wired BOTH handlers. A promotion box an invoice
+          could type into and never store is the dead control AGENTS.md's one
+          rule is about, so the absence of a handler renders nothing. */}
+      {show("promo") && onPromoDiscountChange && onPromoEndsAtChange && (
+        <PromoField
+          value={promoDiscount}
+          onChange={onPromoDiscountChange}
+          endsAt={promoEndsAt}
+          onEndsAtChange={onPromoEndsAtChange}
+          validUntil={validUntil}
+          subtotal={subtotal}
+          currency={currency}
+        />
       )}
 
       {show("tax") && (

@@ -146,6 +146,115 @@ Read `AGENTS.md` first for the product goal and the non-negotiables.
 
 ---
 
+## Two finished branches landed on a main that had grown three languages (7 December 2026)
+
+The owner: "make sure we also have the text in all the other languages too."
+
+Two features were built in parallel off `757fdfb19` and neither was pushed: the
+time-limited quote promotion, and the upload failure reporting. While they sat,
+`origin/main` moved 9 commits and 178 files, and three of those commits added
+Chinese, Korean and Russian. `LANGUAGE_CODES` went from eight to eleven. A
+tenth commit (`00f4d254e`, Russian back into `APP_REVIEW_PENDING`) landed on
+main while this merge was being built and is merged in too — worth saying out
+loud, because "current main" is a moving target and a branch that was current
+when the work started was one commit stale by the time it was committed.
+
+Both branches had written their new client-facing copy in the eight languages
+that existed when they were started. Merged as they stood, that is what a
+homeowner would have got:
+
+- a Chinese, Korean or Russian quote carrying an ENGLISH promotional banner,
+  English "confirm by 12 December and save $1,200" on the PDF, and an English
+  24-hour reminder text;
+- the six new upload-failure sentences — the iCloud one, the stalled one, the
+  wrong-type one — in English on an otherwise Chinese, Korean or Russian
+  self-quote form.
+
+None of it would have thrown. A missing block falls back to English silently,
+which is the failure mode `lib/payments/offlineDiscount.js`'s header already
+records happening once.
+
+**What the checks did and did not catch.** `check:language-completeness` reads
+`LANGUAGES` itself and failed correctly, because the promo branch had already
+registered `PROMO_COPY` as one of its tables. `check:quote-promo` iterates
+`LANGUAGE_CODES` and failed correctly too. `check:upload-selection` swept
+`LANGUAGE_CODES` properly but then PINNED it — `length === 8 &&
+join(",") === "en,fr,es,uk,pa,tl,de,it"` — which fails on the list rather than
+on the missing sentence, and fails identically whether the copy was written or
+not. That line has been replaced by one asserting the list is DERIVED from
+`LANGUAGES` and non-empty, plus one asserting every offered language actually
+has the new copy. A pin tells you someone added a language, which you knew; the
+sweep tells you the copy is missing, which you did not.
+
+**The CJK question was already answered, and is now held to.** Both bundled CJK
+faces are national-standard subsets (GB 2312 level 1, KS X 1001), so a correct
+but rare character prints as a blank box on a homeowner's quote. The promotion
+prints on a PDF through `TotalsSection`'s `PdfSection`, so `PROMO_COPY` is now
+on `scripts/check-cjk-pdf-charset.mjs`'s table list, where that file's own
+header says a newly PDF-drawn catalogue belongs. Every character of the new
+Chinese and Korean copy is drawable by the embedded cmaps — verified by reading
+the shipped font bytes, not by reasoning about them. No blank boxes.
+
+**A latent Ukrainian bug, found by rendering rather than reading.** `uk-UA`
+formats a date as "8 грудня 2026 р." — it ends in an abbreviation period. The
+`ended` sentence wrote `${date}.`, so a Ukrainian homeowner whose promotion had
+lapsed read "Ця акція завершилася 8 грудня 2026 р..". Every existing assertion
+passed over it: the block existed, the keys were present, the text differed from
+English, the segment count was fine. Russian has the same shape ("г.") and would
+have shipped the same defect. Both are joined with a comma now, and
+`check:quote-promo` renders every language's `ended` and `offer` with a real
+localised date and fails on a doubled period or a space before punctuation.
+
+**SMS segments, measured** with the product's own `smsSegments`, not a counter
+written for the occasion. The approved wording carries a quote number, a company
+name, two money figures, a deadline and a URL, so no language fits 160
+characters and none is asserted at a ceiling:
+
+```
+en 2   tl 2   it 2        pure ASCII, 160/153 per segment
+zh 3   ko 3              UCS-2, but 137 and 162 characters
+fr 4   es 4   uk 4
+pa 4   de 4   ru 4        UCS-2 at 223–256 characters
+```
+
+Chinese and Korean are inherently UCS-2, so the plain-hyphen trick the English
+text uses buys them nothing; Han and Hangul say the same sentence in far fewer
+characters instead.
+
+**No DDL.** The promotion's four `Quote` columns were applied to the live
+database by hand and verified before this merge; the schema file change rides
+in the promo branch's own commit. Nothing here runs `prisma db push`.
+
+### Still owed, and NOT fixed here: `check:all` is already red on main
+
+Found while verifying this merge, reported rather than fixed because none of it
+belongs to either branch. Every one of these scripts is byte-identical to
+`origin/main`, and each fails on `origin/main` by itself. `npm run build` is
+unaffected — Vercel runs the build, not `check:all` — so main still deploys;
+what is broken is `check:all` as a gate, which now stops at its second step.
+
+Six of the seven are the same bug, and it is the bug this whole entry is about:
+a language count typed as a literal instead of read from `LANGUAGE_CODES`.
+
+| check | what fails |
+|---|---|
+| `check:prep-guide` | `lib/prepGuide/copy.js` has 9 blocks — `zh` and `ko` were never added |
+| `check:preset-translations` | `zh`, `ko` are offered document languages but not catalogue languages |
+| `check:purchasing` | 13 assertions on `=== 10` catalogue matches, now 11 |
+| `check:shell` | `langs.length === 10` |
+| `check:ad-ratios` | `Object.keys(APP_MESSAGES).length === 10` |
+| `check:appointment-outcomes` | `langs.length === 10` |
+| `check:org-clients` | 4 send-path classifications unrelated to languages |
+
+The two language-table gaps (`prepGuide`, preset catalogue) are real missing
+copy a Chinese or Korean reader would hit, not just a red check. The four
+hardcoded counts should become `LANGUAGE_CODES.length`, which is the same fix
+`scripts/check-upload-selection.mjs` got in this entry — and the reason that
+fix is worth making everywhere is visible right here: four scripts all had to
+be edited by hand for the eleventh language, and none of them was.
+
+---
+
 ## Russian, end to end — and enabled on the owner's instruction (7 December 2026)
 
 The owner asked for Russian. Most of it already existed and none of it was
@@ -221,6 +330,205 @@ does), бригада (crew), визит (visit), предоплата (deposit)
 табель (timesheet), смена (shift), поставщик (supplier), отзыв (review),
 накладные расходы (overhead), обмеры (takeoff), кровельный квадрат (roofing
 square).
+
+---
+
+## Time-limited promotion on a quote: the option, the banner with a timer, the 24-hour text (7 December 2026)
+
+The owner: "I had previously asked that when I create a quote for TrueFinish I
+wanted to have the option to set a temporary promotion time limited discount. I
+believe that is not done yet? In the quote page it should also have a banner
+with a timer. And a text reminder sent to the client when there's 24 hours left
+for the discount to expire. Like make sure you confirm now to save $x,xxx.00."
+
+It was not done. `Quote` carried a flat `discount`, a `validUntil` and the
+conditional `offlineDiscountPct` pair, and nothing time-limited at all. Built
+generically for every trade and tenant — TrueFinish is the lens, not the scope.
+
+### What shipped (not deployed — worktree branch, unpushed)
+
+- **The quote's total stays the full price.** The promotion is a conditional
+  saving applied AT APPROVAL, mirroring `offlineDiscountChosen`; what the client
+  pays lands in `acceptedTotal` / `acceptedSubtotal` / `acceptedTax`. Baking it
+  into `total` and putting it back when the clock ran out would change what a
+  sent document says (non-negotiable #6) and invalidate
+  `signature.documentHash`.
+- **One pure module**, `lib/quotes/promoDiscount.js`: the clamps, the three
+  document states (offer / row / ended), the countdown, the save-time refusals,
+  the reminder verdict and the copy table for all eight offered languages.
+- **The builder control** (`app/components/quotes/PromoField.js`) — amount or
+  percent entry (converted by the existing `discountAmountFromPercent`) plus the
+  end date, on both layouts, with the refusal printed before the save.
+- **The deadline may not outlive `validUntil`** — refused by both quote routes,
+  never clamped. A date box becomes 23:59:59.999Z of the day picked, so
+  "Confirm by the 12th" holds through the 12th.
+- **The banner with a live countdown** on `/q/[token]`: days / hours / minutes,
+  ticking every 20 s, the saving as money in the document's language and
+  currency, "Confirm by 12 December to save $1,200.00". Once the deadline passes
+  it says the offer ended and the figures go back to the full price — it is not
+  hidden. Contrast measured on `washPair`/`neutralPair` at ≥ 4.5:1 across
+  yellow, white, black, mid-grey and navy brands; the clock is `aria-hidden` so
+  a screen reader is not told the time every 20 seconds.
+- **The PDF and the covering email** carry the deadline and the saving through
+  `lib/documentSections/TotalsSection.js`, in the same slot the offline-discount
+  line uses, so no surface contradicts the page.
+- **The invoice folds the saving into its discount**
+  (`createInvoiceFromQuote.js`) — without it, subtotal − discount + tax would
+  stop equalling the `acceptedTotal` the client signed.
+- **The 24-hour text**, hourly at :12 (`/api/cron/quote-promo-reminders`), in
+  the owner's approved wording, in the document's language, from the company's
+  number in the company's name. Skips an accepted/declined/draft quote, an
+  archived one, a `historicalImportedAt` row, a client with no mobile, a quote
+  with no share link, an SMS opt-out, the per-client auto-message gate, a
+  promotion already over, and anything already stamped; the stamp is claimed by
+  a conditional UPDATE before the carrier is called.
+
+### Measured
+
+- `npm run check:quote-promo` — 280 assertions, 13 mutants, 13 caught.
+- SMS segments for the approved wording: en/tl/it 2, fr/es/uk/pa/de 4. The
+  wording carries a quote number, a company name, two money figures, a deadline
+  and a URL, so no language fits one segment. The SMS copy uses a plain hyphen
+  rather than an em dash, which halved en/tl/it from 4 segments to 2 (one
+  non-ASCII character makes the whole message UCS-2 at 70 chars). FieldQuo meters
+  nothing per client text; only a brought-number company pays its carrier.
+
+### Schema (applied by hand — NOT `db push`)
+
+Four columns on `Quote`, applied with `ALTER TABLE ... ADD COLUMN IF NOT
+EXISTS` via `prisma db execute`, because the migrate diff for this change opens
+with `DROP TABLE` on all ten live `Community*` tables and three `Community*`
+enums that are absent from `schema.prisma`:
+
+```sql
+ALTER TABLE "Quote" ADD COLUMN IF NOT EXISTS "promoDiscountAmount" DECIMAL(12,2);
+ALTER TABLE "Quote" ADD COLUMN IF NOT EXISTS "promoEndsAt" TIMESTAMP(3);
+ALTER TABLE "Quote" ADD COLUMN IF NOT EXISTS "promoDiscountChosen" BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE "Quote" ADD COLUMN IF NOT EXISTS "promoReminderSentAt" TIMESTAMP(3);
+```
+
+Verified from `information_schema`: four columns present with the right types,
+ten `Community*` tables still there.
+
+### Not built — for the owner
+
+- **Eleven languages were asked for (en fr es uk pa tl de it ko pt ru);
+  `app/i18n/languages.js` exports EIGHT** (en fr es uk pa tl de it) and
+  `app/i18n/appMessages.js` has nine catalogues (those eight plus zh). All eight
+  offered languages are covered and the check asserts over `LANGUAGE_CODES`
+  itself, so adding ko/pt/ru fails the check rather than shipping an English
+  fallback. Korean, Portuguese and Russian copy was NOT invented for codes the
+  product cannot select.
+- **No company-editable template** for the reminder text. Offering one means a
+  settings screen, and a box that saves nothing is worse than built-in wording.
+- **No promotion on an invoice**, and a duplicate does not carry one: a deadline
+  is a fact about a moment that has passed.
+- **No Invoice column recording the promo share** of its discount, the way
+  `Invoice.offlineDiscountAmount` records the other. The money is right; the
+  invoice simply shows a larger discount without naming that part of it.
+
+---
+
+## Uploads on a phone: a spinner that never ended, a batch one bad file killed, and an iCloud photo called "empty" (7 December 2026)
+
+The owner, on an iPhone: "when i try to upload more videos and pictures in the
+jobs i'm not able to upload them. it just stays in the selection page is it
+because they images have not downloaded? into the phone because of icloud?"
+
+He then asked whether we could "hide in the image selection anything that goes
+beyond the upload guidelines". **We cannot, and nothing here pretends to.** A
+web page cannot filter the OS photo picker by size, duration or file count:
+`accept` filters by MIME type and nothing else, and a file's size is only
+knowable after it has been chosen. What was built instead is everything the
+page CAN do, which turned out to be four real defects behind his one symptom.
+
+**(1) No deadline existed anywhere in `lib/media/uploadClient.js`.** A stalled
+upload left `busy` true with no error and no end — AGENTS.md's first rule
+exactly. The sign and verify legs now carry a plain `AbortController` deadline
+(20 s and 30 s; verify gets longer because our route waits on Cloudinary's
+Admin API behind it). The bytes leg deliberately does NOT: a legitimate 80 MB
+clip on a van's cellular connection is slow, not broken, and a fixed
+two-minute cap would kill it — a new dead control wearing the old one's
+clothes. That leg is judged on PROGRESS instead, which Cloudinary's XHR
+already reports: `createStallWatchdog` is re-armed on every progress event and
+fires only after **45 s with no bytes moving at all**, which on any working
+uplink does not happen. It is armed before `send()`, so a connection that
+never opens stalls rather than hanging. Its timer functions are injectable, so
+the check script proves on a virtual clock that a slow-but-progressing upload
+survives ten minutes — the assertion a total-elapsed version fails.
+
+**(2) Validation moved into the browser, at selection time** —
+`lib/media/selection.js`, every rule read from `lib/media/validate.js`
+(`classifyMedia` called as-is, plus a new exported `mediaCap()` extracted from
+inside it so the refusal can name the ceiling). No limit is restated: there is
+no "15" or "100" in the new module or in the uploader. An oversize clip no
+longer costs a `/sign` round trip in a driveway. **The server is still the
+authority** — `/api/upload/sign` and `/verify` classify, cap and verify every
+byte, and nothing here widens what they accept; this is the same rule, said
+earlier and more politely. Photos are deliberately NOT refused on size here:
+`shrinkImage.js` resizes to 2,560 px before signing, so a 15.1 MB iPhone JPEG
+uploads fine today and refusing it at selection would change what the product
+accepts.
+
+**(3) Partial success, with the failures named.** The old loop `break`ed out of
+the whole selection on a `network` error, so one file failing abandoned the
+rest — and the sentence named no file, so nineteen photos could vanish without
+the contractor knowing which twenty he had picked. Now everything that can go,
+goes, and what did not is reported by filename with its own reason
+("clip7.mov — that clip is 180 MB… The other 19 files went up."). Two stops
+remain and both are justified in comments: the attachment limit (nothing more
+can be stored) and `signed_out` (every later upload fails identically) — and
+even then the files it did not attempt are named rather than dropped.
+
+**(4) The iCloud case has its own sentence.** With Optimise Storage on, iOS
+hands the page a **zero-byte File** for a photo whose original is still in the
+cloud. That surfaced as "That file appears to be empty" — true and useless.
+It is now its own code, checked before anything else (a size we were not
+given must not feed any other verdict), and says what to do: open it in Photos
+first so it downloads, then add it again.
+
+**(5) The limits are stated before the picker opens.** "Photos up to 15 MB,
+clips up to 100 MB (about 90 seconds at 1080p, 15 at 4K), 12 at a time" — the
+two sizes composed from the exported constants so they cannot drift from what
+is enforced. The seconds are a judgement about what 100 MB buys on an iPhone
+and cannot be derived, so the check script fails if the clip cap ever moves,
+which sends someone back to rewrite the sentence instead of letting it quietly
+become false.
+
+**(6) And one the new error code uncovered.** `lib/offline/queue.js` decides
+whether a failed replay is retried or thrown away, and its `isNetworkFailure()`
+did not know about `stalled` — whose UploadError carries status 0, so
+`replayUpload`'s fallback read it as `classifyResponse(400)`, which is
+"refused". A photo queued on a phone with no signal would have been DELETED
+because the van drove through a dead spot. A stall is an answer that never
+came, so it is retried like any other, and a mutant proves it.
+
+**What is NOT fixed, and must not be claimed.** The owner's primary symptom —
+the picker never dismissing — happens entirely inside iOS, before a single
+line of ours runs: iOS is pulling originals down from iCloud and we are never
+handed anything. None of this touches that. What it fixes is every case where
+iOS DOES hand files over and we then failed silently or uselessly. Also
+deliberately not built: browser-side video compression, and any change to a
+limit's value — whether the 100 MB video cap should rise is an open question
+with a cost attached and is the owner's to decide.
+
+No schema change.
+
+### Checks
+
+`npm run check:upload-selection` — 169 executed assertions plus a 9-mutant
+pass (179 in all): a zero-byte file, a file with no `type` (the HEIC-over-AirDrop case), a
+name with no extension, a 101 MB clip, a 15.1 MB photo, a selection of twenty,
+a selection where only the seventh file is bad (both before upload and failing
+during it), and the stall watchdog on a virtual clock. The mutants that matter
+are the three failure modes this work could have introduced: a duplicated
+limit constant that disagrees with validate.js, a `break` that abandons the
+rest of a batch, and a total-elapsed timeout killing a slow-but-progressing
+upload, plus the two near-misses above (the dropped `offlineKey`, the
+stall-as-refusal). `check:media` and `check:quote-approval` were updated where
+the use sites they assert against moved — the guarantees are unchanged.
+`npm run build` is green: exit 0, including all six gates it runs before
+`next build`.
 
 ---
 
