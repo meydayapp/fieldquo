@@ -58,6 +58,11 @@ import {
   standardAddOnUnitScope,
 } from "@/app/data/standardAddOns";
 import { catalogueAddOnsFor, catalogueRowName } from "@/lib/quotes/offeredAddOns";
+// Counted, not typed: this file asserted "nine languages" twice, and the number
+// was wrong within a week of being written — twice, in one week, as Russian and
+// then Korean arrived. APP_MESSAGES is the list those blocks are, so a language
+// added without the key still fails, which is the thing the assertion is for.
+import { APP_MESSAGES } from "@/app/i18n/appMessages";
 import { builderOfferRows, offeredProductCategories } from "@/lib/quotes/builderOffers";
 import { duplicateAddOnPairs, upgradeWords } from "@/lib/quotes/addOnDuplicates";
 import { EXCLUSIVE_TRADES, tradeExcludedBy } from "@/lib/trades/catalog";
@@ -375,7 +380,7 @@ section("6. Defect A, the figure — no median for a trade sold by the door");
     /Number\(s\?\.amount\) > 0/.test(read("lib/quotes/addOnAutoAdd.js")) && /amount: s\.amount \?\? ""/.test(panel),
   );
   const msgs = read("app/i18n/appMessages.js");
-  eq("the sentence exists in all nine languages", (msgs.match(/"app\.quoteReview\.pricedByTheDoor"/g) || []).length, 9);
+  eq("the sentence exists in every app language", (msgs.match(/"app\.quoteReview\.pricedByTheDoor"/g) || []).length, Object.keys(APP_MESSAGES).length);
 }
 
 // ───────────────────────────────────────────────────────────────────────────
@@ -712,7 +717,7 @@ const flagged = (descriptions, extra = {}) =>
   ok("…recomputed from the live list, so removing a row clears the warning", /const duplicatePairs = duplicateAddOnPairs\(addOns\)/.test(panel));
   ok("…and the save path is untouched by it", !/duplicatePairs/.test(panel.slice(panel.indexOf("async function save("), panel.indexOf("function addBlank("))));
   const msgs = read("app/i18n/appMessages.js");
-  eq("the sentence exists in all nine languages", (msgs.match(/"app\.quoteReview\.sameUpgrade"/g) || []).length, 9);
+  eq("the sentence exists in every app language", (msgs.match(/"app\.quoteReview\.sameUpgrade"/g) || []).length, Object.keys(APP_MESSAGES).length);
   const en = msgs.match(/"app\.quoteReview\.sameUpgrade": "([^"]+)"/)[1];
   ok("…naming both rows", en.includes("{first}") && en.includes("{second}"));
 }
