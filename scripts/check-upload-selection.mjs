@@ -66,7 +66,7 @@ import {
   megabytes,
 } from "@/lib/media/validate";
 import { CLIENT_DOC_COPY } from "@/lib/i18n/clientDocCopy";
-import { LANGUAGE_CODES } from "@/app/i18n/languages";
+import { LANGUAGE_CODES, LANGUAGES } from "@/app/i18n/languages";
 import { isNetworkFailure, classifyResponse } from "@/lib/offline/queue";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -512,8 +512,9 @@ for (const code of LANGUAGE_CODES) {
   for (const key of NEW_STRINGS) {
     ok(`${code}: ${key} is a real sentence`, typeof sq[key] === "string" && sq[key].length > 20, sq[key]);
   }
-  // iCloud is a product name, so it is the same word in all eight — which is
-  // also the proof the sentence is about the right thing.
+  // iCloud is a product name, so it is the same word in every language —
+  // Chinese and Korean included, which is also the proof the sentence is about
+  // the right thing rather than a plausible paraphrase of something else.
   ok(`${code}: the iCloud sentence names iCloud`, /iCloud/.test(sq.uploadInICloud));
   for (const [key, args] of NEW_FUNCTIONS) {
     const out = typeof sq[key] === "function" ? sq[key](...args) : "";
@@ -535,8 +536,29 @@ for (const code of LANGUAGE_CODES) {
   })(), sq.uploadSkipped("D", 4));
 }
 
-ok("the governing language list is the one in app/i18n/languages.js, and it is all eight",
-  LANGUAGE_CODES.length === 8 && LANGUAGE_CODES.join(",") === "en,fr,es,uk,pa,tl,de,it", LANGUAGE_CODES);
+// ── Why this is no longer "…and it is all eight" ──────────────────────────
+//
+// It used to pin the list: `length === 8 && join(",") === "en,fr,es,uk,…"`.
+// That pins the WRONG thing. The sweep above already iterates LANGUAGE_CODES,
+// so a new language fails on the missing sentence, which is the failure worth
+// having. The pin fails on the LIST instead — and it fails identically whether
+// the copy was written or not, so the one signal it gives is "someone added a
+// language", which is exactly the edit you were about to make deliberately.
+// Three languages (zh, ko, ru) landed on main while this branch was in flight
+// and this line is what would have had to be "fixed" to ship them, with the
+// six sentences still missing underneath.
+//
+// What is worth asserting is that the list is DERIVED and non-empty: a sweep
+// over an empty list passes every assertion inside it without checking a
+// thing, which is the shape of a check that looks green because it looked at
+// nothing.
+ok("the governing language list is derived from LANGUAGES in app/i18n/languages.js",
+  LANGUAGE_CODES.length === LANGUAGES.length &&
+  LANGUAGE_CODES.every((c, i) => c === LANGUAGES[i].code), LANGUAGE_CODES);
+ok("…and the sweep above had languages to sweep", LANGUAGE_CODES.length > 0, LANGUAGE_CODES.length);
+ok("…including every language the picker offers a client",
+  LANGUAGE_CODES.every((c) => Boolean(CLIENT_DOC_COPY[c]?.selfQuote?.uploadInICloud)),
+  LANGUAGE_CODES.filter((c) => !CLIENT_DOC_COPY[c]?.selfQuote?.uploadInICloud).join(",") || "none missing");
 
 // The two public flows and the funnel are where a homeowner reads these.
 for (const [file, pattern] of [

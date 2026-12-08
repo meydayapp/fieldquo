@@ -146,6 +146,83 @@ Read `AGENTS.md` first for the product goal and the non-negotiables.
 
 ---
 
+## Two finished branches landed on a main that had grown three languages (7 December 2026)
+
+The owner: "make sure we also have the text in all the other languages too."
+
+Two features were built in parallel off `757fdfb19` and neither was pushed: the
+time-limited quote promotion, and the upload failure reporting. While they sat,
+`origin/main` moved 8 commits and 178 files, and three of those commits added
+Chinese, Korean and Russian. `LANGUAGE_CODES` went from eight to eleven.
+
+Both branches had written their new client-facing copy in the eight languages
+that existed when they were started. Merged as they stood, that is what a
+homeowner would have got:
+
+- a Chinese, Korean or Russian quote carrying an ENGLISH promotional banner,
+  English "confirm by 12 December and save $1,200" on the PDF, and an English
+  24-hour reminder text;
+- the six new upload-failure sentences — the iCloud one, the stalled one, the
+  wrong-type one — in English on an otherwise Chinese, Korean or Russian
+  self-quote form.
+
+None of it would have thrown. A missing block falls back to English silently,
+which is the failure mode `lib/payments/offlineDiscount.js`'s header already
+records happening once.
+
+**What the checks did and did not catch.** `check:language-completeness` reads
+`LANGUAGES` itself and failed correctly, because the promo branch had already
+registered `PROMO_COPY` as one of its tables. `check:quote-promo` iterates
+`LANGUAGE_CODES` and failed correctly too. `check:upload-selection` swept
+`LANGUAGE_CODES` properly but then PINNED it — `length === 8 &&
+join(",") === "en,fr,es,uk,pa,tl,de,it"` — which fails on the list rather than
+on the missing sentence, and fails identically whether the copy was written or
+not. That line has been replaced by one asserting the list is DERIVED from
+`LANGUAGES` and non-empty, plus one asserting every offered language actually
+has the new copy. A pin tells you someone added a language, which you knew; the
+sweep tells you the copy is missing, which you did not.
+
+**The CJK question was already answered, and is now held to.** Both bundled CJK
+faces are national-standard subsets (GB 2312 level 1, KS X 1001), so a correct
+but rare character prints as a blank box on a homeowner's quote. The promotion
+prints on a PDF through `TotalsSection`'s `PdfSection`, so `PROMO_COPY` is now
+on `scripts/check-cjk-pdf-charset.mjs`'s table list, where that file's own
+header says a newly PDF-drawn catalogue belongs. Every character of the new
+Chinese and Korean copy is drawable by the embedded cmaps — verified by reading
+the shipped font bytes, not by reasoning about them. No blank boxes.
+
+**A latent Ukrainian bug, found by rendering rather than reading.** `uk-UA`
+formats a date as "8 грудня 2026 р." — it ends in an abbreviation period. The
+`ended` sentence wrote `${date}.`, so a Ukrainian homeowner whose promotion had
+lapsed read "Ця акція завершилася 8 грудня 2026 р..". Every existing assertion
+passed over it: the block existed, the keys were present, the text differed from
+English, the segment count was fine. Russian has the same shape ("г.") and would
+have shipped the same defect. Both are joined with a comma now, and
+`check:quote-promo` renders every language's `ended` and `offer` with a real
+localised date and fails on a doubled period or a space before punctuation.
+
+**SMS segments, measured** with the product's own `smsSegments`, not a counter
+written for the occasion. The approved wording carries a quote number, a company
+name, two money figures, a deadline and a URL, so no language fits 160
+characters and none is asserted at a ceiling:
+
+```
+en 2   tl 2   it 2        pure ASCII, 160/153 per segment
+zh 3   ko 3              UCS-2, but 137 and 162 characters
+fr 4   es 4   uk 4
+pa 4   de 4   ru 4        UCS-2 at 223–256 characters
+```
+
+Chinese and Korean are inherently UCS-2, so the plain-hyphen trick the English
+text uses buys them nothing; Han and Hangul say the same sentence in far fewer
+characters instead.
+
+**No DDL.** The promotion's four `Quote` columns were applied to the live
+database by hand and verified before this merge; the schema file change rides
+in the promo branch's own commit. Nothing here runs `prisma db push`.
+
+---
+
 ## Russian, end to end — and enabled on the owner's instruction (7 December 2026)
 
 The owner asked for Russian. Most of it already existed and none of it was

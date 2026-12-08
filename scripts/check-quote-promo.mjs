@@ -401,6 +401,29 @@ const QUOTE = {
     ok(`"${code}" reminder text is not the English one`, render(code) !== english);
   }
 
+  // ── The sentence is well-formed once the DATE is substituted in ──────────
+  //
+  // Not a style nicety: several locales format a date as an abbreviation that
+  // ENDS IN A PERIOD — uk-UA "8 грудня 2026 р.", ru-RU "8 декабря 2026 г." —
+  // so a template that writes `${date}.` prints "2026 р.." on the quote a
+  // homeowner is reading. Ukrainian shipped exactly that, and every other
+  // assertion here passed over it: the block existed, the keys were present,
+  // the text differed from English, and the segment count was fine. Only
+  // rendering the string with a real localised date shows it.
+  for (const code of LANGUAGE_CODES) {
+    const f = documentFormatters(code, "CAD");
+    const dateFn = (d) => f.date(d);
+    const ended = promoEndedLabel({ endsAt: new Date("2026-12-08T22:00:00Z"), language: code, date: dateFn });
+    const offer = promoOfferLabel({
+      endsAt: new Date("2026-12-08T22:00:00Z"), amount: 1200, language: code,
+      date: dateFn, money: (n) => f.money(n),
+    });
+    for (const [what, s] of [["ended", ended], ["offer", offer]]) {
+      ok(`"${code}".${what}: no doubled period where the date was substituted`, !/\.\./.test(s), s);
+      ok(`"${code}".${what}: no space left before punctuation`, !/\s[,.;:]/.test(s), s);
+    }
+  }
+
   // The owner's two requirements about the wording itself.
   for (const code of LANGUAGE_CODES) {
     const text = render(code);

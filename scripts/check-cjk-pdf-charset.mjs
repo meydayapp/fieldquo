@@ -66,6 +66,7 @@ import { CLIENT_DOC_COPY } from "@/lib/i18n/clientDocCopy";
 import { REVIEW_QR_COPY } from "@/lib/reviews/reviewQrCopy";
 import { OFFLINE_METHOD_COPY } from "@/lib/payments/offlineMethods";
 import { OFFLINE_DISCOUNT_COPY } from "@/lib/payments/offlineDiscount";
+import { PROMO_COPY } from "@/lib/quotes/promoDiscount";
 
 // Minimal cmap format-4 reader. Same shape as the one in check-pdf-fonts.mjs;
 // duplicated rather than shared because that file is bundled with esbuild and
@@ -198,6 +199,20 @@ const TABLES = [
   ["reviewQrCopy", REVIEW_QR_COPY, "`enjoyed`, on the invoice footer"],
   ["offlineMethods", OFFLINE_METHOD_COPY, 'the "How to pay" block'],
   ["offlineDiscount", OFFLINE_DISCOUNT_COPY, "`invoiceNote`, same section"],
+  // Added with the time-limited promotion (2026-12-07). TotalsSection's
+  // PdfSection draws the promotion three ways — the discount row once the
+  // client has taken it, the "confirm by DATE and save X" offer, and the
+  // "this promotion ended" note — so this table prints on a quote PDF exactly
+  // as documentLabels does, and belongs here by the rule stated above.
+  //
+  // The whole table is swept, including `text` (the 24-hour SMS) and
+  // `remaining` (the web banner's countdown), neither of which a PDF draws.
+  // That is deliberate: the alternative is a per-key allowlist inside a table
+  // whose keys change, and the per-key list is the one that rots. Sweeping a
+  // string that never reaches a PDF costs nothing and cannot produce a false
+  // pass — only, at worst, an early warning about a character this product
+  // would rather not ship at all.
+  ["promoDiscount", PROMO_COPY, "the promotion's row, offer and ended note on a quote PDF"],
 ];
 
 const HAN = /[\u4e00-\u9fff]/;
