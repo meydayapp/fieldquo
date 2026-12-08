@@ -96,6 +96,13 @@ import { canPlatform, SUPERADMIN_ONLY_PERMISSIONS } from "@/lib/platform/permiss
 import { AUDIT_ACTIONS } from "@/lib/platform/auditActions";
 import { auditRooms, auditRoomMessages } from "@/lib/staff/audit";
 import { fakeAuditDb } from "./auditFakeDb.mjs";
+import { APP_MESSAGES } from "@/app/i18n/appMessages";
+
+import { LANGUAGE_CODES } from "@/app/i18n/languages";
+// The offered languages' own count. Every literal this replaced was correct on
+// the day it was written and wrong on the day a language was added, and it
+// failed as though a language were MISSING.
+const LANG_COUNT = LANGUAGE_CODES.length;
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => readFileSync(join(ROOT, p), "utf8");
@@ -768,7 +775,7 @@ section("9. A direct message is pushed to the other side; a channel pushes menti
   ok("…deep-linking to the room in each portal", /\/sales\/team\?room=/.test(store) && /\/platform\/chat\?room=/.test(store));
   ok("the chat opens ?room= on arrival", /URLSearchParams\(window\.location\.search\)\.get\("room"\)/.test(decomment(read("app/components/staff/StaffChat.js"))));
   const en = read("app/i18n/appMessages.js");
-  ok("the push title is a catalogue key in ten languages", (en.match(/"app\.notify\.directMessage\.title":/g) || []).length === 10);
+  ok(`the push title is a catalogue key in ${LANG_COUNT} languages`, (en.match(/"app\.notify\.directMessage\.title":/g) || []).length === LANG_COUNT);
 
   // ── The badge poll ─────────────────────────────────────────────────────
   const shell = decomment(read("app/sales/SalesShell.js"));

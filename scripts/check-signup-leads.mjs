@@ -85,6 +85,12 @@ import {
   restoreSignupRow,
 } from "@/lib/signup/dismissal";
 
+import { LANGUAGE_CODES } from "@/app/i18n/languages";
+// The offered languages' own count. Every literal this replaced was correct on
+// the day it was written and wrong on the day a language was added, and it
+// failed as though a language were MISSING.
+const LANG_COUNT = LANGUAGE_CODES.length;
+
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => readFileSync(join(ROOT, p), "utf8");
 
@@ -778,7 +784,7 @@ section("8. The badge and the fact in all nine catalogues");
 // ═══════════════════════════════════════════════════════════════════════════
 {
   const langs = Object.keys(APP_MESSAGES);
-  ok("ten catalogues", langs.length === 10, langs.join(","));
+  ok("ten catalogues", langs.length === LANG_COUNT, langs.join(","));
   const keys = [
     ...Object.values(SIGNUP_BADGE_KEYS),
     "app.signupLead.ago.minutes", "app.signupLead.ago.hours", "app.signupLead.ago.days",

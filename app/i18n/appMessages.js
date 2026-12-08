@@ -158124,7 +158124,12 @@ const ko = {
   "app.priceRequest.fq.noAccess": "귀하의 권한으로는 요청을 추가할 수 없습니다. 계정 소유자에게 수락을 요청하세요.",
   "app.priceRequest.fq.acceptFailed": "계정에 추가할 수 없습니다. 다시 시도하세요.",
   "app.priceRequest.reply.title": "계정 없이 금액만 회신",
-  "app.priceRequest.reply.body": "{gc}가 귀사의 금액을 확인하고 비교에 추가합니다.",
+  // 측 after the name, not 가: 이/가 picks its form from the sound of the
+  // word in front of it, and {gc} is an arbitrary company name whose final
+  // sound this code cannot know — "Acme가" is wrong half the time. 측
+  // ("the … side/party") is an invariant noun that carries the subject
+  // particle instead, and is ordinary business Korean for the other party.
+  "app.priceRequest.reply.body": "{gc} 측에서 귀사의 금액을 확인하고 비교에 추가합니다.",
   "app.priceRequest.reply.amount": "귀사 금액",
   "app.priceRequest.reply.note": "메모 (선택)",
   "app.priceRequest.reply.file": "견적서 첨부 (PDF, 선택)",
@@ -158133,7 +158138,7 @@ const ko = {
   "app.priceRequest.reply.update": "금액 수정",
   "app.priceRequest.reply.sent": "보냈습니다. {gc}가 귀사의 금액을 확인하고 비교에 추가합니다.",
   "app.priceRequest.reply.current": "{amount}(으)로 회신했습니다.",
-  "app.priceRequest.reply.confirmed": "{gc}가 귀사의 금액을 비교에 추가했습니다.",
+  "app.priceRequest.reply.confirmed": "{gc} 측에서 귀사의 금액을 비교에 추가했습니다.",
   "app.priceRequest.reply.failed": "금액을 보낼 수 없습니다. 다시 시도하세요.",
   "app.priceRequest.reply.uploading": "업로드 중…",
   "app.priceRequest.decline.title": "맡기 어려우신가요?",
@@ -159465,7 +159470,7 @@ const ko = {
   "app.companyDocuments.chooseFile": "PDF 또는 이미지 선택",
   "app.companyDocuments.typeLabel": "유형",
   "app.companyDocuments.titlePlaceholder": "고객에게 보이는 제목 — “보험 증서”",
-  "app.companyDocuments.summaryPlaceholder": "고객용 한 줄 설명 — “책임보험 $2M · 2027년 3월 31일까지”",
+  "app.companyDocuments.summaryPlaceholder": "고객용 한 줄 설명 — “책임보험 200만 달러 · 2027년 3월 31일까지”",
   "app.companyDocuments.waiverTitlePlaceholder": "공사 확인서 — 실내 도장",
   "app.companyDocuments.waiverSections": "구성 항목 (제목 + 본문)",
   "app.companyDocuments.waiverHeading": "제목 — “가구 및 소지품”",
@@ -160539,7 +160544,11 @@ const ko = {
   "app.messages.igCapability.titleUnknown": "Facebook 연결에 Instagram 메시지 발송 권한(instagram_manage_messages)이 포함되지 않았을 수 있습니다.",
   "app.messages.igCapability.titleGranted": "Facebook 연결에 Meta가 명시한 Instagram 메시지 권한이 포함되어 있는데도 Meta가 이 Instagram 답장을 거부했습니다.",
   "app.messages.igCapability.stepDashboard": "Meta 앱 대시보드의 FieldQuo Facebook 로그인 설정에 추가한 뒤 설정 › {settings}에서 다시 연결하세요. 다시 연결하는 사람은 Facebook 페이지에서 최소 “중재자” 작업 권한이 있어야 합니다.",
-  "app.messages.igCapability.stepAllowAccess": "Instagram에서 Meta가 요구하는 설정을 켜세요: Instagram 설정 > 메시지 및 스토리 답장 > 메시지 제어 > 연결된 도구 > 메시지 접근 허용.",
+  // The menu path stays in English, as it does in every other language: Meta
+  // documents these labels in English and the reader has to find them in
+  // Instagram's own interface. A translated path nobody has checked against
+  // that interface is a guess that sends them hunting.
+  "app.messages.igCapability.stepAllowAccess": "Instagram에서 Meta가 요구하는 설정을 켜세요: Instagram Settings > Messages and story replies > Message controls > Connected Tools > Allow Access to Messages.",
   "app.messages.igCapability.after": "그다음 다시 보내기를 누르세요. 그래도 실패하면 FieldQuo 지원팀에 연락하세요.",
   "app.messages.compose.disabled.awaitingApproval": "아직 답장할 수 없습니다 — FieldQuo가 페이지 메시지 기능에 대한 Meta 승인을 기다리고 있습니다.",
   "app.messages.compose.disabled.notConfigured": "FieldQuo가 Meta 앱 설정을 마치기 전까지는 답장을 보낼 수 없습니다.",
@@ -160648,7 +160657,7 @@ const ko = {
   "app.setMetaLeads.refreshFoundOnPage": "{page} 페이지를 확인했습니다: 리드 양식 {count}개를 찾았습니다.",
   "app.setMetaLeads.refreshNoneOnPage": "{page} 페이지를 확인했습니다: Meta가 이 페이지의 리드 양식을 반환하지 않았습니다.",
   "app.setMetaLeads.leadsAccessRefused": "Meta가 {page}의 문의를 FieldQuo에 제공하지 않았습니다: 이 비즈니스는 Leads Access Manager를 사용합니다.",
-  "app.setMetaLeads.leadsAccessSteps": "Meta Business Suite에서 \"설정\" › \"통합\" › \"리드 액세스\"(또는 business.facebook.com/settings/leads-accesses)를 열고 {page} 페이지를 선택한 뒤, \"CRM\" 탭에서 \"CRM 할당\"을 누르고 FieldQuo를 할당하세요.",
+  "app.setMetaLeads.leadsAccessSteps": "Meta Business Suite에서 \"Settings\" › \"Integrations\" › \"Leads access\"(또는 business.facebook.com/settings/leads-accesses)를 열고 {page} 페이지를 선택한 뒤, \"CRMs\" 탭에서 \"Assign CRMs\"를 누르고 FieldQuo를 할당하세요.",
   "app.setMetaLeads.leadsAccessHint": "비즈니스가 Meta의 Leads Access Manager를 사용하는 경우, FieldQuo가 해당 페이지의 CRM으로 할당되기 전까지는 어떤 문의도 FieldQuo에 도달하지 않습니다.",
   "app.setMetaLeads.checklist.title": "리드 광고를 FieldQuo로 들여오기",
   "app.setMetaLeads.checklist.done": "완료",
@@ -169763,7 +169772,7 @@ const ko = {
   "app.salesTour.todayTitle": "오늘 — 다음에 할 일",
   "app.salesTour.todayBody": "포털 맨 위의 한 문장이 무엇을 할지 알려 주며, 정해진 순서를 따릅니다: 회신이 온 건, 그다음 직접 선점했지만 전화하지 않은 문의, 그다음 조사가 끝나 선점할 수 있는 업체, 그다음 직접 입력했지만 연락하지 않은 문의. 숫자를 불러오지 못하면 아래 단계의 내용으로 답하는 대신 알 수 없다고 표시합니다.",
   "app.salesTour.queueTitle": "대기열 — 골라 보지 말고 하나를 선점하세요",
-  "app.salesTour.queueBody": "FieldQuo가 이미 조사해 둔 업체들입니다. 풀을 뒤져 고르는 대신 다음 건을 받으며, 선점하면 48시간 동안 그 업체가 귀하에게 묶여 다른 담당자가 같은 사람에게 전화하지 않습니다. 실제로 통화한 뒤에 “통화했음 — 계속 보유”를 누르면 선점이 만료되지 않습니다.",
+  "app.salesTour.queueBody": "FieldQuo가 이미 조사해 둔 업체들입니다. 풀을 뒤져 고르는 대신 다음 건을 받으며, 선점하면 48시간 동안 그 업체가 귀하에게 묶여 다른 담당자가 같은 사람에게 전화하지 않습니다. 실제로 통화한 뒤에 “통화했습니다 — 이 건 보유”를 누르면 선점이 만료되지 않습니다.",
   "app.salesTour.researchTitle": "일부러 분리해 둔 네 블록",
   "app.salesTour.researchBody": "관찰한 것은 사실입니다. 추론한 것은 “추정”이라는 말머리가 붙고 확신도 없이는 표시되지 않습니다 — 사실이 아니라 인상으로 말하세요. 제안할 내용에는 그것이 뜬 이유와 근거가 된 관찰이 함께 표시됩니다. 모르는 것은 통화 중에 추측하지 않도록 그대로 인쇄됩니다. 네 가지의 차이가 귀하가 단정해도 되는 범위를 정합니다.",
   "app.salesTour.callingTitle": "전화해도 되는 시간",
@@ -169771,7 +169780,7 @@ const ko = {
   "app.salesTour.optOutTitle": "STOP은 모든 채널을 닫습니다",
   "app.salesTour.optOutBody": "STOP을 문자로 보낸 업체는 FieldQuo 자체 연락 금지 목록에 올라가며, 통화·문자·이메일이 한꺼번에 차단됩니다. 통화 버튼은 사라집니다 — tel: 링크는 서버에 도달하지 않으므로 버튼뿐 아니라 수화기 링크도 함께 사라집니다. 해제는 슈퍼관리자만 사유를 적어 할 수 있고, 해제해도 삭제되는 것은 없습니다.",
   "app.salesTour.workAsLeadTitle": "내 문의로 옮기기",
-  "app.salesTour.workAsLeadBody": "“이 건을 문의로 작업”을 누르면 이름, 번호, 소재지가 귀하의 문의로 복사되어 이메일과 문자를 보낼 수 있습니다. 어느 쪽이든 선점 상태는 유지되며, 두 번 누르면 새로 만드는 대신 이미 있는 문의를 다시 내줍니다.",
+  "app.salesTour.workAsLeadBody": "“이 건을 문의로 진행”을 누르면 이름, 번호, 소재지가 귀하의 문의로 복사되어 이메일과 문자를 보낼 수 있습니다. 어느 쪽이든 선점 상태는 유지되며, 두 번 누르면 새로 만드는 대신 이미 있는 문의를 다시 내줍니다.",
   "app.salesTour.inboundTitle": "업체가 다시 전화할 때",
   "app.salesTour.inboundBody": "전화는 귀하의 번호로 나가므로 회신 전화는 먼저 귀하에게 옵니다 — 다른 통화 중이어도 마찬가지로, 표시 여부는 귀하의 브라우저가 결정합니다. 받지 않으면 가능 상태라고 밝혔고 브라우저 신호가 최근에 확인된 담당자에게, 가장 오래 쉬고 있는 순서로 최대 3명에게 각 20초씩 넘어갑니다. 그다음 사람이 직접 들고 있는 실제 전화로, 그다음 메시지를 받아 기록합니다. 조용히 끊는 일은 없습니다.",
   "app.salesTour.transferTitle": "호 전환, 그리고 대기",
@@ -177796,8 +177805,8 @@ const ko = {
   "app.planRead.similarStatus.sent": "발송",
   // ── Phone usage at cost × 2: the settings rule and the price-change banner — 2026-10-03
   "app.bizNumber.cost.rule": "문자 1건당 {text}부터, 사진 1건당 {photo}부터, 통화 1분당 {minute}부터입니다. 일부 통신사는 더 비싸므로 위 추정치는 그런 한 달의 최소 금액입니다.",
-  "app.phonePrice.bannerEach": "{date}에 문자·통화 요금이 변경되었습니다: {what}은(는) 이제 1건당 {price}입니다.",
-  "app.phonePrice.bannerPerMinute": "{date}에 문자·통화 요금이 변경되었습니다: {what}은(는) 이제 1분당 {price}입니다.",
+  "app.phonePrice.bannerEach": "{date}에 문자·통화 요금이 변경되었습니다: {what} 요금은 이제 건당 {price}입니다.",
+  "app.phonePrice.bannerPerMinute": "{date}에 문자·통화 요금이 변경되었습니다: {what} 요금은 이제 분당 {price}입니다.",
   "app.phonePrice.dismiss": "닫기",
   "app.phonePrice.what.sms_in_CA": "일부 캐나다 통신사에서 오는 수신 문자",
   "app.phonePrice.what.sms_out_CA": "일부 캐나다 통신사로 보내는 문자",
@@ -200728,7 +200737,7 @@ const ru = {
   "app.setMetaLeads.refreshFoundOnPage": "Посмотрели страницу {page}: найдено форм заявок — {count}.",
   "app.setMetaLeads.refreshNoneOnPage": "Посмотрели страницу {page}: Meta не вернула для неё ни одной формы заявок.",
   "app.setMetaLeads.leadsAccessRefused": "Meta отказала FieldQuo в заявках страницы {page}: этот бизнес использует Leads Access Manager.",
-  "app.setMetaLeads.leadsAccessSteps": "В Meta Business Suite откройте «Settings» › «Integrations» › «Leads access» (или business.facebook.com/settings/leads-accesses), выберите страницу {page}, перейдите на вкладку «CRMs», нажмите «Assign CRMs» и назначьте FieldQuo.",
+  "app.setMetaLeads.leadsAccessSteps": "В Meta Business Suite откройте \"Settings\" › \"Integrations\" › \"Leads access\" (или business.facebook.com/settings/leads-accesses), выберите страницу {page}, перейдите на вкладку \"CRMs\", нажмите \"Assign CRMs\" и назначьте FieldQuo.",
   "app.setMetaLeads.leadsAccessHint": "Если ваш бизнес использует Leads Access Manager у Meta, ни одна заявка не дойдёт до FieldQuo, пока FieldQuo не назначена CRM для этой страницы.",
   "app.setMetaLeads.checklist.title": "Как довести заявки из вашей рекламы до FieldQuo",
   "app.setMetaLeads.checklist.done": "Готово",

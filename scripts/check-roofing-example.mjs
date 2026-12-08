@@ -55,6 +55,8 @@ import { SUMMIT_RIDGE_CONTENT } from "@/app/(marketing)/industries/[slug]/showca
 import { documentTheme, fillPair } from "@/lib/documents/theme";
 import { contrastRatio } from "@/lib/brand/colour";
 
+import { LANGUAGE_CODES } from "@/app/i18n/languages";
+
 let pass = 0;
 const fails = [];
 const ok = (name, cond, detail) => {
@@ -243,7 +245,10 @@ section("5. Every string exists in every marketing language");
 const LANGS = Object.keys(INDUSTRY_MESSAGES);
 const EN = INDUSTRY_MESSAGES.en.showcase;
 const KEYS = Object.keys(EN);
-ok("ten languages", LANGS.length === 10, LANGS);
+// Counted off the catalogue, not written down. A literal here is wrong on
+// the day the next language lands and fails as though a language were
+// MISSING, which is the opposite of what happened.
+ok(`${LANGS.length} languages`, LANGS.length === LANGUAGE_CODES.length, LANGS);
 for (const code of LANGS) {
   const own = INDUSTRY_MESSAGES[code].showcase || {};
   const missing = KEYS.filter((k) => own[k] === undefined || own[k] === "" || (Array.isArray(own[k]) && own[k].length !== EN[k].length));

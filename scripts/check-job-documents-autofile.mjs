@@ -39,6 +39,12 @@ import { hashQuote } from "@/lib/documents/signatureAudit";
 import { STAGES } from "@/lib/gallery/stages";
 import { APP_MESSAGES } from "@/app/i18n/appMessages";
 
+import { LANGUAGE_CODES } from "@/app/i18n/languages";
+// The offered languages' own count. Every literal this replaced was correct on
+// the day it was written and wrong on the day a language was added, and it
+// failed as though a language were MISSING.
+const LANG_COUNT = LANGUAGE_CODES.length;
+
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (rel) => readFileSync(join(ROOT, rel), "utf8");
 
@@ -821,7 +827,7 @@ section("13. ten languages");
     "app.linkedDocuments.empty",
   ];
   const langs = Object.keys(APP_MESSAGES);
-  ok("the catalogue has ten languages", langs.length, 10);
+  ok(`the catalogue has ${LANG_COUNT} languages`, langs.length, LANG_COUNT);
   for (const lang of langs) {
     const missing = keys.filter((k) => typeof APP_MESSAGES[lang][k] !== "string" || !APP_MESSAGES[lang][k].trim());
     ok(`${lang} carries every key`, missing.join(","), "");

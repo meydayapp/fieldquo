@@ -94,6 +94,12 @@ import { OWNED_ID_FIELDS } from "@/lib/tenant/ownedIds";
 import { APP_MESSAGES } from "@/app/i18n/appMessages";
 import { FEATURE_MATRIX } from "@/lib/marketing/featureMatrix";
 
+import { LANGUAGE_CODES } from "@/app/i18n/languages";
+// The offered languages' own count. Every literal this replaced was correct on
+// the day it was written and wrong on the day a language was added, and it
+// failed as though a language were MISSING.
+const LANG_COUNT = LANGUAGE_CODES.length;
+
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => readFileSync(join(ROOT, p), "utf8");
 const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
@@ -460,7 +466,7 @@ section("9. Every string on the screens is in all nine languages");
   }
   ok(`the screens ask for a real set of keys (${keys.size})`, keys.size > 100, keys.size);
   const codes = Object.keys(APP_MESSAGES);
-  ok("ten languages", codes.length === 10, codes);
+  ok(`${LANG_COUNT} languages`, codes.length === LANG_COUNT, codes);
   const missing = [];
   const english = [];
   for (const code of codes) {

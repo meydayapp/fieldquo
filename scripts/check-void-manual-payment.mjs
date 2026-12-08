@@ -32,6 +32,7 @@ import { fileURLToPath } from "node:url";
 import { register } from "node:module";
 
 import { PERMISSION_PRESETS } from "@/lib/permissions";
+import { LANGUAGE_CODES } from "@/app/i18n/languages";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (rel) => readFileSync(join(ROOT, rel), "utf8");
@@ -556,7 +557,7 @@ const REASON = "Test payment — no money was received";
     "app.invoiceDetail.deleteVoidFirst", "app.invoiceDetail.voidRefused.card_payment", "app.clientDetail.deleteTitle",
     "app.clientDetail.deleteBlocked", "app.activity.event.paymentVoided",
   ]) {
-    t(`${key} in all nine languages`, (MSGS.match(new RegExp(`"${key.replace(/\./g, "\\.")}":`, "g")) || []).length, 9);
+    t(`${key} in all ${LANGUAGE_CODES.length} languages`, (MSGS.match(new RegExp(`"${key.replace(/\./g, "\\.")}":`, "g")) || []).length, LANGUAGE_CODES.length);
   }
   for (const lang of ["en", "fr", "es"]) {
     const help = read(`content/help/${lang}/invoices-and-payments-2.js`);

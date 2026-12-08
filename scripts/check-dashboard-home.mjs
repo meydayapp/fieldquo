@@ -53,6 +53,12 @@ import { SETUP_STEPS } from "@/lib/setupSteps";
 import { PERMISSION_PRESETS } from "@/lib/permissions";
 import { APP_MESSAGES } from "@/app/i18n/appMessages";
 
+import { LANGUAGE_CODES } from "@/app/i18n/languages";
+// The offered languages' own count. Every literal this replaced was correct on
+// the day it was written and wrong on the day a language was added, and it
+// failed as though a language were MISSING.
+const LANG_COUNT = LANGUAGE_CODES.length;
+
 let pass = 0;
 const failures = [];
 function ok(label, cond, detail) {
@@ -546,7 +552,7 @@ console.log("\n6. Every new string, in all nine languages\n");
   for (const id of FOCUS_CARD_IDS) wanted.add(`app.dash.focus.card.${id}.label`);
   for (const p of FOCUS_PRIORITY_KEYS) wanted.add(`app.dash.focus.priority.${p}`);
   const langs = Object.keys(APP_MESSAGES);
-  ok("ten languages", langs.length === 10, langs.join(","));
+  ok(`${LANG_COUNT} languages`, langs.length === LANG_COUNT, langs.join(","));
   const ph = (s) => [...String(s).matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(",");
   const missing = [];
   const broken = [];

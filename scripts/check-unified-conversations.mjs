@@ -53,6 +53,12 @@ import { hasLevel } from "@/lib/permissions/enforce";
 import { PERMISSION_PRESETS } from "@/lib/permissions";
 import { rows as stubRows, resetDbStub } from "./fixtures/dbStub.mjs";
 import { setCurrentMember, resetCurrentMemberStub } from "./fixtures/currentMemberStub.mjs";
+import { LANGUAGE_CODES } from "@/app/i18n/languages";
+
+// The offered languages' own count. Every literal this replaced was correct on
+// the day it was written and wrong on the day a language was added, and it
+// failed as though a language were MISSING.
+const LANG_COUNT = LANGUAGE_CODES.length;
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 let passed = 0;
@@ -718,7 +724,7 @@ section("12. No new sender, no dead control, every string in nine languages");
     const missing = used.filter((k) => typeof table[k] !== "string" || !table[k].trim());
     ok(`${lang}: every app.conversation key`, missing.length === 0, missing);
   }
-  ok("ten languages", Object.keys(APP_MESSAGES).length === 10);
+  ok(`${LANG_COUNT} languages`, Object.keys(APP_MESSAGES).length === LANGUAGE_CODES.length);
 
   const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
   ok("package.json: check:unified-conversations exists", Boolean(pkg.scripts["check:unified-conversations"]));

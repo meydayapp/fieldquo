@@ -16,6 +16,7 @@ import {
   NEXT_SLOT_CHECKS,
 } from "@/lib/booking/verifyTravel";
 import { slotNeighbours, estimateTravel } from "@/lib/booking/travel";
+import { LANGUAGE_CODES } from "@/app/i18n/languages";
 
 let pass = 0;
 let fail = 0;
@@ -171,7 +172,10 @@ ok("a reschedule gets the same check, after the grid check and before the move",
 ok("…honouring the notice window for the next time", /minStart: new Date\(now\.getTime\(\) \+ changeNoticeHours\(company\)/.test(resched));
 ok("the visit page translates the refusal and selects the next time", /travel_infeasible/.test(code("lib/booking/visitCopy.js")) && /setPicked\(typeof err\.data\?\.nextSlot === "string"/.test(code("app/visit/[token]/VisitManager.js")));
 const visitCopy = raw("lib/i18n/clientDocCopy.js");
-ok("travelNext/travelNone exist in all eight client languages", (visitCopy.match(/^ {6}travelNext: /gm) || []).length === 8 && (visitCopy.match(/^ {6}travelNone: /gm) || []).length === 8);
+// One per client-document language, derived: this read "eight" while zh, ko
+// and ru joined, and a language short of the pair would have passed as a count.
+const CLIENT_N = LANGUAGE_CODES.length;
+ok(`travelNext/travelNone exist in all ${CLIENT_N} client languages`, (visitCopy.match(/^ {6}travelNext: /gm) || []).length === CLIENT_N && (visitCopy.match(/^ {6}travelNone: /gm) || []).length === CLIENT_N);
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

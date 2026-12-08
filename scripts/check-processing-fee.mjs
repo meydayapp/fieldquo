@@ -15,6 +15,12 @@
 
 import { readFileSync } from "node:fs";
 
+import { LANGUAGE_CODES } from "@/app/i18n/languages";
+// The offered languages' own count. Every literal this replaced was correct on
+// the day it was written and wrong on the day a language was added, and it
+// failed as though a language were MISSING.
+const LANG_COUNT = LANGUAGE_CODES.length;
+
 let pass = 0;
 let fail = 0;
 const ok = (name, cond, got) => {
@@ -553,8 +559,8 @@ console.log("\n── 3. Capabilities: new accounts request card_payments + tran
   ok("  ^ an unknown future code is still a sentence, never blank", affirm.affirmReasonText("brand_new.reason") === "Brand new reason");
   const appMsgs = read("app/i18n/appMessages.js");
   ok("  ^ each one in all ten app languages (app.setPayments.affirmReason.<slug>)",
-    allCodes.every((c) => (appMsgs.match(new RegExp(`"app\\.setPayments\\.affirmReason\\.${affirm.affirmReasonSlug(c)}"`, "g")) || []).length === 10),
-    allCodes.filter((c) => (appMsgs.match(new RegExp(`"app\\.setPayments\\.affirmReason\\.${affirm.affirmReasonSlug(c)}"`, "g")) || []).length !== 10));
+    allCodes.every((c) => (appMsgs.match(new RegExp(`"app\\.setPayments\\.affirmReason\\.${affirm.affirmReasonSlug(c)}"`, "g")) || []).length === LANG_COUNT),
+    allCodes.filter((c) => (appMsgs.match(new RegExp(`"app\\.setPayments\\.affirmReason\\.${affirm.affirmReasonSlug(c)}"`, "g")) || []).length !== LANG_COUNT));
   const msg = affirm.affirmSupportMessage({ accountId: "acct_1TrueFinish", code: "rejected.unsupported_business", businessName: "TrueFinish" });
   ok("the Stripe-support message carries the account id, the capability and the reason code",
     /acct_1TrueFinish/.test(msg) && /affirm_payments/.test(msg) && /rejected\.unsupported_business/.test(msg) && /TrueFinish/.test(msg), msg);
@@ -586,7 +592,7 @@ console.log("\n── 3. Capabilities: new accounts request card_payments + tran
     !/activate Affirm in your Stripe dashboard/i.test(msgs) && !/financingActivateNote/.test(msgs) &&
       !/activate Affirm in your (own )?Stripe dashboard/i.test(read("app/data/helpArticles.js")) &&
       !/[Aa]ctivate Affirm in your (own )?Stripe dashboard/.test(read("content/help/en/invoices-and-payments-3.js") + read("content/help/en/settings-3.js") + read("content/help/en/integrations.js") + read("content/help/en/invoices-and-payments-1.js")));
-  ok("  ^ in all ten languages, the eight new card sentences exist", (msgs.match(/"app\.setPayments\.affirmUnavailable"/g) || []).length === 10 && (msgs.match(/"app\.setPayments\.financingNote"/g) || []).length === 10);
+  ok(`  ^ in all ${LANG_COUNT} languages, the eight new card sentences exist`, (msgs.match(/"app\.setPayments\.affirmUnavailable"/g) || []).length === LANG_COUNT && (msgs.match(/"app\.setPayments\.financingNote"/g) || []).length === LANG_COUNT);
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -1211,7 +1217,7 @@ console.log("\n── 8. Export, invoice screen, i18n ────────�
   const { APP_MESSAGES } = await import("@/app/i18n/appMessages.js");
   const keys = ["app.setPayments.feesTitle", "app.setPayments.feesIntro", "app.setPayments.feeMethod.card", "app.setPayments.feeMethod.acss_debit", "app.setPayments.feesExample", "app.setPayments.instantTitle", "app.setPayments.instantIntro", "app.setPayments.instantButton", "app.setPayments.instantReason.account_too_new", "app.setPayments.instantReason.no_instant_destination", "app.invoiceDetail.feeLine", "app.invoiceDetail.disputeLine", "app.invoiceDetail.disputeWonLine", "app.feeRate.card", "app.feeRate.affirm", "app.feeRate.other"];
   const langs = Object.keys(APP_MESSAGES);
-  ok("every new key exists in all 10 languages", langs.length === 10 && keys.every((k) => langs.every((l) => typeof APP_MESSAGES[l][k] === "string" && APP_MESSAGES[l][k].length > 0)));
+  ok("every new key exists in all 10 languages", langs.length === LANG_COUNT && keys.every((k) => langs.every((l) => typeof APP_MESSAGES[l][k] === "string" && APP_MESSAGES[l][k].length > 0)));
   ok("  ^ and no non-English language is left with the English sentence",
     keys.filter((k) => APP_MESSAGES.en[k].length > 30).every((k) => langs.filter((l) => l !== "en").every((l) => APP_MESSAGES[l][k] !== APP_MESSAGES.en[k])));
   ok("the English dispute-won line says the fee is not refunded", /not refund/.test(APP_MESSAGES.en["app.invoiceDetail.disputeWonLine"]));

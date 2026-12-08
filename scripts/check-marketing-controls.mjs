@@ -515,14 +515,25 @@ console.log("\n8. The public funnel's chrome is in the company's language, not E
   const { funnelCopy, funnelPageLanguage } = await import("@/lib/i18n/funnelCopy");
   const { CLIENT_DOC_COPY } = await import("@/lib/i18n/clientDocCopy");
   const { lockedEstimateMessage, gatedMessage } = await import("@/lib/estimate/visibility");
-  const CLIENT_LANGS = ["en", "fr", "es", "uk", "pa", "tl", "de", "it"];
+  // Read off the catalogue, not written down. This was a literal eight and
+  // went stale when zh, ko and ru gained client blocks — funnelPageLanguage
+  // answers "does clientDocCopy have this code", so the list it is tested
+  // against has to be that same set or the test stops describing the rule.
+  const CLIENT_LANGS = Object.keys(CLIENT_DOC_COPY);
 
   // ── The rule ──
   for (const code of CLIENT_LANGS) {
     ok(`a company whose default is ${code} gets a ${code} page`, funnelPageLanguage({ defaultLanguage: code }) === code);
   }
-  ok("…a default with no client catalogue (zh) is English, not a half-translated page",
-    funnelPageLanguage({ defaultLanguage: "zh" }) === "en");
+  // The rule, with a code that genuinely has no block. This named zh, which
+  // had no client catalogue when it was written and has had one since
+  // 2026-12-07 — so the case was asserting the opposite of the truth. "ja" is
+  // a language a company could plausibly be set to and FieldQuo does not
+  // carry, which is the shape this assertion wants.
+  ok("…a default with no client catalogue (ja) is English, not a half-translated page",
+    funnelPageLanguage({ defaultLanguage: "ja" }) === "en");
+  ok("…and a default that DOES have one is itself",
+    funnelPageLanguage({ defaultLanguage: "zh" }) === "zh" && funnelPageLanguage({ defaultLanguage: "ko" }) === "ko");
   ok("…no company / no default is English",
     funnelPageLanguage(null) === "en" && funnelPageLanguage({}) === "en" && funnelPageLanguage(undefined) === "en");
   ok("…and it takes the company ONLY — no argument a visitor's browser could reach",

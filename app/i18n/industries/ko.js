@@ -86,7 +86,11 @@ const ko = {
     workingsTitle: "가격 계산 방식",
     workMeasured:
       "측정된 지붕: {area} sq ft, 즉 {squares} squares (1 square = 100 sq ft).",
-    workMaterial: "{material}: {squares} squares × {rate}",
+    // 스퀘어 is the roofing unit (100 sq ft) as lib/documents/serviceContent.ko.js
+    // already writes it — a Korean roofer says the loanword, and 제곱 would
+    // read as "square" the shape. Left in English this was the one long
+    // string in the ko showcase that still matched the English exactly.
+    workMaterial: "{material}: {squares} 스퀘어 × {rate}",
     workTearOff: "기존 지붕 철거: {layers} × {squares} squares × {rate}",
     workPitch: "급경사 지붕 ({rise}/12): +{pct}",
     workSubtotal: "소계",

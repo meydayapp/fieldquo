@@ -45,6 +45,12 @@ import { NO_REP, repViewer, visibleRepIds } from "@/lib/sales/team";
 import { REP_KINDS } from "@/lib/influencers";
 import { APP_MESSAGES } from "@/app/i18n/appMessages";
 
+import { LANGUAGE_CODES } from "@/app/i18n/languages";
+// The offered languages' own count. Every literal this replaced was correct on
+// the day it was written and wrong on the day a language was added, and it
+// failed as though a language were MISSING.
+const LANG_COUNT = LANGUAGE_CODES.length;
+
 // No email leaves a check. sendSalesInviteEmail returns { sent: false }
 // when the origin cannot be built, and never reaches Resend without a key.
 delete process.env.RESEND_API_KEY;
@@ -670,7 +676,7 @@ section("The agency performance page: one computation, scoped to the team (owner
   ok("a non-agency rep at /sales/agency/performance sees the refusal sentence, not an empty table", /failed === "not_agency"/.test(perfPage) && /t\("app\.salesAgency\.notAgency"\)/.test(perfPage));
   ok("…and at /sales/agency itself", /failed === "not_agency"/.test(read("app/sales/agency/page.js")) && /t\("app\.salesAgency\.notAgency"\)/.test(read("app/sales/agency/page.js")));
   ok("the agency page draws the shared CallPerformanceSections with the plain-word labels", /CallPerformanceSections/.test(perfPage) && /nobodyAnswered: t\("app\.salesAgencyPerf\.nobodyAnswered"\)/.test(perfPage) && /sourceTwilio: t\("app\.salesAgencyPerf\.sourceTwilio"\)/.test(perfPage));
-  ok("the refusal sentence exists in all ten languages", Object.values(APP_MESSAGES).filter((m) => typeof m["app.salesAgency.notAgency"] === "string").length === 10);
+  ok(`the refusal sentence exists in all ${LANG_COUNT} languages`, Object.values(APP_MESSAGES).filter((m) => typeof m["app.salesAgency.notAgency"] === "string").length === LANG_COUNT);
 }
 
 console.log(`\n${failures.length ? "FAILED" : "PASSED"} — ${pass} passed, ${failures.length} failed`);

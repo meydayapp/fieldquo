@@ -74,6 +74,12 @@ import {
 // passes while the shipped code reads a shape that never arrives.
 import { stepsFor, SETUP_STEP_KEYS } from "@/lib/setupSteps";
 
+import { LANGUAGE_CODES } from "@/app/i18n/languages";
+// The offered languages' own count. Every literal this replaced was correct on
+// the day it was written and wrong on the day a language was added, and it
+// failed as though a language were MISSING.
+const LANG_COUNT = LANGUAGE_CODES.length;
+
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => readFileSync(join(ROOT, p), "utf8");
 
@@ -810,7 +816,7 @@ section("12. Drafts waiting — one count, three readers");
     "app.salesToday.checkinsUnnamed", "app.salesPortal.badgeDrafts",
   ];
   const langs = Object.keys(APP_MESSAGES);
-  ok("ten languages", langs.length === 10, langs);
+  ok(`${LANG_COUNT} languages`, langs.length === LANG_COUNT, langs);
   const missing = langs.flatMap((l) => NEW_KEYS.filter((k) => APP_MESSAGES[l][k] === undefined).map((k) => `${l}:${k}`));
   ok("every new string exists in every language", missing.length === 0, missing);
   ok("the demo note now says Send works and nothing leaves", /Send here shows what happens, nothing leaves FieldQuo/.test(APP_MESSAGES.en["app.salesText.demoThreadNote"]));

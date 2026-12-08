@@ -68,6 +68,12 @@ const ORIGIN = "https://www.fieldquo.com";
 const ADDRESS = "FieldQuo, 123 Example St, Toronto ON M5V 1A1, Canada";
 
 // ── 1. The md5 proof ───────────────────────────────────────────────────────
+// next-steps/zh/painter was re-recorded on 2026-12-07, and it is the only row
+// that has ever moved. Its old text md5 was byte-identical to the English
+// row's: when the baseline was taken, zh was not in app/i18n/languages.js (the
+// font was missing), so the "Chinese" case rendered the English letter. The
+// letter did not change — the language arrived. Any OTHER row moving still
+// means the envelope changed the words, which is what this proof is for.
 const baseline = JSON.parse(readFileSync(new URL("./fixtures/legacyLifecycleEmailBaseline.json", import.meta.url), "utf8"));
 let compared = 0;
 const cmp = (name, key, value) => {

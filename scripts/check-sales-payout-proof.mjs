@@ -25,6 +25,7 @@ import { repPayouts, repMoney, batchView, canViewPayouts } from "../lib/sales/pa
 import { earningsView } from "../lib/sales/earnings.js";
 import { weekBounds } from "../lib/sales/payouts.js";
 import { SUPERADMIN_ONLY_PERMISSIONS } from "../lib/platform/permissions.js";
+import { LANGUAGE_CODES } from "@/app/i18n/languages";
 
 const ROOT = process.cwd();
 const read = (p) => readFileSync(join(ROOT, p), "utf8");
@@ -211,9 +212,10 @@ section("3. Marked paid with a receipt: the folder is FieldQuo's, never a compan
   ok("…resolved in the rep's language", payload.title.startsWith("fr:app.salesPay.paidPushTitle"));
   ok("…saying the week and the amount", /app\.salesPay\.paidPushBody:.+:\$60\.00$/.test(payload.body), payload.body);
   ok("…tagged per batch and pointing at Pay", payload.tag === "sales-payout-bA1000000001" && payload.url === "/sales/pay");
-  ok("the nine catalogues carry the push sentence", (() => {
+  ok(`all ${LANGUAGE_CODES.length} catalogues carry the push sentence`, (() => {
     const src = read("app/i18n/appMessages.js");
-    return (src.match(/"app\.salesPay\.paidPushBody": /g) || []).length === 9 && (src.match(/"app\.salesPay\.paidPushTitle": /g) || []).length === 9;
+    const n = LANGUAGE_CODES.length;
+    return (src.match(/"app\.salesPay\.paidPushBody": /g) || []).length === n && (src.match(/"app\.salesPay\.paidPushTitle": /g) || []).length === n;
   })());
 
   // ── Add proof later: update, never delete, and no second push ──────
@@ -436,7 +438,7 @@ section("9. Pay is money, Settings is the rest");
   ok("the push test opens Settings, where the switch lives", /testUrl: "\/sales\/settings"/.test(read("app/api/sales/push-subscription/route.js")));
   const msgs = read("app/i18n/appMessages.js");
   for (const key of ["app.salesPortal.navSettings", "app.salesSettings.title", "app.salesSettings.intro", "app.salesTour.settingsTitle", "app.salesTour.settingsBody", "app.salesPay.weekPaidVia", "app.salesPay.viewReceipt", "app.salesPay.paymentReference"]) {
-    ok(`${key} is in all ten catalogues`, (msgs.match(new RegExp(`"${key.replace(/\./g, "\\.")}": `, "g")) || []).length === 10);
+    ok(`${key} is in all ${LANGUAGE_CODES.length} catalogues`, (msgs.match(new RegExp(`"${key.replace(/\./g, "\\.")}": `, "g")) || []).length === LANGUAGE_CODES.length);
   }
   ok("the manual no longer sends a rep to Pay for the language pickers", ["docs/sales/manual/content.en.js", "docs/sales/manual/content.fr.js", "docs/sales/manual/content.es.js"].every((p) => /navSettings/.test(read(p))));
 }

@@ -579,7 +579,11 @@ reset();
   eq("7. rule: then the invoice", resolveReceiptLanguage({ client: { language: null }, invoice: { language: "fr" }, company: { defaultLanguage: "es" } }), "fr");
   eq("7. rule: then the company", resolveReceiptLanguage({ client: {}, invoice: {}, company: { defaultLanguage: "es" } }), "es");
   eq("7. rule: then English", resolveReceiptLanguage({}), "en");
-  eq("7. rule: an unsupported code is skipped", resolveReceiptLanguage({ client: { language: "zh" }, invoice: { language: "de" } }), "de");
+  // "ja", not "zh": this used zh as its unsupported example and zh became an
+  // offered language on 2026-12-07, so the case stopped testing anything.
+  // Japanese is a language a real client could be set to and FieldQuo does
+  // not speak, which is the shape this assertion wants.
+  eq("7. rule: an unsupported code is skipped", resolveReceiptLanguage({ client: { language: "ja" }, invoice: { language: "de" } }), "de");
 }
 
 // ═══════════════════════════════════════════════════════════════════════════

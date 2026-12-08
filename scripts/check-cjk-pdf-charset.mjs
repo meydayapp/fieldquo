@@ -32,6 +32,10 @@
 //   lib/payments/offlineMethods.js      the whole "How to pay" block, drawn
 //                                       by HowToPaySection's PdfSection
 //   lib/payments/offlineDiscount.js     `invoiceNote`, drawn in the same place
+//   lib/prepGuide/copy.js               the preparation guide a homeowner is
+//                                       sent before a visit, and prints
+//   app/data/standardAddOns.i18n.js     add-on names and descriptions, which
+//                                       print as line items on a quote
 //
 // That last one is why this check is a list rather than a rule: nothing about
 // the name "reviewQrCopy" suggests a PDF, and it was found by reading
@@ -66,6 +70,8 @@ import { CLIENT_DOC_COPY } from "@/lib/i18n/clientDocCopy";
 import { REVIEW_QR_COPY } from "@/lib/reviews/reviewQrCopy";
 import { OFFLINE_METHOD_COPY } from "@/lib/payments/offlineMethods";
 import { OFFLINE_DISCOUNT_COPY } from "@/lib/payments/offlineDiscount";
+import { PREP_GUIDE_COPY } from "@/lib/prepGuide/copy";
+import { STANDARD_ADDONS_I18N } from "@/app/data/standardAddOns.i18n";
 
 // Minimal cmap format-4 reader. Same shape as the one in check-pdf-fonts.mjs;
 // duplicated rather than shared because that file is bundled with esbuild and
@@ -198,6 +204,8 @@ const TABLES = [
   ["reviewQrCopy", REVIEW_QR_COPY, "`enjoyed`, on the invoice footer"],
   ["offlineMethods", OFFLINE_METHOD_COPY, 'the "How to pay" block'],
   ["offlineDiscount", OFFLINE_DISCOUNT_COPY, "`invoiceNote`, same section"],
+  ["prepGuide", PREP_GUIDE_COPY, "the printed preparation guide"],
+  ["standardAddOns", STANDARD_ADDONS_I18N, "add-on line items on a quote"],
 ];
 
 const HAN = /[\u4e00-\u9fff]/;

@@ -87,6 +87,12 @@ const { default: AddServicePicker, ServicePickerList } = PickerModule;
 const runPickerEntry = PickerModule["runPickerEntry"];
 import { LanguageProvider } from "../app/providers/LanguageProvider.js";
 import { APP_MESSAGES } from "../app/i18n/appMessages.js";
+import { LANGUAGE_CODES } from "@/app/i18n/languages";
+
+// The offered languages' own count. Every literal this replaced was correct on
+// the day it was written and wrong on the day a language was added, and it
+// failed as though a language were MISSING.
+const LANG_COUNT = LANGUAGE_CODES.length;
 
 let pass = 0;
 const fails = [];
@@ -532,7 +538,7 @@ console.log("F. the words, in nine languages");
     const bad = keys.filter((k) => k in APP_MESSAGES[lang] && holes(APP_MESSAGES[lang][k]) !== holes(APP_MESSAGES.en[k]));
     ok(`${lang}: the placeholders match English`, bad.length === 0, bad.join(", "));
   }
-  ok("ten languages", Object.keys(APP_MESSAGES).length === 10, Object.keys(APP_MESSAGES).join(","));
+  ok(`${LANG_COUNT} languages`, Object.keys(APP_MESSAGES).length === LANGUAGE_CODES.length, Object.keys(APP_MESSAGES).join(","));
   // The old dialog's strings went with it — a string nothing prints is a
   // translation somebody maintains for nobody.
   const dropped = ["intro", "introInvoice", "addSelected", "select", "pricedBy", "templateInside", "addAsLine", "noRate", "ruleFilled", "ruleMeasured", "ruleNotOnQuote", "ruleTyped"].map((k) => `app.servicePicker.${k}`);

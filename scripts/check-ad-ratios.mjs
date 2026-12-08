@@ -37,6 +37,12 @@ import {
   INSTAGRAM_COMPLIANT_RATIO_KEY,
 } from "@/lib/social/metaSpecs";
 import { APP_MESSAGES } from "@/app/i18n/appMessages";
+import { LANGUAGE_CODES } from "@/app/i18n/languages";
+
+// The offered languages' own count. Every literal this replaced was correct on
+// the day it was written and wrong on the day a language was added, and it
+// failed as though a language were MISSING.
+const LANG_COUNT = LANGUAGE_CODES.length;
 
 let fail = 0;
 const ok = (c, m, d) => {
@@ -416,7 +422,7 @@ for (const [code, dict] of Object.entries(APP_MESSAGES)) {
     }
   }
 }
-ok(Object.keys(APP_MESSAGES).length === 10, "…across all ten app languages", Object.keys(APP_MESSAGES));
+ok(Object.keys(APP_MESSAGES).length === LANGUAGE_CODES.length, `…across all ${LANG_COUNT} app languages`, Object.keys(APP_MESSAGES));
 
 console.log(`\n${fail === 0 ? "ALL PASS" : fail + " FAILED"}`);
 process.exit(fail ? 1 : 0);

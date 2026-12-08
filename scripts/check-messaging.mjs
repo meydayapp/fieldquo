@@ -87,6 +87,12 @@ import { FEATURES } from "@/lib/features/registry";
 import { APP_MESSAGES } from "../app/i18n/appMessages.js";
 import { rows, writes, resetDbStub } from "./fixtures/dbStub.mjs";
 
+import { LANGUAGE_CODES } from "@/app/i18n/languages";
+// The offered languages' own count. Every literal this replaced was correct on
+// the day it was written and wrong on the day a language was added, and it
+// failed as though a language were MISSING.
+const LANG_COUNT = LANGUAGE_CODES.length;
+
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => readFileSync(join(ROOT, p), "utf8");
 
@@ -1613,7 +1619,7 @@ section("14. Another app controls the thread — named, translated, asked for, n
   const KEYS = ["failed", "title", "stepAutomations", "stepRouting", "stepRoutingInstagram", "after", "ask", "asking", "asked", "askFailed"]
     .map((k) => `app.messages.threadControl.${k}`);
   const langs = Object.keys(APP_MESSAGES);
-  ok("the app has ten languages to cover", langs.length === 10, langs.join(","));
+  ok(`the app has ${LANG_COUNT} languages to cover`, langs.length === LANG_COUNT, langs.join(","));
   for (const lang of langs) {
     const dict = APP_MESSAGES[lang] || {};
     const missing = KEYS.filter((k) => typeof dict[k] !== "string" || !dict[k].trim());

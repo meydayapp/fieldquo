@@ -30,6 +30,12 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { randomBytes } from "node:crypto";
 
+import { LANGUAGE_CODES } from "@/app/i18n/languages";
+// The offered languages' own count. Every literal this replaced was correct on
+// the day it was written and wrong on the day a language was added, and it
+// failed as though a language were MISSING.
+const LANG_COUNT = LANGUAGE_CODES.length;
+
 // The at-rest key the link tokens seal with — set before the modules load.
 process.env.META_TOKEN_ENCRYPTION_KEY = randomBytes(32).toString("hex");
 
@@ -505,7 +511,7 @@ ok("salesIntroEmail and salesContactEmail are on REP_OUTREACH_WRITES", REP_OUTRE
   keys.add("app.salesInbox.recipient.contact");
   ok("the screens ask for keys", keys.size >= 30, keys.size);
   const langs = Object.keys(APP_MESSAGES);
-  ok("ten languages", langs.length === 10, langs);
+  ok(`${LANG_COUNT} languages`, langs.length === LANG_COUNT, langs);
   const missing = [];
   for (const k of keys) for (const l of langs) if (APP_MESSAGES[l]?.[k] == null) missing.push(`${l}:${k}`);
   ok("every key exists in every language", missing.length === 0, missing.slice(0, 10));

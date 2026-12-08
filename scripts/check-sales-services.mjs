@@ -24,6 +24,7 @@
 //   · detectCapabilities refuses every absence on a JavaScript shell
 import { readFileSync, writeFileSync, unlinkSync } from "node:fs";
 import { pathToFileURL } from "node:url";
+import { LANGUAGE_CODES } from "@/app/i18n/languages";
 
 let fail = 0;
 let pass = 0;
@@ -318,9 +319,9 @@ section("4. The rep sees the list, its sources, and where each verdict was seen"
   const messages = readFileSync("app/i18n/appMessages.js", "utf8");
   for (const key of ["app.salesIntel.fact.servicesListed.label", "app.salesIntel.fact.servicesListed.value", "app.salesIntel.kind.services_offered"]) {
     const n = (messages.match(new RegExp(`^\\s*"${key.replace(/\./g, "\\.")}": "`, "gm")) || []).length;
-    ok(`${key} is translated in all ten languages`, n === 10, n);
+    ok(`${key} is translated in all ${LANGUAGE_CODES.length} languages`, n === LANGUAGE_CODES.length, n);
   }
-  ok("…and the value key carries both params in every language", (messages.match(/"app\.salesIntel\.fact\.servicesListed\.value": "[^"]*\{count\}[^"]*\{names\}[^"]*"/g) || []).length === 9);
+  ok("…and the value key carries both params in every language", (messages.match(/"app\.salesIntel\.fact\.servicesListed\.value": "[^"]*\{count\}[^"]*\{names\}[^"]*"/g) || []).length === LANGUAGE_CODES.length);
 }
 
 // ════════════════════════════════════════════════════════════════════════════

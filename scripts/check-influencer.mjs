@@ -50,6 +50,12 @@ import {
 } from "@/lib/sales/payoutDetails";
 import { APP_MESSAGES } from "@/app/i18n/appMessages";
 
+import { LANGUAGE_CODES } from "@/app/i18n/languages";
+// The offered languages' own count. Every literal this replaced was correct on
+// the day it was written and wrong on the day a language was added, and it
+// failed as though a language were MISSING.
+const LANG_COUNT = LANGUAGE_CODES.length;
+
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => readFileSync(join(ROOT, p), "utf8");
 
@@ -379,7 +385,7 @@ section("Languages");
   // APP_MESSAGES, not app/i18n/languages.js: zh is translated but not
   // offered in the picker, and a key missing there is still a key missing.
   const langs = Object.keys(APP_MESSAGES);
-  ok("ten languages", langs.length === 10, langs);
+  ok(`${LANG_COUNT} languages`, langs.length === LANG_COUNT, langs);
   for (const lang of langs) {
     const missing = keys.filter((k) => !APP_MESSAGES[lang]?.[k]);
     ok(`${lang} carries every influencer key`, missing.length === 0, missing.slice(0, 5));

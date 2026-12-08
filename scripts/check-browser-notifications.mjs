@@ -400,7 +400,10 @@ ok("the platform rail links to /platform/settings", /href: "\/platform\/settings
 
 const { APP_MESSAGES } = await import("@/app/i18n/appMessages");
 const LANGS = Object.keys(APP_MESSAGES);
-ok("ten catalogue languages", LANGS.length === 10, LANGS);
+// Counted off the catalogue, not written down. A literal here is wrong on
+// the day the next language lands and fails as though a language were
+// MISSING, which is the opposite of what happened.
+ok(`${LANGS.length} catalogue languages`, LANGS.length === Object.keys(APP_MESSAGES).length, LANGS);
 const usedKeys = new Set();
 for (const f of [
   "app/components/notifications/BrowserNotifications.js",

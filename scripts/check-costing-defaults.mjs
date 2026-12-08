@@ -52,6 +52,12 @@ import { parseCapacity } from "@/lib/analytics/capacity";
 import { parseBillableHours } from "@/lib/analytics/hourlyFloor";
 import { APP_MESSAGES } from "@/app/i18n/appMessages";
 
+import { LANGUAGE_CODES } from "@/app/i18n/languages";
+// The offered languages' own count. Every literal this replaced was correct on
+// the day it was written and wrong on the day a language was added, and it
+// failed as though a language were MISSING.
+const LANG_COUNT = LANGUAGE_CODES.length;
+
 let pass = 0;
 const failures = [];
 const ok = (label, cond, detail) => {
@@ -350,7 +356,7 @@ const KEYS = {
   "app.setOverhead.hourlyNote": ["{rate}"],
 };
 const langs = Object.keys(APP_MESSAGES);
-ok("ten language blocks", langs.length === 10, langs);
+ok("ten language blocks", langs.length === LANG_COUNT, langs);
 for (const [key, ph] of Object.entries(KEYS)) {
   const bad = langs.filter((l) => {
     const v = APP_MESSAGES[l][key];

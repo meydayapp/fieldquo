@@ -43,6 +43,12 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
+import { LANGUAGE_CODES } from "@/app/i18n/languages";
+// The offered languages' own count. Every literal this replaced was correct on
+// the day it was written and wrong on the day a language was added, and it
+// failed as though a language were MISSING.
+const LANG_COUNT = LANGUAGE_CODES.length;
+
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => readFileSync(join(ROOT, p), "utf8");
 const decomment = (src) =>
@@ -557,7 +563,7 @@ section("5. The wiring");
     "app.salesQueue.tasksReplies", "app.salesQueue.tasksRepliesUnreadable", "app.salesQueue.tasksNoReplies", "app.salesQueue.tasksAnswerInTexts",
   ];
   const langs = Object.keys(APP_MESSAGES);
-  ok("ten languages in the catalogue", langs.length === 10, langs);
+  ok(`${LANG_COUNT} languages in the catalogue`, langs.length === LANG_COUNT, langs);
   for (const lang of langs) {
     const missing = KEYS.filter((k) => typeof APP_MESSAGES[lang]?.[k] !== "string" || !APP_MESSAGES[lang][k].trim());
     ok(`every triage key is translated in ${lang}`, missing.length === 0, missing);

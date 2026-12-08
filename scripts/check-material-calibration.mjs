@@ -31,6 +31,7 @@ import { sanitiseRates, PAINT_TAKEOFF_CATEGORIES } from "@/lib/pricing/sanitiseR
 import { presetsForCategory, PRESET_HOME_CATEGORIES } from "@/lib/pricing/labourPresets";
 import { PREFILLABLE, prefillMaterial, suggestedQuantity } from "@/lib/receipts/prefill";
 import { deriveSourcingLines } from "@/lib/jobs/sourcingList";
+import { LANGUAGE_CODES } from "@/app/i18n/languages";
 
 let passed = 0;
 let failed = 0;
@@ -351,7 +352,7 @@ const dynamicKeys = [
 ];
 for (const k of [...new Set([...literalKeys, ...dynamicKeys])]) {
   const n = (catalogue.match(new RegExp(`"${k.replace(/\./g, "\\.")}": `, "g")) || []).length;
-  ok(`${k} exists in all ten catalogues`, n === 10, n);
+  ok(`${k} exists in all ${LANGUAGE_CODES.length} catalogues`, n === LANGUAGE_CODES.length, n);
 }
 ok("no new string types its own currency symbol", !/calib[A-Za-z_]+": "[^"]*\$/.test(catalogue));
 

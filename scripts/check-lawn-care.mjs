@@ -298,7 +298,7 @@ console.log("\n10. The costing takeoff and the document evidence\n");
   // German is a row of its own since 2026-10-03 (the instant form creates
   // drafts in all eight languages); zh is the app shell's, not a document's.
   ok(measureCaption(traced, "lawn_care", "de") === "Rasen vermessen: 1.850 ft²", "DE (its own hand-written row)", measureCaption(traced, "lawn_care", "de"));
-  ok(measureCaption(traced, "lawn_care", "zh") === "Lawn measured: 1,850 sq ft", "an unknown language falls back to English, never a translation");
+  ok(measureCaption(traced, "lawn_care", "ja") === "Lawn measured: 1,850 sq ft", "an unknown language falls back to English, never a translation");
   ok(/minimum band/.test(measureCaption({ lawn: { areaSqft: 1500, basis: "minimum" } }, "lawn_care", "en")), "the minimum band is never captioned 'measured'");
   ok(/estimated/.test(measureCaption({ lawn: { areaSqft: 804, basis: "parcel", source: "parcel_gatineau" } }, "lawn_care", "en")), "a parcel figure is 'estimated'");
   ok(measureCaption({ areaSqft: 2163, pitchRise: 6, measuredFrom: "satellite" }, "roofing_service", "en") === "Roof measured from satellite: 2,163 sq ft, 6/12 pitch", "roofing caption");

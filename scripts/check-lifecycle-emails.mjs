@@ -55,6 +55,8 @@ import { trialReminderDecision } from "@/lib/billing/trialReminder";
 import { trialAccessFor, GRACE_DAYS } from "@/lib/billing/access";
 import { articleMeta } from "@/lib/help/tree";
 
+import { APP_MESSAGES } from "@/app/i18n/appMessages";
+
 let pass = 0;
 const fails = [];
 const ok = (cond, label) => {
@@ -92,7 +94,20 @@ for (const lang of LIFECYCLE_LANGUAGES) {
   }
   ok(Object.keys(dict || {}).every((k) => LIFECYCLE_COPY_KEYS.includes(k)), `${lang}: no key the English lacks`);
 }
-ok(LIFECYCLE_LANGUAGES.join(",") === "en,fr,es,it,de,uk,pa,tl,zh,ru", "the ten app languages");
+// Held to the app catalogue, not to a written-out join. The literal string
+// here went stale the day ko landed and would have gone stale again on the
+// next language — and it fails in a way that reads like a missing letter
+// when what happened is that a language was added. The property that
+// matters is that every language with an interface also has lifecycle
+// letters, since lifecycleLanguage() falls back to English for any code
+const APP_CATALOGUE_CODES = Object.keys(APP_MESSAGES);
+
+// this list omits and platformLayout.js feeds that into <html lang>.
+ok(
+  APP_CATALOGUE_CODES.every((c) => LIFECYCLE_LANGUAGES.includes(c)),
+  `every app language has lifecycle letters (${APP_CATALOGUE_CODES.length})`,
+  APP_CATALOGUE_CODES.filter((c) => !LIFECYCLE_LANGUAGES.includes(c)),
+);
 ok(throws(() => lifecycleT("en")("no.such.key")), "an unknown key throws rather than printing the key in an email");
 ok(lifecycleT("xx")("layout.help") === "Help", "an unknown language is English");
 ok(labelled("fr", "A", "b") === "A : b" && labelled("zh", "A", "b") === "A： b" && labelled("en", "A", "b") === "A: b", "label: value in each typography");

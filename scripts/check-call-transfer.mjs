@@ -102,6 +102,13 @@ import { ringPlan } from "@/lib/sales/calls/inboundDistribution";
 import { livePresence, STATE_AVAILABLE, PRESENCE_STALE_MINUTES } from "@/lib/sales/calls/agentState";
 import { verifyTwilioWebhook } from "@/lib/sms/verifyTwilioWebhook";
 import { REP_CALL_WRITES } from "@/lib/sales/calls/gate";
+import { APP_MESSAGES } from "@/app/i18n/appMessages";
+
+import { LANGUAGE_CODES } from "@/app/i18n/languages";
+// The offered languages' own count. Every literal this replaced was correct on
+// the day it was written and wrong on the day a language was added, and it
+// failed as though a language were MISSING.
+const LANG_COUNT = LANGUAGE_CODES.length;
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => readFileSync(join(ROOT, p), "utf8");
@@ -996,7 +1003,7 @@ section("8. The routes actually use it");
   ok("no input a rep could type a number into", !/type="tel"/.test(control) && !/inputMode/.test(control));
   const messages = read("app/i18n/appMessages.js");
   for (const key of ["groupYourTeam", "groupTeamEmpty", "groupPhone", "groupQueue", "queueTarget", "queueTargetWhy", "phoneVoicemailNotice", "aColleague"]) {
-    ok(`app.salesDial.${key} exists in all ten languages`, (messages.match(new RegExp(`"app\\.salesDial\\.${key}":`, "g")) || []).length === 10);
+    ok(`app.salesDial.${key} exists in all ${LANG_COUNT} languages`, (messages.match(new RegExp(`"app\\.salesDial\\.${key}":`, "g")) || []).length === LANG_COUNT);
   }
 
   const inbound = source("app/api/rep-dial/inbound/route.js");

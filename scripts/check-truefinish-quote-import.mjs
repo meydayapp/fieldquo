@@ -22,6 +22,13 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { APP_MESSAGES } from "@/app/i18n/appMessages";
+
+import { LANGUAGE_CODES } from "@/app/i18n/languages";
+// The offered languages' own count. Every literal this replaced was correct on
+// the day it was written and wrong on the day a language was added, and it
+// failed as though a language were MISSING.
+const LANG_COUNT = LANGUAGE_CODES.length;
 
 delete process.env.DATABASE_URL;
 
@@ -374,7 +381,7 @@ const fakeDb = () => {
   const page = read("app/app/quotes/[id]/page.js");
   ok("the quote page reads the old number", /oldSystemNumber\(quote\.reviewNotes\)/.test(page) && /app\.pastJobs\.oldSystem/.test(page));
   const msgs = read("app/i18n/appMessages.js");
-  ok("the label exists in all ten languages", (msgs.match(/"app\.pastJobs\.oldSystem":/g) || []).length === 10);
+  ok(`the label exists in all ${LANG_COUNT} languages`, (msgs.match(/"app\.pastJobs\.oldSystem":/g) || []).length === LANG_COUNT);
   ok("a note with no such line shows nothing", oldSystemNumber("Entered as a lost quote — TrueFinish Q2026-0075 [truefinish:quote:x]") === null);
   ok("a mid-sentence mention is not a number", oldSystemNumber("We moved from the Old system: never mind") === null);
 }

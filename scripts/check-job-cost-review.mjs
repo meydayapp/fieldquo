@@ -13,6 +13,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { jobCostReviewKey } from "../lib/tasks/autoCreate.js";
+import { LANGUAGE_CODES } from "../app/i18n/languages.js";
 
 let passed = 0;
 let failed = 0;
@@ -77,7 +78,7 @@ const keys = [...new Set([...modal.matchAll(/t\(\s*"(app\.jobCosting\.[a-zA-Z_]+
 const catKeys = ["materials", "subcontractor", "equipment", "other"].map((c) => `app.jobCosting.cat_${c}`);
 for (const k of [...keys, ...catKeys]) {
   const n = (catalogue.match(new RegExp(`"${k.replace(/\./g, "\\.")}": `, "g")) || []).length;
-  ok(`${k} exists in all ten catalogues`, n === 10, n);
+  ok(`${k} exists in all ${LANGUAGE_CODES.length} catalogues`, n === LANGUAGE_CODES.length, n);
 }
 
 console.log(`\ncheck-job-cost-review: ${passed} passed, ${failed} failed`);

@@ -61,6 +61,13 @@ import {
 import { salesNumberConfigAudit } from "@/lib/sales/calls/numberConfig";
 import { salesVoiceInboundState } from "@/lib/sales/calls/inboundRouting";
 import { TEST_JURISDICTION_CODE } from "@/lib/sales/testLines";
+import { APP_MESSAGES } from "@/app/i18n/appMessages";
+
+import { LANGUAGE_CODES } from "@/app/i18n/languages";
+// The offered languages' own count. Every literal this replaced was correct on
+// the day it was written and wrong on the day a language was added, and it
+// failed as though a language were MISSING.
+const LANG_COUNT = LANGUAGE_CODES.length;
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => readFileSync(join(ROOT, p), "utf8");
@@ -473,7 +480,7 @@ section("9. The carrier's stopwatch — picked up, and reported vs measured");
   ok("…with the meanings under them, in seconds spelt out", /20 to 60 seconds/.test(platform) && /within 20 seconds/.test(platform) && /60 seconds or more/.test(platform));
   ok("the note says voicemail sits in \"Voicemail or brief\" and why the clock cannot tell a machine", /Voicemail sits in \\"Voicemail or brief\\"/.test(platform) && /billed per call/.test(platform));
   const msgs = read("app/i18n/appMessages.js");
-  ok("the ten languages carry every table key", ["nobodyAnswered", "hungUpFastMeaning", "carrierMissingSince", "reconciliationDetail", "sourceTranscriptOrTwilio"].every((k) => (msgs.match(new RegExp(`"app\\.salesAgencyPerf\\.${k}"`, "g")) || []).length === 10));
+  ok(`the ${LANG_COUNT} languages carry every table key`, ["nobodyAnswered", "hungUpFastMeaning", "carrierMissingSince", "reconciliationDetail", "sourceTranscriptOrTwilio"].every((k) => (msgs.match(new RegExp(`"app\\.salesAgencyPerf\\.${k}"`, "g")) || []).length === LANG_COUNT));
   ok("the report builder aliases repCallStats's own table per rep, per agency and for everyone — one composition, in reporting.js — plus the reconciliation", /row\.table = row\.stats\.table/.test(read("lib/sales/performanceReport.js")) && /totalTable: total\.table/.test(read("lib/sales/performanceReport.js")) && !/dialTableRow\(/.test(decomment(read("lib/sales/performanceReport.js"))) && /table: placed \? dialTableRow\(placed, \{ now \}\) : null/.test(read("lib/sales/calls/reporting.js")) && /reconciliationLine\(\{\s*legs: scoped \? carrierLegs\.legs\.filter/.test(read("lib/sales/performanceReport.js")));
   ok("the loader selects the prospect leg sid the table joins on", /providerCallSid: true/.test(read("lib/sales/performanceLoad.js")));
   ok("the loader asks Twilio for the period's prospect legs and a failed read is a sentence, not agreement", /listProspectLegs\(\{ from, to \}\)/.test(read("lib/sales/performanceLoad.js")) && /carrierLegs = \{ legs: \[\], listedAll: false, error/.test(read("lib/sales/performanceLoad.js")));

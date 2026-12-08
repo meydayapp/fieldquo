@@ -26,6 +26,12 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 
+import { LANGUAGE_CODES } from "@/app/i18n/languages";
+// The offered languages' own count. Every literal this replaced was correct on
+// the day it was written and wrong on the day a language was added, and it
+// failed as though a language were MISSING.
+const LANG_COUNT = LANGUAGE_CODES.length;
+
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const MUTANT = process.argv.includes("--mutant");
 const code = (rel) => readFileSync(join(ROOT, rel), "utf8");
@@ -235,7 +241,7 @@ ok("the booking's appointment is the lead's appointment (it reaches \"appointmen
 section("5. Labels and wiring");
 // ═══════════════════════════════════════════════════════════════════════════
 const langs = Object.keys(APP_MESSAGES);
-ok("the lead's source reads \"Booked on your booking page\", in all ten languages", leadSourceLabelKey("booking_page") === "app.leads.source.booking_page" && langs.length === 10 && langs.every((l) => typeof APP_MESSAGES[l]["app.leads.source.booking_page"] === "string") && APP_MESSAGES.en["app.leads.source.booking_page"] === "Booked on your booking page");
+ok(`the lead's source reads "Booked on your booking page", in all ${LANG_COUNT} languages`, leadSourceLabelKey("booking_page") === "app.leads.source.booking_page" && langs.length === LANG_COUNT && langs.every((l) => typeof APP_MESSAGES[l]["app.leads.source.booking_page"] === "string") && APP_MESSAGES.en["app.leads.source.booking_page"] === "Booked on your booking page");
 ok("the page asks no budget (never held against it) but does ask when — so the timeline is scored", JSON.stringify(unaskedForScoring("booking_page")) === JSON.stringify(["budget"]) && JSON.stringify(NOT_ASKED_BY_SOURCE.booking_page) === JSON.stringify(["budget"]));
 const createLead = code("lib/leads/createLead.js");
 ok("createScoredLead skips the alert only on an explicit notify: false", /if \(!importedAt && input\.notify !== false\) notifyEvent\(/.test(createLead));

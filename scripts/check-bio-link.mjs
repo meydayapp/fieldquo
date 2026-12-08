@@ -61,6 +61,12 @@ import {
 import { linkPageHandle } from "@/lib/links/handle";
 import { LANGUAGES } from "@/app/i18n/languages";
 
+import { LANGUAGE_CODES } from "@/app/i18n/languages";
+// The offered languages' own count. Every literal this replaced was correct on
+// the day it was written and wrong on the day a language was added, and it
+// failed as though a language were MISSING.
+const LANG_COUNT = LANGUAGE_CODES.length;
+
 let failures = 0;
 function check(name, ok, detail = "") {
   if (ok) {
@@ -684,7 +690,7 @@ check("no frame when the GET predates the preview fields", /previewable = Boolea
 console.log("\ni18n");
 const NEW_KEYS = ["app.setBioLink.previewHint"];
 const blocks = Object.keys(APP_MESSAGES);
-check("ten language blocks", blocks.length === 10, blocks.join(","));
+check("ten language blocks", blocks.length === LANG_COUNT, blocks.join(","));
 for (const key of NEW_KEYS) {
   check(`"${key}" in every block`, blocks.every((code) => typeof APP_MESSAGES[code][key] === "string" && APP_MESSAGES[code][key].trim()), blocks.filter((code) => !APP_MESSAGES[code][key]).join(",") || "all");
   check(`"${key}" is used by the settings screen`, settingsCode.includes(`"${key}"`));

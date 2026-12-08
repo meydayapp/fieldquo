@@ -56,6 +56,12 @@ import { AUTODIAL_REASONS, nextDial } from "@/lib/sales/autodial";
 import { STATE_AVAILABLE, STATE_PAUSED } from "@/lib/sales/calls/agentState";
 import { APP_MESSAGES } from "@/app/i18n/appMessages";
 
+import { LANGUAGE_CODES } from "@/app/i18n/languages";
+// The offered languages' own count. Every literal this replaced was correct on
+// the day it was written and wrong on the day a language was added, and it
+// failed as though a language were MISSING.
+const LANG_COUNT = LANGUAGE_CODES.length;
+
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => readFileSync(join(ROOT, p), "utf8");
 const decomment = (src) =>
@@ -306,7 +312,7 @@ const KEYS = [
   "app.salesAutodial.waitingForWindowNote",
 ];
 const langs = Object.keys(APP_MESSAGES);
-ok("ten languages", langs.length === 10, langs);
+ok(`${LANG_COUNT} languages`, langs.length === LANG_COUNT, langs);
 for (const key of KEYS) {
   ok(`${key} exists in all nine`, langs.every((l) => typeof APP_MESSAGES[l][key] === "string" && APP_MESSAGES[l][key].trim().length > 0), langs.filter((l) => typeof APP_MESSAGES[l][key] !== "string"));
 }

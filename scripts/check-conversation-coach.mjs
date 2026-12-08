@@ -58,6 +58,12 @@ import { assertStrictSchema } from "../lib/ai/jsonSchema.js";
 import { aiAreaOf } from "../lib/platform/costs/summary.js";
 import { APP_MESSAGES } from "../app/i18n/appMessages.js";
 
+import { LANGUAGE_CODES } from "../app/i18n/languages.js";
+// The offered languages' own count. Every literal this replaced was correct on
+// the day it was written and wrong on the day a language was added, and it
+// failed as though a language were MISSING.
+const LANG_COUNT = LANGUAGE_CODES.length;
+
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => fs.readFileSync(path.join(ROOT, p), "utf8");
 /** Source with comments removed — a comment QUOTING a forbidden import is not the import. */
@@ -452,7 +458,7 @@ section("11. Every label the panel can render exists in all nine languages");
   const keys = [...new Set([...literal, ...dynamic, ...server])];
   ok(keys.length >= 50, "the keys were found", keys.length);
   const langs = Object.keys(APP_MESSAGES);
-  ok(langs.length === 10, "ten app languages", langs);
+  ok(langs.length === LANG_COUNT, `${LANG_COUNT} app languages`, langs);
   const missing = [];
   for (const lang of langs) for (const k of keys) if (!APP_MESSAGES[lang]?.[k]) missing.push(`${lang}:${k}`);
   ok(missing.length === 0, "no key is missing in any language", missing.slice(0, 10));

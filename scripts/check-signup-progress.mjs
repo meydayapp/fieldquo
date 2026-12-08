@@ -64,6 +64,12 @@ import { signupLinkFor } from "@/lib/sales/repStats";
 import { MIN_PANEL_POLL_MS, SIGNUP_LINK_SENT_EVENT, nextSignupPollMs } from "@/lib/sales/signupProgressPoll";
 import { APP_MESSAGES } from "@/app/i18n/appMessages";
 import { db, resetDbStub, rows, writes } from "./fixtures/dbStub.mjs";
+import { LANGUAGE_CODES } from "@/app/i18n/languages";
+
+// The offered languages' own count. Every literal this replaced was correct on
+// the day it was written and wrong on the day a language was added, and it
+// failed as though a language were MISSING.
+const LANG_COUNT = LANGUAGE_CODES.length;
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => readFileSync(join(ROOT, p), "utf8");
@@ -225,7 +231,7 @@ section("4. The wiring");
   // the rep's answer to "do I need a card?" is no, in every language.
   ok("the English card point says there is no card", /Signup takes no card/.test(APP_MESSAGES.en["app.salesSignupProgress.cardPoint"]) && /14 days are free/.test(APP_MESSAGES.en["app.salesSignupProgress.cardPoint"]));
   ok("…and no language still promises to cancel a card-backed trial", Object.values(APP_MESSAGES).every((m) => !/cancel|annuler|cancelar|скасув|ਰੱਦ|mag-cancel|kündigen|取消|annullare/i.test(m["app.salesSignupProgress.cardPoint"] || "")));
-  ok("ten languages", Object.keys(APP_MESSAGES).length === 10);
+  ok(`${LANG_COUNT} languages`, Object.keys(APP_MESSAGES).length === LANGUAGE_CODES.length);
   const schema = read("prisma/schema.prisma");
   const model = schema.slice(schema.indexOf("model SalesSignupProgress {"));
   for (const col of ["token", "leadId", "salesRepId", "linkSentAt", "openedAt", "companyAt", "planAt", "companyId", "cardAt", "completedAt"]) {

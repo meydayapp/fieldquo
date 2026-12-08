@@ -80,6 +80,7 @@ import {
   openOfferedExtra,
 } from "@/lib/quotes/offeredExtrasEdit";
 import { rows, resetDbStub } from "./fixtures/dbStub.mjs";
+import { LANGUAGE_CODES } from "@/app/i18n/languages";
 
 let fail = 0;
 let pass = 0;
@@ -375,7 +376,7 @@ section("6. Defect A, the figure — no median for a trade sold by the door");
     /Number\(s\?\.amount\) > 0/.test(read("lib/quotes/addOnAutoAdd.js")) && /amount: s\.amount \?\? ""/.test(panel),
   );
   const msgs = read("app/i18n/appMessages.js");
-  eq("the sentence exists in all nine languages", (msgs.match(/"app\.quoteReview\.pricedByTheDoor"/g) || []).length, 9);
+  eq(`the sentence exists in all ${LANGUAGE_CODES.length} languages`, (msgs.match(/"app\.quoteReview\.pricedByTheDoor"/g) || []).length, LANGUAGE_CODES.length);
 }
 
 // ───────────────────────────────────────────────────────────────────────────
@@ -712,7 +713,7 @@ const flagged = (descriptions, extra = {}) =>
   ok("…recomputed from the live list, so removing a row clears the warning", /const duplicatePairs = duplicateAddOnPairs\(addOns\)/.test(panel));
   ok("…and the save path is untouched by it", !/duplicatePairs/.test(panel.slice(panel.indexOf("async function save("), panel.indexOf("function addBlank("))));
   const msgs = read("app/i18n/appMessages.js");
-  eq("the sentence exists in all nine languages", (msgs.match(/"app\.quoteReview\.sameUpgrade"/g) || []).length, 9);
+  eq(`the sentence exists in all ${LANGUAGE_CODES.length} languages`, (msgs.match(/"app\.quoteReview\.sameUpgrade"/g) || []).length, LANGUAGE_CODES.length);
   const en = msgs.match(/"app\.quoteReview\.sameUpgrade": "([^"]+)"/)[1];
   ok("…naming both rows", en.includes("{first}") && en.includes("{second}"));
 }

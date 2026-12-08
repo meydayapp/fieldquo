@@ -26,6 +26,12 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 
+import { LANGUAGE_CODES } from "@/app/i18n/languages";
+// The offered languages' own count. Every literal this replaced was correct on
+// the day it was written and wrong on the day a language was added, and it
+// failed as though a language were MISSING.
+const LANG_COUNT = LANGUAGE_CODES.length;
+
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const MUTANT = process.argv.includes("--mutant");
 
@@ -316,7 +322,7 @@ section("7. The column is written and read, and the screens are reachable");
   const { APP_MESSAGES } = await import("@/app/i18n/appMessages");
   const langs = Object.keys(APP_MESSAGES);
   const newKeys = Object.keys(APP_MESSAGES.en).filter((k) => k.startsWith("app.clientReferral.") || k.startsWith("app.agencyMetrics.downstream") || k === "app.agencyMetrics.label.downstreamReferrals");
-  ok("ten catalogues", langs.length === 10, langs);
+  ok("ten catalogues", langs.length === LANG_COUNT, langs);
   ok(`${newKeys.length} referral strings, in every catalogue`, newKeys.length >= 25 && langs.every((l) => newKeys.every((k) => typeof APP_MESSAGES[l][k] === "string" && APP_MESSAGES[l][k].length > 0)), langs.filter((l) => !newKeys.every((k) => APP_MESSAGES[l][k])));
   // FieldQuo's own company-to-company programme is a DIFFERENT thing with a
   // colliding name. If this fails, the two have been joined up.

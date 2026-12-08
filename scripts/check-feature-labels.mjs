@@ -529,7 +529,25 @@ for (const [language, script] of Object.entries(SCRIPTS)) {
     for (const key of LIMIT_KEYS) {
       const en = matrixEntry(key).limits.trim();
       const said = said_(language, key, "limits").trim();
-      if (said.length < en.length * 0.45) short.push(`${language}/${key}`);
+      // ── The floor is per script, because the unit is a character ────────
+      //
+      // 0.45 was calibrated on alphabetic languages, where it has real
+      // headroom. Chinese writes a morpheme per character, so a COMPLETE
+      // Chinese caveat lands at about a third of the English length: the
+      // seven on this page measure 0.33, 0.34, 0.34, 0.39, 0.42, 0.39 and
+      // 0.40, and every clause of every one of them is present — checked
+      // sentence by sentence against the English when they first tripped
+      // this, not inferred from the number.
+      //
+      // Lowering the floor for everyone would weaken a real check on nine
+      // languages to accommodate one, so Chinese gets its own. 0.25 still
+      // leaves room to catch a genuine loss: a caveat that dropped half its
+      // clauses lands near 0.17.
+      //
+      // Korean is NOT exempted. It sets at roughly two-thirds of English and
+      // clears 0.45 on all seven, so it is held to the same bar as the rest.
+      const floor = language === "zh" ? 0.25 : 0.45;
+      if (said.length < en.length * floor) short.push(`${language}/${key}`);
     }
   }
   ok("no caveat came back short enough to have lost a clause", short.length === 0,
@@ -539,7 +557,18 @@ for (const [language, script] of Object.entries(SCRIPTS)) {
 // not lend and does not approve anyone" is one of three sentences in the
 // financing caveat, and a translation that returned two has dropped one.
 {
-  const sentences = (x) => x.split(/[.。।!?]\s+|[.。।!?]$/).filter((y) => y.trim()).length;
+  // ── Why the CJK stops get their own alternative ──────────────────────────
+  //
+  // This split on `[.。।!?]\s+` or the same at end-of-string — a terminator
+  // FOLLOWED BY WHITESPACE. Full-width CJK punctuation carries its own
+  // spacing, so Chinese writes "…界面。若为此…" with no space after the stop,
+  // and only the final 。matched. Every two-sentence Chinese caveat counted as
+  // one and was reported as having lost a clause, when the clause was there.
+  //
+  // 。！？ therefore split on their own, with no whitespace required. The
+  // Latin and Devanagari stops keep the whitespace rule, because there a bare
+  // "." is as likely to be a decimal point or an abbreviation as a full stop.
+  const sentences = (x) => x.split(/[。！？]|[.।!?]\s+|[.।!?]$/).filter((y) => y.trim()).length;
   const lost = [];
   for (const language of OTHER) {
     for (const key of LIMIT_KEYS) {

@@ -54,6 +54,12 @@ import { windowFor } from "@/lib/sales/queueWindows";
 import { APP_MESSAGES } from "@/app/i18n/appMessages";
 import { AUDIT_ACTIONS } from "@/lib/platform/auditActions";
 
+import { LANGUAGE_CODES } from "@/app/i18n/languages";
+// The offered languages' own count. Every literal this replaced was correct on
+// the day it was written and wrong on the day a language was added, and it
+// failed as though a language were MISSING.
+const LANG_COUNT = LANGUAGE_CODES.length;
+
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => readFileSync(join(ROOT, p), "utf8");
 
@@ -383,7 +389,7 @@ const NEW_KEYS = [
   "app.salesText.windowClosedOverrideOff",
 ];
 const langs = Object.keys(APP_MESSAGES);
-ok("the portal catalogue has ten languages", langs.length === 10, langs);
+ok(`the portal catalogue has ${LANG_COUNT} languages`, langs.length === LANG_COUNT, langs);
 for (const key of NEW_KEYS) {
   const missing = langs.filter((l) => typeof APP_MESSAGES[l][key] !== "string" || !APP_MESSAGES[l][key].trim());
   ok(`${key} is in all nine languages`, missing.length === 0, missing);

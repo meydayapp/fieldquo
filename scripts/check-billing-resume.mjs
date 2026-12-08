@@ -60,6 +60,12 @@ import { calls, state, resetStripeStub } from "./fixtures/stripeStub.mjs";
 import { resetNotifyStub } from "./fixtures/notifyStub.mjs";
 import { APP_MESSAGES } from "../app/i18n/appMessages.js";
 
+import { LANGUAGE_CODES } from "@/app/i18n/languages";
+// The offered languages' own count. Every literal this replaced was correct on
+// the day it was written and wrong on the day a language was added, and it
+// failed as though a language were MISSING.
+const LANG_COUNT = LANGUAGE_CODES.length;
+
 let pass = 0;
 const fails = [];
 const ok = (label, cond, detail) =>
@@ -463,7 +469,7 @@ console.log("\n── 9. The routes and screens, pinned ────────
     "app.cancelFlow.endsOnDate", "app.cancelFlow.endsOnDateBody", "app.cancelFlow.noSecondTrial", "app.cancelFlow.doFirstByDate",
   ];
   const langs = Object.keys(APP_MESSAGES);
-  ok(`ten language blocks present`, langs.length === 10, langs);
+  ok(`ten language blocks present`, langs.length === LANG_COUNT, langs);
   for (const key of KEYS) {
     const missing = langs.filter((l) => !APP_MESSAGES[l][key]);
     ok(`${key} in all ${langs.length} languages`, missing.length === 0, missing);

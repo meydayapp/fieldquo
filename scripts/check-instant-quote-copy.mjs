@@ -90,13 +90,19 @@ const ok = (name, cond, got) => {
 const OTHERS = INSTANT_QUOTE_LANGUAGES.filter((l) => l !== "en");
 
 // ── 0. The language list itself ────────────────────────────────────────────
-console.log("\nThe form's languages are the product's nine");
+console.log(`\nThe form's languages are the product's ${LANGUAGE_CODES.length}`);
 ok("INSTANT_QUOTE_LANGUAGES is app/i18n/languages.js LANGUAGE_CODES, in that order", JSON.stringify(INSTANT_QUOTE_LANGUAGES) === JSON.stringify(LANGUAGE_CODES), INSTANT_QUOTE_LANGUAGES);
-ok("…nine of them, and no zh / ko / pt", INSTANT_QUOTE_LANGUAGES.length === 9 && !["zh", "ko", "pt"].some((l) => INSTANT_QUOTE_LANGUAGES.includes(l)));
+// zh and ko used to be excluded here BY NAME, with pt, because the funnel
+// had no copy in them and an English page was the honest answer. They were
+// translated on 2026-12-07 and are offered languages, so naming them as
+// refusals now asserts the opposite of the rule. pt is still not a product
+// language at all, which is what this line is really for.
+ok(`…${INSTANT_QUOTE_LANGUAGES.length} of them, and nothing the product does not offer`, INSTANT_QUOTE_LANGUAGES.length === LANGUAGE_CODES.length && !["pt", "ja", "ar"].some((l) => INSTANT_QUOTE_LANGUAGES.includes(l)));
 ok("the never-chosen default is exactly en / fr / es", JSON.stringify(INSTANT_QUOTE_DEFAULT_LANGUAGES) === JSON.stringify(["en", "fr", "es"]));
 ok("instantQuoteLanguage: fr-CA → fr, ES → es, de-AT → de, pa-IN → pa, UK → uk, it → it", instantQuoteLanguage("fr-CA") === "fr" && instantQuoteLanguage("ES") === "es" && instantQuoteLanguage("de-AT") === "de" && instantQuoteLanguage("pa-IN") === "pa" && instantQuoteLanguage("UK") === "uk" && instantQuoteLanguage("it") === "it");
 ok("instantQuoteLanguage: a browser's Filipino (fil, fil-PH) is Tagalog", instantQuoteLanguage("fil") === "tl" && instantQuoteLanguage("fil-PH") === "tl" && instantQuoteLanguage("tl") === "tl");
-ok("instantQuoteLanguage refuses zh, ko, pt, xx, '', null, <script>", ["zh", "zh-CN", "ko", "pt-BR", "xx", "", null, "<script>"].every((v) => instantQuoteLanguage(v) === null));
+ok("instantQuoteLanguage accepts zh and ko now that the funnel is written in them", instantQuoteLanguage("zh") === "zh" && instantQuoteLanguage("zh-CN") === "zh" && instantQuoteLanguage("ko") === "ko" && instantQuoteLanguage("ko-KR") === "ko");
+ok("instantQuoteLanguage refuses pt, xx, '', null, <script>", ["pt-BR", "xx", "", null, "<script>"].every((v) => instantQuoteLanguage(v) === null));
 ok("every language has a number locale of its own", INSTANT_QUOTE_LANGUAGES.every((l) => typeof instantQuoteLocale(l) === "string" && instantQuoteLocale(l).toLowerCase().startsWith(l === "tl" ? "fil" : l)) && instantQuoteLocale("xx") === "en-CA");
 {
   const native = Object.fromEntries(LANGUAGES.map((l) => [l.code, l.nativeName]));
@@ -146,8 +152,8 @@ const SCRIPT = { uk: /[Ѐ-ӿ]/, pa: /[਀-੿]/ };
 const LATIN_OK = /^(?:[\sXYZ\d.,:;!?·—–\-+*/()"'«»„“”$%№#|]|PDF|BBQ|Enter|L|U|Littlerock|St|sq|ft)*$/u;
 
 function checkTable(name, table) {
-  console.log(`\n${name}: nine languages, no English left inside the other eight`);
-  ok(`${name}: exactly the nine languages`, INSTANT_QUOTE_LANGUAGES.every((l) => table[l]) && Object.keys(table).length === 9, Object.keys(table));
+  console.log(`\n${name}: ${LANGUAGE_CODES.length} languages, no English left inside the others`);
+  ok(`${name}: exactly the ${LANGUAGE_CODES.length} languages`, INSTANT_QUOTE_LANGUAGES.every((l) => table[l]) && Object.keys(table).length === LANGUAGE_CODES.length, Object.keys(table));
   const en = new Map(leaves(table.en));
   for (const code of OTHERS) {
     const other = new Map(leaves(table[code] || {}));
@@ -188,7 +194,9 @@ for (const trade of Object.keys(INSTANT_ESTIMATE_TRADES)) {
   ok(`${trade}: uk / pa label and noun in their own scripts`, row && ["uk", "pa"].every((c) => SCRIPT[c].test(row[c].label) && SCRIPT[c].test(row[c].noun)));
 }
 ok("an unknown trade falls back to the passed English label, then the key", instantTradeLabel("zzz", "fr", "Zed") === "Zed" && instantTradeLabel("zzz", "fr") === "zzz");
-ok("a German chip is German", instantTradeLabel("roofing", "de") === "Dacharbeiten" && instantTradeLabel("roofing", "zh") === "Roofing");
+// "pt", not "zh": zh is a funnel language now, so it no longer demonstrates
+// the English fallback this line exists to pin.
+ok("a German chip is German, and an unknown language falls back to English", instantTradeLabel("roofing", "de") === "Dacharbeiten" && instantTradeLabel("roofing", "pt") === "Roofing");
 
 // ── 3. Junk items and job types ────────────────────────────────────────────
 console.log("\nEvery junk-removal item and job type is named in the seven other languages");
@@ -343,9 +351,9 @@ console.log("\nThe language is posted, validated, and becomes the document's");
 console.log("\nThe company's languages, and the one line under each service card");
 {
   // Pure rules first, against hostile input.
-  ok("sanitise keeps only instant languages, once, in pill order", JSON.stringify(sanitiseInstantLanguages(["IT", "fr", "de", "fr", 3, null, " en ", "zh", "pa"])) === JSON.stringify(["en", "fr", "pa", "de", "it"]));
+  ok("sanitise keeps only instant languages, once, in pill order", JSON.stringify(sanitiseInstantLanguages(["IT", "fr", "de", "fr", 3, null, " en ", "pt", "pa"])) === JSON.stringify(["en", "fr", "pa", "de", "it"]));
   ok("sanitise of a non-array is []", [null, undefined, "en", { en: true }, 7].every((v) => sanitiseInstantLanguages(v).length === 0));
-  ok("never chosen ([] / null / junk) offers exactly en / fr / es — today's behaviour, not all nine", [[], null, ["xx"], ["zh"], undefined].every((v) => JSON.stringify(offeredInstantLanguages({ instantQuoteLanguages: v })) === JSON.stringify(["en", "fr", "es"])));
+  ok("never chosen ([] / null / junk) offers exactly en / fr / es — today's behaviour, not all nine", [[], null, ["xx"], ["pt"], undefined].every((v) => JSON.stringify(offeredInstantLanguages({ instantQuoteLanguages: v })) === JSON.stringify(["en", "fr", "es"])));
   ok("a choice is honoured", JSON.stringify(offeredInstantLanguages({ instantQuoteLanguages: ["fr"] })) === JSON.stringify(["fr"]));
   ok("a saved [de, pa] offers exactly de and pa (in pill order: pa, de)", JSON.stringify(offeredInstantLanguages({ instantQuoteLanguages: ["de", "pa"] })) === JSON.stringify(["pa", "de"]));
   ok("all nine can be offered", JSON.stringify(offeredInstantLanguages({ instantQuoteLanguages: [...INSTANT_QUOTE_LANGUAGES].reverse() })) === JSON.stringify(INSTANT_QUOTE_LANGUAGES));
@@ -355,16 +363,16 @@ console.log("\nThe company's languages, and the one line under each service card
   ok("…and to the first offered when the company's own is switched off too", resolveInstantLanguage({ defaultLanguage: "es", instantQuoteLanguages: ["fr", "en"] }, "es") === "en");
   ok("a garbage request is the company's language", resolveInstantLanguage(co, "<script>") === "fr" && resolveInstantLanguage(co, null) === "fr");
   ok("a company language it never offered (de, never chose) resolves inside the offered list", resolveInstantLanguage({ defaultLanguage: "de", instantQuoteLanguages: [] }, null) === "en");
-  ok("a non-instant company language (zh) resolves inside the offered list", resolveInstantLanguage({ defaultLanguage: "zh", instantQuoteLanguages: ["uk", "tl"] }, null) === "uk");
+  ok("a company language outside the offered list resolves inside it", resolveInstantLanguage({ defaultLanguage: "pt", instantQuoteLanguages: ["uk", "tl"] }, null) === "uk");
   const dp = { defaultLanguage: "en", instantQuoteLanguages: ["de", "pa"] };
   ok("[de, pa]: a crafted ?lang=it resolves to an offered one, never it", ["pa", "de"].includes(resolveInstantLanguage(dp, "it")) && resolveInstantLanguage(dp, "it") !== "it");
   ok("[de, pa]: ?lang=de / pa-IN / fil are honoured or refused correctly", resolveInstantLanguage(dp, "de") === "de" && resolveInstantLanguage(dp, "pa-IN") === "pa" && resolveInstantLanguage(dp, "fil") === "pa");
   ok("[de, pa]: English is not offered, so ?lang=en is not English", resolveInstantLanguage(dp, "en") !== "en");
   ok("[tl]: a browser's Filipino lands on Tagalog", resolveInstantLanguage({ defaultLanguage: "en", instantQuoteLanguages: ["en", "tl"] }, "fil-PH") === "tl");
-  ok("the save refuses an empty choice, unknown codes and a non-list", [[], ["zh"], ["xx", "  "], "en", null, { de: true }].every((v) => Boolean(instantLanguagesForSave(v).error)));
+  ok("the save refuses an empty choice, unknown codes and a non-list", [[], ["pt"], ["xx", "  "], "en", null, { de: true }].every((v) => Boolean(instantLanguagesForSave(v).error)));
   ok("the save accepts each of the nine on its own", INSTANT_QUOTE_LANGUAGES.every((l) => JSON.stringify(instantLanguagesForSave([l]).languages) === JSON.stringify([l])));
   ok("the save accepts all nine together, in pill order", JSON.stringify(instantLanguagesForSave([...INSTANT_QUOTE_LANGUAGES].reverse()).languages) === JSON.stringify(INSTANT_QUOTE_LANGUAGES));
-  ok("the save cleans what it stores", JSON.stringify(instantLanguagesForSave(["es", "EN", "zh"]).languages) === JSON.stringify(["en", "es"]));
+  ok("the save cleans what it stores", JSON.stringify(instantLanguagesForSave(["es", "EN", "pt"]).languages) === JSON.stringify(["en", "es"]));
   ok("a saved list reads back as offered", JSON.stringify(offeredInstantLanguages({ instantQuoteLanguages: instantLanguagesForSave(["de", "pa"]).languages })) === JSON.stringify(["pa", "de"]));
 
   // The payload: the real loader over the db stub.
@@ -399,7 +407,20 @@ console.log("\nThe company's languages, and the one line under each service card
   // The table: every instant trade, every instant language, no price.
   for (const trade of Object.keys(INSTANT_ESTIMATE_TRADES)) {
     const row = INSTANT_TRADE_BLURBS[trade];
-    ok(`blurb: ${trade} in ${INSTANT_QUOTE_LANGUAGES.join("/")}`, Boolean(row) && INSTANT_QUOTE_LANGUAGES.every((l) => typeof row[l] === "string" && row[l].length > 15 && row[l].length <= 140));
+    // ── The floor is per script; the ceiling is not ──────────────────────
+    //
+    // >15 was calibrated on alphabetic languages. Chinese writes a morpheme
+    // per character, so a COMPLETE blurb lands around a quarter of the
+    // English: "台面在现场放样，加工后安装。" is 14 characters against the
+    // English's 56 and says everything it says. Measured, not assumed — both
+    // short ones were read against the English when they first tripped this.
+    //
+    // The point of the floor is to catch an empty or stub blurb, and 8
+    // characters is still a real Chinese sentence, so it keeps that. The 140
+    // ceiling is a LAYOUT limit and stays the same for every language, since
+    // a Chinese character is wider, not narrower, on the chip.
+    const floor = (l) => (l === "zh" ? 8 : 15);
+    ok(`blurb: ${trade} in ${INSTANT_QUOTE_LANGUAGES.join("/")}`, Boolean(row) && INSTANT_QUOTE_LANGUAGES.every((l) => typeof row[l] === "string" && row[l].length > floor(l) && row[l].length <= 140));
     ok(`blurb: ${trade} names no figure and no currency`, Boolean(row) && INSTANT_QUOTE_LANGUAGES.every((l) => !/\d|\$|€|£/.test(row[l])));
     ok(`blurb: ${trade} is translated, not English in another language`, Boolean(row) && OTHERS.every((l) => row[l] !== row.en && !ENGLISH_WORDS.test(row[l])));
   }

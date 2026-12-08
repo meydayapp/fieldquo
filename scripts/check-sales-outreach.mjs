@@ -66,6 +66,13 @@ import { contactOptedOut, fileInboundMessage } from "@/lib/sales/outreachInbound
 import { outreachReadiness } from "@/lib/sales/outreachReadiness";
 import { REP_OUTREACH_WRITES } from "@/lib/sales/outreachGate";
 import { contrastRatio } from "@/lib/brand/colour";
+import { APP_MESSAGES } from "@/app/i18n/appMessages";
+
+import { LANGUAGE_CODES } from "@/app/i18n/languages";
+// The offered languages' own count. Every literal this replaced was correct on
+// the day it was written and wrong on the day a language was added, and it
+// failed as though a language were MISSING.
+const LANG_COUNT = LANGUAGE_CODES.length;
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -702,7 +709,7 @@ section("7b. The lead list search and the \"Emailed, no reply\" chip");
   // 95,000-line file of quoted strings with slashes in them is not the tool.
   const MSGS = readFileSync(join(ROOT, "app/i18n/appMessages.js"), "utf8");
   for (const key of ["searchPlaceholder", "searchLabel", "searchClear", "filterNoReply", "noReplyBadge", "emptySearch"]) {
-    ok(`app.salesLeads.${key} is in ten languages`, (MSGS.match(new RegExp(`"app\\.salesLeads\\.${key}":`, "g")) || []).length === 10);
+    ok(`app.salesLeads.${key} is in ${LANG_COUNT} languages`, (MSGS.match(new RegExp(`"app\\.salesLeads\\.${key}":`, "g")) || []).length === LANG_COUNT);
   }
 }
 

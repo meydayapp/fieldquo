@@ -62,6 +62,12 @@ import { planGapFill } from "../lib/leads/leadGaps.js";
 import { rows, writes, resetDbStub } from "./fixtures/dbStub.mjs";
 import { APP_MESSAGES } from "../app/i18n/appMessages.js";
 
+import { LANGUAGE_CODES } from "../app/i18n/languages.js";
+// The offered languages' own count. Every literal this replaced was correct on
+// the day it was written and wrong on the day a language was added, and it
+// failed as though a language were MISSING.
+const LANG_COUNT = LANGUAGE_CODES.length;
+
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => fs.readFileSync(path.join(ROOT, p), "utf8");
 /** Source with comments removed — a comment DESCRIBING a shape is not the shape. */
@@ -668,7 +674,7 @@ ok(wasAsked("meta_lead_form", "budget") === false && wasAsked("meta_lead_form", 
 
 {
   const locales = Object.keys(APP_MESSAGES);
-  ok(locales.length === 10, "there are ten language blocks", locales);
+  ok(locales.length === LANG_COUNT, "there are ten language blocks", locales);
   const missing = locales.filter((l) => !APP_MESSAGES[l]["app.leads.notAsked"]);
   ok(missing.length === 0, "app.leads.notAsked is translated in every one of them", missing);
   const same = locales.filter((l) => APP_MESSAGES[l]["app.leads.notAsked"] === APP_MESSAGES[l]["app.leads.notStated"]);

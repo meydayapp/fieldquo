@@ -90,7 +90,7 @@ callbacks, the crew inbox, team chat, How You Compare, the KPI dashboard,
 
 <!-- tree:start -->
 
-_Generated 2026-12-06 — 365 articles in the tree; written: en 365, fr 365, es 365; “Only in FieldQuo”: 34._
+_Generated 2026-12-08 — 365 articles in the tree; written: en 365, fr 365, es 365; “Only in FieldQuo”: 34._
 
 ### getting-started (23)
 

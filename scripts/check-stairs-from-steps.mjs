@@ -40,6 +40,7 @@ import { costingInputsForInstantTrade } from "@/lib/estimate/instantQuoteCosting
 import { buildTradeLineItems } from "@/lib/pricing/tradeScope";
 import { measurementRows } from "@/lib/estimate/report/model";
 import { choiceFieldsFor, bandIntake } from "@/app/data/funnelBlocks";
+import { LANGUAGE_CODES } from "@/app/i18n/languages";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (rel) => readFileSync(join(ROOT, rel), "utf8");
@@ -178,8 +179,10 @@ const FLOW = read("app/instant-quote/[companySlug]/InstantQuoteFlow.js");
 ok("the public form asks the shape, L preselected", /key: "shape",[\s\S]*?defaultValue: "L"/.test(FLOW));
 ok("...as a select with the three shapes", /\[\["straight", "stairStraight"\], \["L", "stairL"\], \["U", "stairU"\]\]/.test(FLOW));
 const COPY = read("lib/i18n/instantQuoteCopy.js");
-// Eight since 2026-10-03: the instant form is read in every product language.
-ok("the shape words exist in all eight instant-quote languages", (COPY.match(/stairStraight:/g) || []).length === 8 && (COPY.match(/stairShape:/g) || []).length === 8);
+// The instant form is read in every product language, so the count follows
+// INSTANT_QUOTE_LANGUAGES rather than a number that was right in October.
+const INSTANT_N = (COPY.match(/^export const INSTANT_QUOTE_LANGUAGES = \[([^\]]*)\]/m)[1].match(/"/g) || []).length / 2;
+ok(`the shape words exist in all ${INSTANT_N} instant-quote languages`, (COPY.match(/stairStraight:/g) || []).length === INSTANT_N && (COPY.match(/stairShape:/g) || []).length === INSTANT_N);
 const SERVER = read("lib/estimate/instantQuoteServer.js");
 ok("the server reads the shape through stairShape()", /shape: stairShape\(input\?\.intake\?\.shape\)/.test(SERVER));
 
@@ -271,12 +274,12 @@ const MSGS = readFileSync(join(ROOT, "app/i18n/appMessages.js"), "utf8");
 // The preview sentence names the risers as their own figure. It read
 // "{treads} treads and risers" — one number for two counts that are no longer
 // equal — which is how the owner read 25 risers off a 27-riser stair.
-ok("the fill preview names treads and risers separately, in every language", (MSGS.match(/"app\.takeoff\.stairsFillPreview": "[^"]*\{treads\}[^"]*\{risers\}/g) || []).length === 9);
+ok("the fill preview names treads and risers separately, in every language", (MSGS.match(/"app\.takeoff\.stairsFillPreview": "[^"]*\{treads\}[^"]*\{risers\}/g) || []).length === LANGUAGE_CODES.length);
 ok("the form passes risers to the preview", /risers: derived\.risers/.test(TAKEOFF));
 ok("the form prints the one-line reason under it", /app\.takeoff\.stairsRiserHint/.test(TAKEOFF));
 
 for (const key of ["stairsFillTitle", "stairsSteps", "stairsShape", "stairsFilledFrom", "stairsFillUndo", "stairsFillPreview", "stairsRiserHint", "stairsShape_straight", "stairsShape_L", "stairsShape_U"]) {
-  ok(`app.takeoff.${key} is in ten languages`, (MSGS.match(new RegExp(`"app\\.takeoff\\.${key}":`, "g")) || []).length === 10);
+  ok(`app.takeoff.${key} is in ${LANGUAGE_CODES.length} languages`, (MSGS.match(new RegExp(`"app\\.takeoff\\.${key}":`, "g")) || []).length === LANGUAGE_CODES.length);
 }
 
 console.log(`\n${fail === 0 ? "ALL PASS" : "FAILURES"} — ${pass} passed, ${fail} failed\n`);

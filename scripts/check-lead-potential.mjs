@@ -24,6 +24,13 @@ import {
   BASES,
 } from "@/lib/leads/potentialValue";
 import { getPriceBook } from "@/app/data/tradePriceBooks";
+import { APP_MESSAGES } from "@/app/i18n/appMessages";
+
+import { LANGUAGE_CODES } from "@/app/i18n/languages";
+// The offered languages' own count. Every literal this replaced was correct on
+// the day it was written and wrong on the day a language was added, and it
+// failed as though a language were MISSING.
+const LANG_COUNT = LANGUAGE_CODES.length;
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => fs.readFileSync(path.join(ROOT, p), "utf8");
@@ -193,7 +200,7 @@ console.log("\nWiring");
   ok("strip says 'not weighted'", /app\.leads\.potential\.notWeighted/.test(page));
   ok("currency comes from the company (useCompanyMoney)", /useCompanyMoney\(\)/.test(page));
   const msgs = read("app/i18n/appMessages.js");
-  ok("ten languages carry the strip copy", (msgs.match(/"app\.leads\.potential\.noFigure"/g) || []).length === 10);
+  ok(`${LANG_COUNT} languages carry the strip copy`, (msgs.match(/"app\.leads\.potential\.noFigure"/g) || []).length === LANG_COUNT);
 }
 
 console.log(`\n${checks} checks, ${failures} failures`);

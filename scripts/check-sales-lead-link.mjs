@@ -56,6 +56,12 @@ import { ATTRIBUTION_SOURCES } from "@/lib/sales/attribution";
 import { REP_OUTREACH_WRITES } from "@/lib/sales/outreachGate";
 import { APP_MESSAGES } from "@/app/i18n/appMessages";
 
+import { LANGUAGE_CODES } from "@/app/i18n/languages";
+// The offered languages' own count. Every literal this replaced was correct on
+// the day it was written and wrong on the day a language was added, and it
+// failed as though a language were MISSING.
+const LANG_COUNT = LANGUAGE_CODES.length;
+
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 let pass = 0;
@@ -515,7 +521,7 @@ section("8. The screen and the catalogue: every reason, nine languages, resolved
 
 {
   const languages = Object.keys(APP_MESSAGES);
-  ok("ten languages in the catalogue", languages.length === 10, languages);
+  ok(`${LANG_COUNT} languages in the catalogue`, languages.length === LANG_COUNT, languages);
   for (const [reason, key] of Object.entries(LEAD_LINK_REASON_KEYS)) {
     const missing = languages.filter((l) => typeof APP_MESSAGES[l]?.[key] !== "string" || !APP_MESSAGES[l][key].trim());
     ok(`"${reason}" has a sentence in every language`, missing.length === 0, missing);

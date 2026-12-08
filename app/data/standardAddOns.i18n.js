@@ -176,6 +176,109 @@ export const STANDARD_ADDONS_I18N = {
     "Handrail — refinishing": { name: "Corrimano — rifinitura", description: "Levigatura, tinteggiatura e finitura del corrimano, per piede lineare." },
     "Landing / Hallway — refinishing": { name: "Pianerottolo / corridoio — rifinitura", description: "Rifinitura del pavimento del pianerottolo o del corridoio adiacente, per piede quadrato." },
   },
+  // ── Chinese, between it and ru, which is app/i18n/languages.js's order ────
+  //
+  // CATALOGUE_LANGUAGES is ["fr", ...Object.keys(STANDARD_ADDONS_I18N)], so
+  // adding this block is what makes zh a catalogue language at all and what
+  // the seeder iterates — the position is for a reader, the presence is not.
+  //
+  // Nothing here branches on a count: the table is names and descriptions,
+  // with no interpolation and no one/many form to collapse. That is worth
+  // saying rather than assuming, because Chinese marks no plural and an
+  // English-shaped "{n} door{s}" would print a Latin "s" on a quote.
+  //
+  // ── What the font subset allowed ──────────────────────────────────────────
+  //
+  // These names PRINT: a seeded add-on picked on a Chinese quote renders
+  // through Product.translations into the PDF, so every character was swept
+  // against the GB 2312 level 1 cut of Noto Sans SC that lib/documents/
+  // pdfFont.js bundles, read out of the shipped face's own cmap. Nothing had
+  // to be reworded — unlike lib/documents/serviceContent.zh.js, which lost
+  // 封檐板, 檐底板 and 氡 to that cut. Worth knowing: this file is NOT on
+  // scripts/check-cjk-pdf-charset.mjs's list, so nothing re-checks it when
+  // someone edits a name here.
+  //
+  // Trade words come from serviceContent.zh.js and app/i18n/industries/zh.js
+  // rather than being re-coined — 柜门, 台面, 饰面, 热覆膜, 乙烯基,
+  // 中密度板, 踏板, 立板, 栏杆立柱, 大柱, 扶手, 转角平台. 栏杆立柱 covers
+  // both of the English's "balusters / spindles": Chinese has one word, and
+  // inventing a second to mirror the slash would read as two different parts.
+  // Like the French, a name used by two categories (Two-Tone Finish on
+  // cabinets and on stairs; Glass Inserts with and without the glass note)
+  // gets ONE sentence, written to fit both.
+  zh: {
+    "New Handles — supply & install": { name: "新拉手 — 供货与安装", description: "钻孔并安装新的拉手或把手，按孔计价。" },
+    "Soft-Close Hinges": { name: "阻尼铰链", description: "在每扇柜门上安装阻尼铰链，按门计价。" },
+    "Soft-Close Drawer Slides": { name: "阻尼抽屉滑轨", description: "安装全展式阻尼抽屉滑轨，按每个抽屉计价。" },
+    "Two-Tone Finish": { name: "双色饰面", description: "第二种颜色 — 需要额外的遮蔽、准备和喷涂道次。" },
+    "Glass Inserts": { name: "玻璃嵌板", description: "柜门按玻璃嵌板做好准备，按门计价（玻璃另行供应）。" },
+    "New Painted MDF Doors": { name: "新的中密度板喷漆柜门", description: "可供喷漆的新中密度板柜门，按门计价。" },
+    "Thermofoil / Vinyl-Wrapped Doors": { name: "热覆膜 / 乙烯基包覆柜门", description: "表面覆热覆膜或乙烯基的新中密度板柜门，按门计价。" },
+    "Cabinet Box Skinning — veneer/laminate": { name: "柜体饰面贴皮 — 木皮/防火板", description: "用木皮或防火板重做柜体可见面的饰面。" },
+    "Crown Moulding": { name: "顶部装饰线条", description: "供货并安装顶部装饰线条，按延长英尺计价。" },
+    "Under-Cabinet LED Lighting": { name: "橱柜下 LED 灯带", description: "安装在吊柜下方的 LED 照明，按延长英尺计价。" },
+    "Pull-Out Shelf": { name: "抽拉式搁板", description: "供货并安装一块抽拉式或滑出式搁板。" },
+    "Countertop Supply & Installation": { name: "台面 — 供货与安装", description: "供货并安装台面。加工厂已把安装费含在板材价格内，所以不单列一行。" },
+    "Backsplash": { name: "挡水板", description: "与台面配套的挡水板 — 高度在报价单上选定。" },
+    "Sink / Undermount Cutout": { name: "水槽 / 台下盆开孔", description: "按水槽或台下盆切割并打磨台面开孔。" },
+    "Waterfall Edge": { name: "瀑布边", description: "加工并安装台面的瀑布式落地侧边。" },
+    "Countertop Removal": { name: "拆除原有台面", description: "把已经装好的原有台面全部拆除下来。" },
+    "Disposal Fee": { name: "清运费", description: "把拆下来的旧台面运走，并送去处置。" },
+    "Travel Fee": { name: "交通费", description: "超出标准服务区域范围的出行路程。" },
+    "Stair Treads — refinishing": { name: "楼梯踏板 — 重做饰面", description: "每一块踏板打磨、上色并做保护涂层。" },
+    "Risers — painting": { name: "立板 — 油漆", description: "每一块立板都做基层处理并上漆。" },
+    "Balusters / Spindles — painting": { name: "栏杆立柱 — 油漆", description: "每一根栏杆立柱都做基层处理并上漆。" },
+    "Newel Posts — painting": { name: "楼梯大柱 — 油漆", description: "每一根楼梯大柱都做基层处理并上漆。" },
+    "Handrail — refinishing": { name: "扶手 — 重做饰面", description: "扶手打磨、上色并做保护涂层，按延长英尺计价。" },
+    "Landing / Hallway — refinishing": { name: "转角平台 / 走廊 — 重做饰面", description: "转角平台或相邻走廊的地面重做饰面，按平方英尺计价。" },
+  },
+  // ── Korean, beside Chinese for the same reason ────────────────────────────
+  //
+  // Like the Chinese block: no interpolation and no one/many branch to
+  // collapse here, which is the shape Korean wants anyway — it marks no
+  // grammatical number. And because nothing is interpolated, no postposition
+  // in this table ever follows a value the code cannot sound out; the per-unit
+  // phrasing is "<단위>당 …합니다", so 당 attaches to a Korean counter noun
+  // (구멍, 문짝, 서랍, 피트) and never to a number or a name.
+  //
+  // Every syllable is inside the KS X 1001 cut of Noto Sans KR that
+  // lib/documents/pdfFont.js bundles, read from the shipped face's cmap —
+  // these names print on a homeowner's quote. Nothing had to be reworded,
+  // which matches what serviceContent.ko.js found: KS X 1001 covers the stair
+  // parts (디딤판, 챌판, 난간 동자, 엄지기둥, 손스침) and the cabinet
+  // vocabulary whole.
+  //
+  // Words come from serviceContent.ko.js and app/i18n/industries/ko.js rather
+  // than being re-coined — 문짝, 캐비닛 몸통, 상판, 경첩, 손잡이, 마감,
+  // 연마, 착색, 뿜칠, 보양, 반출 — and 견적서 for the quote itself. Polite
+  // -습니다 throughout, because this is a line a client reads. As in the
+  // French, a name two categories share gets one sentence written to fit both.
+  ko: {
+    "New Handles — supply & install": { name: "새 손잡이 — 공급 및 설치", description: "구멍당 타공하여 새 손잡이를 설치합니다." },
+    "Soft-Close Hinges": { name: "소프트클로징 경첩", description: "문짝당 소프트클로징 경첩을 설치합니다." },
+    "Soft-Close Drawer Slides": { name: "소프트클로징 서랍 레일", description: "서랍당 완전 인출형 소프트클로징 레일을 설치합니다." },
+    "Two-Tone Finish": { name: "투톤 마감", description: "두 번째 색상 — 추가 보양과 준비, 추가 뿜칠 공정이 들어갑니다." },
+    "Glass Inserts": { name: "유리 인서트", description: "문짝당 유리 인서트를 넣을 수 있도록 문짝을 가공합니다(유리는 별도 공급)." },
+    "New Painted MDF Doors": { name: "새 도장용 MDF 문짝", description: "문짝당 도장할 수 있는 새 MDF 문짝을 공급합니다." },
+    "Thermofoil / Vinyl-Wrapped Doors": { name: "써모포일 / 비닐 랩핑 문짝", description: "문짝당 써모포일이나 비닐로 감싼 새 MDF 문짝을 공급합니다." },
+    "Cabinet Box Skinning — veneer/laminate": { name: "캐비닛 몸통 전면 마감 — 무늬목/라미네이트", description: "캐비닛 몸통의 보이는 면을 무늬목이나 라미네이트로 다시 마감합니다." },
+    "Crown Moulding": { name: "크라운 몰딩", description: "피트당 크라운 몰딩을 공급하여 설치합니다." },
+    "Under-Cabinet LED Lighting": { name: "캐비닛 하부 LED 조명", description: "피트당 캐비닛 하부에 LED 조명을 설치합니다." },
+    "Pull-Out Shelf": { name: "슬라이딩 선반", description: "빼서 쓰는 슬라이딩 선반을 공급하여 설치합니다." },
+    "Countertop Supply & Installation": { name: "상판 — 공급 및 설치", description: "상판을 공급하여 설치합니다. 제작 업체가 설치비를 슬래브 금액에 포함하므로 별도 항목으로 적지 않습니다." },
+    "Backsplash": { name: "백스플래시", description: "상판과 어울리는 백스플래시 — 높이는 견적서에서 정합니다." },
+    "Sink / Undermount Cutout": { name: "싱크 / 언더마운트 타공", description: "싱크나 언더마운트 개구부를 타공하고 절단면을 연마합니다." },
+    "Waterfall Edge": { name: "워터폴 엣지", description: "워터폴 엣지를 제작하여 설치합니다." },
+    "Countertop Removal": { name: "기존 상판 철거", description: "기존에 설치된 상판을 철거합니다." },
+    "Disposal Fee": { name: "폐기 비용", description: "철거한 기존 상판을 반출하여 폐기합니다." },
+    "Travel Fee": { name: "출장비", description: "기본 서비스 지역을 벗어난 출장입니다." },
+    "Stair Treads — refinishing": { name: "계단 디딤판 — 재마감", description: "디딤판마다 연마하고 착색한 뒤 마감합니다." },
+    "Risers — painting": { name: "챌판 — 도장", description: "챌판마다 바탕을 정리하고 도장합니다." },
+    "Balusters / Spindles — painting": { name: "난간 동자 — 도장", description: "난간 동자마다 바탕을 정리하고 도장합니다." },
+    "Newel Posts — painting": { name: "엄지기둥 — 도장", description: "엄지기둥마다 바탕을 정리하고 도장합니다." },
+    "Handrail — refinishing": { name: "손스침 — 재마감", description: "피트당 손스침을 연마하고 착색한 뒤 마감합니다." },
+    "Landing / Hallway — refinishing": { name: "계단참 / 복도 — 재마감", description: "제곱피트당 계단참이나 이어지는 복도 바닥을 재마감합니다." },
+  },
   ru: {
     "New Handles — supply & install": { name: "Новые ручки — поставка и установка", description: "Сверление и установка новых ручек, за отверстие." },
     "Soft-Close Hinges": { name: "Петли с доводчиком", description: "Установка петель с доводчиком, за дверцу." },

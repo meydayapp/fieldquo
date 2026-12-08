@@ -48,6 +48,12 @@ import { WINDOW_GROUP_NOW, groupByWindow } from "@/lib/sales/queueWindows";
 import { regroupForRetry, retryViewFor } from "@/lib/sales/retryPool";
 import { selectBatch, shiftEndFrom } from "@/lib/sales/queueBatch";
 import { APP_MESSAGES } from "@/app/i18n/appMessages";
+import { LANGUAGE_CODES } from "@/app/i18n/languages";
+
+// The offered languages' own count. Every literal this replaced was correct on
+// the day it was written and wrong on the day a language was added, and it
+// failed as though a language were MISSING.
+const LANG_COUNT = LANGUAGE_CODES.length;
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => readFileSync(join(ROOT, p), "utf8");
@@ -224,7 +230,7 @@ section("5. The screen, the words, the wiring");
   for (const lang of Object.keys(APP_MESSAGES)) {
     ok(`app.salesQueue.bestTimeNow exists in ${lang}`, typeof APP_MESSAGES[lang]["app.salesQueue.bestTimeNow"] === "string" && APP_MESSAGES[lang]["app.salesQueue.bestTimeNow"].length > 0);
   }
-  ok("ten languages", Object.keys(APP_MESSAGES).length === 10);
+  ok(`${LANG_COUNT} languages`, Object.keys(APP_MESSAGES).length === LANGUAGE_CODES.length);
   const header = read("lib/sales/callWindowScore.js");
   ok("the header carries the Belkins figures", /175,000 dials/.test(header) && /9\.9 %/.test(header) && /24\.5 %/.test(header) && /3–4 pm/.test(header) && /Wednesday/.test(header));
   const pkg = JSON.parse(read("package.json"));

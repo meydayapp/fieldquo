@@ -29,6 +29,12 @@ import { join, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { execFileSync } from "node:child_process";
 
+import { LANGUAGE_CODES } from "@/app/i18n/languages";
+// The offered languages' own count. Every literal this replaced was correct on
+// the day it was written and wrong on the day a language was added, and it
+// failed as though a language were MISSING.
+const LANG_COUNT = LANGUAGE_CODES.length;
+
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const MUTANT = process.argv.includes("--mutant");
 const route = (rel) => import(pathToFileURL(join(ROOT, rel)).href);
@@ -107,7 +113,7 @@ const keysUsed = [
   "app.notif.type.appointment.outcomeNeeded",
 ];
 const missing = keysUsed.flatMap((k) => langs.filter((l) => typeof APP_MESSAGES[l][k] !== "string").map((l) => `${l}:${k}`));
-ok(`every outcome string in all ${langs.length} languages`, langs.length === 10 && missing.length === 0, missing.slice(0, 8));
+ok(`every outcome string in all ${langs.length} languages`, langs.length === LANG_COUNT && missing.length === 0, missing.slice(0, 8));
 ok("the badges: No-show, Rescheduled — never the raw column", appointmentStatusLabel("no_show") === "No-show" && appointmentStatusLabel("rescheduled") === "Rescheduled");
 ok("the filter chips can list no-shows and reschedules", APPOINTMENT_FILTERS.includes("no_show") && APPOINTMENT_FILTERS.includes("rescheduled"));
 

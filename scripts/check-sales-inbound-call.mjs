@@ -43,6 +43,12 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { register } from "node:module";
 
+import { LANGUAGE_CODES } from "@/app/i18n/languages";
+// The offered languages' own count. Every literal this replaced was correct on
+// the day it was written and wrong on the day a language was added, and it
+// failed as though a language were MISSING.
+const LANG_COUNT = LANGUAGE_CODES.length;
+
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 // ── A stand-in for @/lib/db ───────────────────────────────────────────────
@@ -1636,7 +1642,7 @@ delete globalThis.__inboundDb;
   ];
   const langs = Object.keys(APP_MESSAGES);
   const missing = langs.flatMap((l) => keys.filter((k) => typeof APP_MESSAGES[l][k] !== "string" || !APP_MESSAGES[l][k].trim()).map((k) => `${l}:${k}`));
-  ok(`every new rep-facing string exists in all ${langs.length} languages`, langs.length === 10 && missing.length === 0, missing);
+  ok(`every new rep-facing string exists in all ${langs.length} languages`, langs.length === LANG_COUNT && missing.length === 0, missing);
   ok("…and the placeholders survive translation", langs.every((l) => /\{who\}/.test(APP_MESSAGES[l]["app.notify.missedCall.body"]) && /\{ago\}/.test(APP_MESSAGES[l]["app.notify.missedCall.body"]) && /\{minutes\}/.test(APP_MESSAGES[l]["app.notify.ago.minutes"]) && /\{seconds\}/.test(APP_MESSAGES[l]["app.notify.voicemail.body"])));
 }
 

@@ -38,6 +38,7 @@ import { fileURLToPath } from "node:url";
 import { register } from "node:module";
 
 import { PERMISSION_PRESETS } from "@/lib/permissions";
+import { LANGUAGE_CODES } from "@/app/i18n/languages";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (rel) => readFileSync(join(ROOT, rel), "utf8");
@@ -433,7 +434,7 @@ t("the trash icon is gated on the delete level", /hasLevel\(\s*caller,\s*"invoic
 t("a refusal is surfaced through reportResponseError (server sentence first)", /reportResponseError\(\s*res,\s*setError/.test(PAGE));
 t("the English body no longer claims payment records are removed", !/"app.invoiceDetail.deleteMessage": "This invoice and its payment records/.test(MSGS));
 const bodies = MSGS.match(/"app\.invoiceDetail\.deleteMessage": "[^"]*\{number\}[^"]*"/g) || [];
-t("the dialog body carries {number} in all nine languages", bodies.length, 9);
+t(`the dialog body carries {number} in all ${LANGUAGE_CODES.length} languages`, bodies.length, LANGUAGE_CODES.length);
 
 const ROUTE = read("app/api/invoices/[id]/route.js");
 t("the route no longer refuses on status", !/status !== "draft"/.test(ROUTE));

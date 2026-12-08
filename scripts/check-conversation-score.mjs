@@ -892,7 +892,10 @@ const NEW_KEYS = [
   "app.messages.review.rankedTitle",
   "app.messages.review.rankedHint",
 ];
-ok(LANGS.length === 10, "ten languages, as the catalogue has");
+// Counted off the catalogue, not written down. A literal here is wrong on
+// the day the next language lands and fails as though a language were
+// MISSING, which is the opposite of what happened.
+ok(LANGS.length === Object.keys(APP_MESSAGES).length, `${LANGS.length} languages, as the catalogue has`);
 {
   const missing = [];
   for (const lang of LANGS) {

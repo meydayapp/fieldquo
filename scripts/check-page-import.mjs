@@ -51,6 +51,7 @@ import {
 } from "../lib/meta/client.js";
 import { rows, writes, resetDbStub } from "./fixtures/dbStub.mjs";
 import { APP_MESSAGES } from "../app/i18n/appMessages.js";
+import { LANGUAGE_CODES } from "@/app/i18n/languages";
 
 let passed = 0;
 let failed = 0;
@@ -662,7 +663,8 @@ section("8. Nine languages");
     "app.setSocial.importNever",
   ];
   const langs = Object.keys(APP_MESSAGES);
-  ok("ten languages in the catalogue", langs.length === 10, langs);
+  // Derived, not typed — see the same fix in check-marketing-metrics.mjs.
+  ok(`all ${LANGUAGE_CODES.length} app languages in the catalogue`, langs.length === LANGUAGE_CODES.length, langs);
   for (const lang of langs) {
     const missing = KEYS.filter((k) => typeof APP_MESSAGES[lang][k] !== "string" || !APP_MESSAGES[lang][k]);
     ok(`${lang}: every import key present`, missing.length === 0, missing);

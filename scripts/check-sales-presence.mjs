@@ -60,6 +60,12 @@ import { repCallStats, teamCallRows } from "@/lib/sales/calls/reporting";
 import { buildCallActivity } from "@/lib/sales/performanceReport";
 import { APP_MESSAGES } from "@/app/i18n/appMessages";
 
+import { LANGUAGE_CODES } from "@/app/i18n/languages";
+// The offered languages' own count. Every literal this replaced was correct on
+// the day it was written and wrong on the day a language was added, and it
+// failed as though a language were MISSING.
+const LANG_COUNT = LANGUAGE_CODES.length;
+
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => readFileSync(join(ROOT, p), "utf8");
 const decomment = (src) => src.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/(^|[^:])\/\/[^\n]*/g, "$1 ");
@@ -394,7 +400,7 @@ section("7. The two boards print the four words, sort Off last, and say \"No cal
   ok("/platform/sales/reps prints the same headline", /p\.headline/.test(reps) && !/stale\. This is the disconnected/.test(reps));
   const langs = Object.keys(APP_MESSAGES);
   const keys = ["app.salesStatus.admin", "app.salesPresence.never", "app.salesPresence.offSince", "app.salesPresence.available", "app.salesPresence.busyOnCall", "app.salesPresence.busyWritingUp", "app.salesPresence.outcomeNeeded", "app.salesPresence.paused", "app.salesPresence.next", "app.salesPresence.windowRule", "app.salesAutodial.stop.writeUpWindow", "app.salesAutodial.stop.writeUpOutcome", "app.salesAgency.floorDay", "app.salesAgency.windowToday", "app.salesAgency.windowYesterday", "app.salesAgency.lastState", "app.salesAgency.callsToday", "app.salesAgency.fromLines", "app.salesAgency.byHandset", "app.salesAgency.noCallsToday", "app.salesAgency.dialsWithLeg", "app.salesAgency.ofDials", "app.salesAgency.realConversationTranscript", "app.salesAgency.transcribed", "app.salesAgency.meanTalk", "app.salesAgency.meanTalkNote", "app.salesAgency.overConversations", "app.salesAgency.noConversationYet", "app.salesAgency.timeOnCallsNote"];
-  ok(`ten languages carry every new key (${keys.length} keys)`, langs.length === 10 && keys.every((k) => langs.every((l) => typeof APP_MESSAGES[l][k] === "string" && APP_MESSAGES[l][k].length > 0)), keys.filter((k) => !langs.every((l) => APP_MESSAGES[l][k])));
+  ok(`${LANG_COUNT} languages carry every new key (${keys.length} keys)`, langs.length === LANG_COUNT && keys.every((k) => langs.every((l) => typeof APP_MESSAGES[l][k] === "string" && APP_MESSAGES[l][k].length > 0)), keys.filter((k) => !langs.every((l) => APP_MESSAGES[l][k])));
   ok("…with the placeholders intact", langs.every((l) => /\{time\}/.test(APP_MESSAGES[l]["app.salesPresence.offSince"]) && /\{reason\}/.test(APP_MESSAGES[l]["app.salesPresence.paused"]) && /\{seconds\}/.test(APP_MESSAGES[l]["app.salesAutodial.stop.writeUpWindow"]) && /\{count\}/.test(APP_MESSAGES[l]["app.salesAgency.fromLines"]) && /\{lines\}/.test(APP_MESSAGES[l]["app.salesAgency.fromLines"])));
 }
 

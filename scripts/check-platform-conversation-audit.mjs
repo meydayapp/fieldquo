@@ -40,6 +40,13 @@ import {
   lastReviewOf,
 } from "@/lib/sales/conversationAudit";
 import { fakeAuditDb } from "./auditFakeDb.mjs";
+import { APP_MESSAGES } from "@/app/i18n/appMessages";
+
+import { LANGUAGE_CODES } from "@/app/i18n/languages";
+// The offered languages' own count. Every literal this replaced was correct on
+// the day it was written and wrong on the day a language was added, and it
+// failed as though a language were MISSING.
+const LANG_COUNT = LANGUAGE_CODES.length;
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => readFileSync(join(ROOT, p), "utf8");
@@ -229,7 +236,7 @@ section("4. The rep is told: 'Reviewed by the owner on <date>'");
   if (textsMounted) pass++;
 
   const en = read("app/i18n/appMessages.js");
-  ok("the sentence exists in ten languages", (en.match(/"app\.salesText\.reviewedByOwner":/g) || []).length === 10);
+  ok(`the sentence exists in ${LANG_COUNT} languages`, (en.match(/"app\.salesText\.reviewedByOwner":/g) || []).length === LANG_COUNT);
 }
 
 // ═══════════════════════════════════════════════════════════════════════════

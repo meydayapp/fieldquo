@@ -45,6 +45,12 @@ import { TRADE_PRICE_BOOKS, getPriceBook } from "@/app/data/tradePriceBooks";
 import { APP_MESSAGES } from "@/app/i18n/appMessages";
 import { rows, resetDbStub } from "@/lib/db";
 
+import { LANGUAGE_CODES } from "@/app/i18n/languages";
+// The offered languages' own count. Every literal this replaced was correct on
+// the day it was written and wrong on the day a language was added, and it
+// failed as though a language were MISSING.
+const LANG_COUNT = LANGUAGE_CODES.length;
+
 const ROOT = join(import.meta.dirname, "..");
 const read = (p) => readFileSync(join(ROOT, p), "utf8");
 const stripComments = (src) =>
@@ -429,7 +435,7 @@ console.log("\nThe settings screen, the route and the form");
     "materials.standard.ratePerSqft", "scopeSurcharge.exterior", "conditionSurcharge.fair", "conditionSurcharge.poor", "minCharge",
   ].map((k) => `app.setInstantQuotes.${k}`);
   const langs = Object.keys(APP_MESSAGES);
-  ok("ten catalogues", langs.length === 10, langs);
+  ok("ten catalogues", langs.length === LANG_COUNT, langs);
   const missing = langs.flatMap((l) => KEYS.filter((k) => !(k in APP_MESSAGES[l])).map((k) => `${l}:${k}`));
   ok("every new key exists in all nine", missing.length === 0, missing);
   ok("the retired key is gone from all nine", langs.every((l) => !("app.setInstantQuotes.interiorExterior" in APP_MESSAGES[l])));

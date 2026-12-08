@@ -122,6 +122,12 @@ import { MATRIX_EXCLUSIONS } from "@/lib/marketing/featureMatrix";
 import { APP_MESSAGES } from "../app/i18n/appMessages.js";
 import { rows, resetDbStub } from "./fixtures/dbStub.mjs";
 
+import { LANGUAGE_CODES } from "@/app/i18n/languages";
+// The offered languages' own count. Every literal this replaced was correct on
+// the day it was written and wrong on the day a language was added, and it
+// failed as though a language were MISSING.
+const LANG_COUNT = LANGUAGE_CODES.length;
+
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => readFileSync(join(ROOT, p), "utf8");
 
@@ -2290,7 +2296,7 @@ section("13. Every new key, in all nine languages");
 // ═══════════════════════════════════════════════════════════════════════════
 
 const LANGS = Object.keys(APP_MESSAGES);
-ok("ten languages are gated", LANGS.length === 10, LANGS.join(","));
+ok(`${LANG_COUNT} languages are gated`, LANGS.length === LANG_COUNT, LANGS.join(","));
 
 const NEW_KEYS = [
   "app.messages.platform.whatsapp",

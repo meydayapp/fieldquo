@@ -30,6 +30,7 @@
 
 import { register } from "node:module";
 import { createHash } from "node:crypto";
+import { LANGUAGE_CODES } from "@/app/i18n/languages";
 
 // ── Two substitutions, registered AFTER the alias loader so they run first ──
 const HOOKS = `
@@ -162,9 +163,9 @@ console.log("\n2. Error code → plain reason\n");
   // Every code with an English reason has a key in all nine app languages.
   const { readFileSync } = await import("node:fs");
   const cat = readFileSync(new URL("../app/i18n/appMessages.js", import.meta.url), "utf8");
-  const missing = Object.keys(S.SMS_REASONS).filter((c) => cat.split(`"app.sms.reason.${c}":`).length - 1 !== 9);
-  ok("every reason code is translated in all 9 app languages", missing.length === 0, missing);
-  ok("…and the fallback too", cat.split(`"app.sms.reason.other":`).length - 1 === 9);
+  const missing = Object.keys(S.SMS_REASONS).filter((c) => cat.split(`"app.sms.reason.${c}":`).length - 1 !== LANGUAGE_CODES.length);
+  ok(`every reason code is translated in all ${LANGUAGE_CODES.length} app languages`, missing.length === 0, missing);
+  ok("…and the fallback too", cat.split(`"app.sms.reason.other":`).length - 1 === LANGUAGE_CODES.length);
 }
 
 // ═══════════════════════════════════════════════════════════════════════════

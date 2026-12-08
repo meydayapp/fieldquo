@@ -44,6 +44,7 @@ import {
 } from "@/lib/sales/inboundAttachments";
 import { newReplyToken, parseInboundEmail, replyToAddress } from "@/lib/sales/outreach";
 import { outreachReadiness } from "@/lib/sales/outreachReadiness";
+import { LANGUAGE_CODES } from "@/app/i18n/languages";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -591,7 +592,7 @@ section("9. The route: verifies the RAW body before parsing, denies when unset, 
   const messages = readFileSync(join(ROOT, "app/i18n/appMessages.js"), "utf8");
   for (const key of ["app.salesText.attachmentNotStored", "app.salesText.attachmentFallbackName", "app.salesText.copyInMailbox"]) {
     const n = messages.split(`"${key}"`).length - 1;
-    ok(`${key} is in all ten languages`, n === 10, n);
+    ok(`${key} is in all ${LANGUAGE_CODES.length} languages`, n === LANGUAGE_CODES.length, n);
   }
 }
 

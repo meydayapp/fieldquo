@@ -60,6 +60,12 @@ import { toGroups } from "@/lib/quotes/scopeGroupDisplay";
 import { lineItemCostOf, scopeGroupsLineItemCost } from "@/lib/costing/lineItemCost";
 import { ensureInvoiceForQuote } from "@/lib/invoices/createInvoiceFromQuote";
 import { APP_MESSAGES } from "@/app/i18n/appMessages.js";
+import { LANGUAGE_CODES } from "@/app/i18n/languages";
+
+// The offered languages' own count. Every literal this replaced was correct on
+// the day it was written and wrong on the day a language was added, and it
+// failed as though a language were MISSING.
+const LANG_COUNT = LANGUAGE_CODES.length;
 
 let pass = 0;
 const fails = [];
@@ -403,7 +409,7 @@ console.log("H. wiring and words");
   const reasons = [...src("lib/quotes/customItem.js").matchAll(/fail\("[a-zA-Z]+", "([a-zA-Z]+)"/g)].map((m) => m[1]);
   ok("every reason buildCustomLine returns has a message key", reasons.length > 0 && reasons.every((r) => used.has(`app.customItem.error_${r}`)), reasons.join());
   const holes = (s) => [...String(s).matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(",");
-  ok("ten languages", Object.keys(APP_MESSAGES).length === 10);
+  ok(`${LANG_COUNT} languages`, Object.keys(APP_MESSAGES).length === LANGUAGE_CODES.length);
   for (const lang of Object.keys(APP_MESSAGES)) {
     const missing = [...used].filter((k) => !(k in APP_MESSAGES[lang]));
     ok(`every custom-item key exists in ${lang}`, missing.length === 0, missing.join(", "));

@@ -30,6 +30,7 @@ import { fileURLToPath } from "node:url";
 import { register } from "node:module";
 
 import { PERMISSION_PRESETS } from "@/lib/permissions";
+import { LANGUAGE_CODES } from "@/app/i18n/languages";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (rel) => readFileSync(join(ROOT, rel), "utf8");
@@ -403,7 +404,7 @@ t("the dialog does not close itself on confirm — the page closes it on a 200",
 
 const MSGS = read("app/i18n/appMessages.js");
 for (const key of ["markAccepted", "markDeclined", "reopen", "declineTitle", "declineBody", "declineConfirm", "acceptTitle", "acceptBody", "acceptConfirm", "declinedWithReason", "declinedNoReason", "declinePick_another", "declinePick_postponed", "declinePick_price"]) {
-  t(`app.quoteDetail.${key} is in nine languages`, (MSGS.match(new RegExp(`"app\\.quoteDetail\\.${key}":`, "g")) || []).length, 9);
+  t(`app.quoteDetail.${key} is in ${LANGUAGE_CODES.length} languages`, (MSGS.match(new RegExp(`"app\\.quoteDetail\\.${key}":`, "g")) || []).length, LANGUAGE_CODES.length);
 }
 
 console.log("\n7. The win/loss report still reads the same column");

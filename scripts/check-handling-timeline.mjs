@@ -33,6 +33,12 @@ import {
 } from "../lib/aiEmployee/handlingTimeline.js";
 import { APP_MESSAGES } from "../app/i18n/appMessages.js";
 
+import { LANGUAGE_CODES } from "../app/i18n/languages.js";
+// The offered languages' own count. Every literal this replaced was correct on
+// the day it was written and wrong on the day a language was added, and it
+// failed as though a language were MISSING.
+const LANG_COUNT = LANGUAGE_CODES.length;
+
 let passed = 0;
 function test(name, fn) {
   try {
@@ -472,7 +478,7 @@ test("every key, reason, argument label and step kind exists in all ten language
     ...["book", "price", "problem", "other"].map((i) => `app.aiEmployee.intent.${i}`),
   ];
   const langs = Object.keys(APP_MESSAGES);
-  assert.equal(langs.length, 10);
+  assert.equal(langs.length, LANG_COUNT);
   for (const lang of langs) {
     for (const key of keys) {
       const value = APP_MESSAGES[lang][key];

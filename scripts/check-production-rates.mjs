@@ -54,6 +54,12 @@ import { resolveCostingGroups } from "@/app/api/quotes/costingWrite";
 import { rows as dbRows, reads as dbReads, resetDbStub } from "./fixtures/dbStub.mjs";
 import { APP_MESSAGES } from "@/app/i18n/appMessages";
 
+import { LANGUAGE_CODES } from "@/app/i18n/languages";
+// The offered languages' own count. Every literal this replaced was correct on
+// the day it was written and wrong on the day a language was added, and it
+// failed as though a language were MISSING.
+const LANG_COUNT = LANGUAGE_CODES.length;
+
 let passed = 0;
 const failures = [];
 function ok(name, cond, detail) {
@@ -499,7 +505,7 @@ section("H. Wiring");
   for (const b of ["per_hour", "per_day", "hours_per_unit"]) used.add(`app.production.basis_${b}`);
   ok("the new strings were found", used.size >= 40, `${used.size}`);
   const langs = Object.keys(APP_MESSAGES);
-  eq("ten app languages", langs.length, 10);
+  eq(`${LANG_COUNT} app languages`, langs.length, LANG_COUNT);
   const missing = [];
   for (const k of used) for (const l of langs) if (typeof APP_MESSAGES[l][k] !== "string" || !APP_MESSAGES[l][k]) missing.push(`${l}:${k}`);
   eq("every new string in every language", missing, []);

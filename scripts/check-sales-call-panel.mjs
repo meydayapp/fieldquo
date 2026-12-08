@@ -80,6 +80,12 @@ import {
 } from "@/lib/sales/calls/outcomeChoices";
 import { APP_MESSAGES } from "@/app/i18n/appMessages";
 
+import { LANGUAGE_CODES } from "@/app/i18n/languages";
+// The offered languages' own count. Every literal this replaced was correct on
+// the day it was written and wrong on the day a language was added, and it
+// failed as though a language were MISSING.
+const LANG_COUNT = LANGUAGE_CODES.length;
+
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 let passed = 0;
 let failed = 0;
@@ -541,7 +547,7 @@ section("8. Write it up later: the dialler is freed, the list counts only unlogg
     const langs = Object.keys(APP_MESSAGES);
     const need = ["app.salesCall.whatHappenedBodyInbound", "app.salesCall.calledYouBack", "app.salesCall.choice.call_back.in_an_hour", "app.salesCall.choice.no_callbacks.beforePress"];
     const miss = langs.flatMap((l) => need.filter((k) => typeof APP_MESSAGES[l][k] !== "string").map((k) => `${l}:${k}`));
-    ok(`the inbound sentence, the in-an-hour chip and the no-call-backs helper exist in all ${langs.length} languages`, langs.length === 10 && miss.length === 0, miss);
+    ok(`the inbound sentence, the in-an-hour chip and the no-call-backs helper exist in all ${langs.length} languages`, langs.length === LANG_COUNT && miss.length === 0, miss);
     ok("…and the inbound sentence says they called, with the number and the time, never \"You rang\"", langs.every((l) => /\{number\}/.test(APP_MESSAGES[l]["app.salesCall.whatHappenedBodyInbound"]) && /\{time\}/.test(APP_MESSAGES[l]["app.salesCall.whatHappenedBodyInbound"]) && /\{number\}/.test(APP_MESSAGES[l]["app.salesCall.calledYouBack"]) && /\{time\}/.test(APP_MESSAGES[l]["app.salesCall.calledYouBack"])) && /^They called you back from \{number\} at \{time\}/.test(APP_MESSAGES.en["app.salesCall.whatHappenedBodyInbound"]) && !/You rang/.test(APP_MESSAGES.en["app.salesCall.whatHappenedBodyInbound"]));
   }
   const form = source("app/components/sales/OutcomeForm.js");

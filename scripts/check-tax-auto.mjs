@@ -24,6 +24,12 @@ import { normaliseCountry } from "@/lib/tax/jurisdictions";
 import { APP_MESSAGES } from "@/app/i18n/appMessages.js";
 import { readFileSync } from "node:fs";
 
+import { LANGUAGE_CODES } from "@/app/i18n/languages";
+// The offered languages' own count. Every literal this replaced was correct on
+// the day it was written and wrong on the day a language was added, and it
+// failed as though a language were MISSING.
+const LANG_COUNT = LANGUAGE_CODES.length;
+
 let pass = 0;
 let fail = 0;
 function ok(label, cond, detail = "") {
@@ -245,7 +251,7 @@ const NEW_KEYS = [
   "app.setCompany.taxRatesOptional", "app.setCompany.taxRatesAutoHint", "app.setCompany.taxRatesManualHint", "app.setCompany.noTaxRatesAuto",
 ];
 const langs = Object.keys(APP_MESSAGES);
-ok("ten languages", langs.length === 10, langs.join());
+ok(`${LANG_COUNT} languages`, langs.length === LANG_COUNT, langs.join());
 for (const key of NEW_KEYS) {
   const missing = langs.filter((l) => typeof APP_MESSAGES[l][key] !== "string");
   ok(`${key} in every language`, missing.length === 0, missing.join());

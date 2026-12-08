@@ -91,6 +91,13 @@ import { RESEARCH_CHAIN, researchPlan } from "@/lib/sales/pipeline/research";
 import { STAGES } from "@/lib/sales/pipeline/progress";
 import { composeBrief } from "@/lib/sales/intel/brief";
 import { SITE_INFERENCE_VERSION } from "@/lib/sales/intel/siteInference";
+import { APP_MESSAGES } from "@/app/i18n/appMessages";
+
+import { LANGUAGE_CODES } from "@/app/i18n/languages";
+// The offered languages' own count. Every literal this replaced was correct on
+// the day it was written and wrong on the day a language was added, and it
+// failed as though a language were MISSING.
+const LANG_COUNT = LANGUAGE_CODES.length;
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => readFileSync(join(ROOT, p), "utf8");
@@ -548,7 +555,7 @@ section("4. The route reads it and the screen draws it above the rules — only 
   const catalogue = read("app/i18n/appMessages.js");
   const keys = ["aiScriptHeading", "aiScriptGenerated", "aiScriptGeneratedNoCrawl", "aiScriptOpener", "aiScriptWhatWeSaw", "aiScriptWhyNow", "aiScriptQuestions", "aiScriptObjections", "aiScriptClose", "aiScriptDoNotSay", "aiScriptRulesBelow"];
   ok("every heading is in the catalogue nine times — one per language",
-    keys.every((k) => (catalogue.match(new RegExp(`"app\\.salesCall\\.${k}":`, "g")) || []).length === 10),
+    keys.every((k) => (catalogue.match(new RegExp(`"app\\.salesCall\\.${k}":`, "g")) || []).length === LANG_COUNT),
     keys.map((k) => [k, (catalogue.match(new RegExp(`"app\\.salesCall\\.${k}":`, "g")) || []).length]));
 }
 
@@ -791,7 +798,7 @@ const MODEL_OPENER =
   // ── The screen prints the citations ────────────────────────────────────
   const draw = decomment(read("app/components/sales/CallPlaybook.js"));
   ok("the screen prints the citations under their own heading, only when there are any", /script\.citations\?\.length \?/.test(draw) && /aiScriptCitations/.test(draw));
-  ok("…keyed in ten languages", (read("app/i18n/appMessages.js").match(/"app\.salesCall\.aiScriptCitations":/g) || []).length === 10);
+  ok(`…keyed in ${LANG_COUNT} languages`, (read("app/i18n/appMessages.js").match(/"app\.salesCall\.aiScriptCitations":/g) || []).length === LANG_COUNT);
 
   // ── What the rewrite costs ─────────────────────────────────────────────
   const promptTokens = Math.ceil((richPrompt.length + 400) / 4);
@@ -968,7 +975,7 @@ section("8. Three languages — English, French, Spanish");
     ok("…and a storage that throws is a null, not a crash", rememberedScriptLanguage(sl, { getItem() { throw new Error("private"); } }) === null && rememberScriptLanguage(sl, "es", { setItem() { throw new Error("private"); } }) === false);
     const catalogue = read("app/i18n/appMessages.js");
     for (const k of ["scriptLanguage", "scriptLanguageLoading", "scriptLanguageFallback"]) {
-      ok(`app.salesCall.${k} is in the catalogue ten times`, (catalogue.match(new RegExp(`"app\\.salesCall\\.${k}":`, "g")) || []).length === 10);
+      ok(`app.salesCall.${k} is in the catalogue ten times`, (catalogue.match(new RegExp(`"app\\.salesCall\\.${k}":`, "g")) || []).length === LANG_COUNT);
     }
     ok("the rules-below sentence no longer says the script is English", !/aiScriptRulesBelow": "Written in English/.test(catalogue));
   }

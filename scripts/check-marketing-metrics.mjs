@@ -23,6 +23,7 @@ import { readFileSync, writeFileSync, mkdirSync, rmSync, copyFileSync } from "no
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
+import { LANGUAGE_CODES } from "@/app/i18n/languages";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 // A mutant run (the pass at the bottom re-runs this file against a changed
@@ -178,7 +179,9 @@ ok("… but cost per lead (spend) still shown", hidden.values.costPerLead === 10
   const { APP_MESSAGES } = await import("../app/i18n/appMessages.js");
   ok("the English tooltip is the API's definition, word for word", METRIC_KEYS.every((k) => APP_MESSAGES.en[DEFINITIONS[k].key] === DEFINITIONS[k].en), METRIC_KEYS.filter((k) => APP_MESSAGES.en[DEFINITIONS[k].key] !== DEFINITIONS[k].en));
   const langs = Object.keys(APP_MESSAGES);
-  ok("ten languages", langs.length === 10, langs);
+  // Derived, not typed: this read "ten" while the catalogue grew to eleven,
+  // so a language missing from APP_MESSAGES would have passed as a count.
+  ok(`all ${LANGUAGE_CODES.length} app languages`, langs.length === LANGUAGE_CODES.length, langs);
   const missing = [];
   for (const l of langs) for (const k of METRIC_KEYS) for (const key of [DEFINITIONS[k].key, `app.agencyMetrics.label.${k}`]) if (!APP_MESSAGES[l][key]) missing.push(`${l}:${key}`);
   ok("every label and definition in every language", missing.length === 0, missing.slice(0, 5));

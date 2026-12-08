@@ -58,6 +58,8 @@ import { notifyMentions } from "@/lib/photoComments/notify";
 import { appSentence } from "@/lib/notify/push";
 import { VISIT_CASES } from "./fixtures/teamNoticeVisitCases.mjs";
 
+import { APP_MESSAGES } from "@/app/i18n/appMessages";
+
 let pass = 0;
 const fails = [];
 const ok = (cond, label, got) => {
@@ -336,9 +338,20 @@ function shapeOf(mail, { language, url, label }) {
   ok(!/<script|<b>|<i>|<moulding>|<window>|<peeling>/.test(mail.html), `${label}: typed text is escaped in the HTML`);
 }
 
+const APP_CATALOGUE_CODES = Object.keys(APP_MESSAGES);
+
 // ── 1. Every notice, every language, an owner ──────────────────────────────
 console.log("\n1. Shape, in all ten languages");
-ok(TEAM_NOTICE_LANGUAGES.join(",") === "en,fr,es,uk,pa,tl,de,zh,it,ru", "the copy carries the ten app languages", TEAM_NOTICE_LANGUAGES);
+// Held to the app catalogue rather than to a written-out list. This spelled
+// the languages in order and went stale twice in one day — once for ko and
+// once for ru — reporting a missing notice when what had happened was a new
+// language. What matters is that a staff member who has an interface has
+// notices in it.
+ok(
+  APP_CATALOGUE_CODES.every((c) => TEAM_NOTICE_LANGUAGES.includes(c)),
+  `the copy carries every app language (${APP_CATALOGUE_CODES.length})`,
+  APP_CATALOGUE_CODES.filter((c) => !TEAM_NOTICE_LANGUAGES.includes(c)),
+);
 const textSnapshot = {};
 for (const c of CASES) {
   for (const language of TEAM_NOTICE_LANGUAGES) {

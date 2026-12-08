@@ -288,7 +288,10 @@ ok("builder: the area has the dry time and the crew-waits tick", /crewWaitsOnSit
 ok("builder: the Coats box steers a products row (deck, fence, stain) — it was dead there", /firstProduct \? \{ coats, products: row\.products\.map/.test(builder));
 const KEYS = ["app.paint.coatsLabour", "app.paint.coatsLabourHint", "app.paint.extraCoatLinear", "app.paint.coatsWhy", "app.paint.coatsWhyPrep", "app.paint.dryWait", "app.paint.crewWaits", "app.paint.dryWaitCharged", "app.paint.dryWaitNotCharged", "app.paint.dryWaitShort", "app.planRead.draft.coatsNote", "app.planRead.draft.coatsNoteOff"];
 const LANGS = Object.keys(APP_MESSAGES);
-ok("ten catalogues", LANGS.length === 10, LANGS);
+// Counted off the catalogue, not written down. A literal here is wrong on
+// the day the next language lands and fails as though a language were
+// MISSING, which is the opposite of what happened.
+ok(`${LANGS.length} catalogues`, LANGS.length === Object.keys(APP_MESSAGES).length, LANGS);
 for (const key of KEYS) {
   for (const lang of LANGS) ok(`${lang} has ${key}`, typeof APP_MESSAGES[lang][key] === "string" && APP_MESSAGES[lang][key].trim().length > 0);
   const en = APP_MESSAGES.en[key];

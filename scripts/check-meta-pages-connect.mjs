@@ -58,6 +58,12 @@ import { ingestEvent } from "../lib/messaging/ingest.js";
 import { rows, resetDbStub } from "./fixtures/dbStub.mjs";
 import { APP_MESSAGES } from "../app/i18n/appMessages.js";
 
+import { LANGUAGE_CODES } from "../app/i18n/languages.js";
+// The offered languages' own count. Every literal this replaced was correct on
+// the day it was written and wrong on the day a language was added, and it
+// failed as though a language were MISSING.
+const LANG_COUNT = LANGUAGE_CODES.length;
+
 let passed = 0;
 let failed = 0;
 function ok(name, cond, extra) {
@@ -705,7 +711,7 @@ function stubFetch(reply) {
     "app.setSocial.disconnectStillSubscribed",
   ];
   const langs = Object.keys(APP_MESSAGES);
-  ok("ten language blocks", langs.length === 10, langs);
+  ok("ten language blocks", langs.length === LANG_COUNT, langs);
   const missing = [];
   for (const lang of langs) {
     for (const k of NEW_KEYS) {

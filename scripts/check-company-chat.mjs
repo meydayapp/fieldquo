@@ -129,6 +129,12 @@ import { PHONE_BARS, phoneBarFor } from "@/lib/nav/phoneBar";
 import { PERMISSION_PRESETS } from "@/lib/permissions";
 import { APP_MESSAGES } from "@/app/i18n/appMessages";
 
+import { LANGUAGE_CODES } from "@/app/i18n/languages";
+// The offered languages' own count. Every literal this replaced was correct on
+// the day it was written and wrong on the day a language was added, and it
+// failed as though a language were MISSING.
+const LANG_COUNT = LANGUAGE_CODES.length;
+
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => readFileSync(join(ROOT, p), "utf8");
 
@@ -717,7 +723,7 @@ section("9. The row, the tab, the gate and the catalogue agree");
   const labelKeys = ["owner", "admin", "supervisor", "employee"].map((r) => `app.companyChat.label.${r}`);
   const all = [...new Set([...keys, ...refusalKeys, ...groupKeys, ...crewGroupKeys, ...notifyKeys, ...labelKeys, "app.nav.chat", "app.companyChat.heading", "app.notif.type.chat.mention"])];
   const languages = Object.keys(APP_MESSAGES);
-  ok("ten languages in the catalogue", languages.length === 10, languages);
+  ok(`${LANG_COUNT} languages in the catalogue`, languages.length === LANG_COUNT, languages);
   let missing = [];
   for (const lang of languages) for (const k of all) if (APP_MESSAGES[lang][k] == null) missing.push(`${lang}:${k}`);
   ok(`every key the screen asks for exists in all ${languages.length} languages (${all.length} keys)`, missing.length === 0, missing.slice(0, 10));

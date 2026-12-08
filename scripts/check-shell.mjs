@@ -50,6 +50,12 @@ import { APP_MESSAGES } from "../app/i18n/appMessages.js";
 import { PHONE_BARS, PHONE_MORE } from "../lib/nav/phoneBar.js";
 import { normaliseQuery, searchableTypes } from "../app/api/search/route.js";
 
+import { LANGUAGE_CODES } from "../app/i18n/languages.js";
+// The offered languages' own count. Every literal this replaced was correct on
+// the day it was written and wrong on the day a language was added, and it
+// failed as though a language were MISSING.
+const LANG_COUNT = LANGUAGE_CODES.length;
+
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => fs.readFileSync(path.join(ROOT, p), "utf8");
 const exists = (p) => fs.existsSync(path.join(ROOT, p));
@@ -404,7 +410,7 @@ const NEW_KEYS = [
   ...MORE.map((g) => `app.nav.groupHint.${g.key.split(".").pop()}`),
 ];
 const langs = Object.keys(APP_MESSAGES);
-ok(`the catalogue has ten languages`, langs.length === 10, langs.join(" "));
+ok(`the catalogue has ${LANG_COUNT} languages`, langs.length === LANG_COUNT, langs.join(" "));
 for (const lang of langs) {
   const missing = NEW_KEYS.filter((k) => !APP_MESSAGES[lang][k]);
   ok(`${lang}: every shell label present`, missing.length === 0, missing.join(" "));

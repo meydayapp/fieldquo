@@ -93,6 +93,12 @@ import { saveDisposition } from "@/lib/sales/calls/store";
 import { APP_MESSAGES } from "@/app/i18n/appMessages";
 import { AUDIT_ACTIONS } from "@/lib/platform/auditActions";
 import { db, reads, resetDbStub, rows, writes } from "./fixtures/dbStub.mjs";
+import { LANGUAGE_CODES } from "@/app/i18n/languages";
+
+// The offered languages' own count. Every literal this replaced was correct on
+// the day it was written and wrong on the day a language was added, and it
+// failed as though a language were MISSING.
+const LANG_COUNT = LANGUAGE_CODES.length;
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => readFileSync(join(ROOT, p), "utf8");
@@ -646,7 +652,7 @@ section("9. The screens, the words, the platform lever");
       return Object.keys(APP_MESSAGES).every((lang) => en.every((ph) => APP_MESSAGES[lang][key].includes(ph)));
     })());
   }
-  ok("ten languages", Object.keys(APP_MESSAGES).length === 10);
+  ok(`${LANG_COUNT} languages`, Object.keys(APP_MESSAGES).length === LANGUAGE_CODES.length);
 
   const platform = decomment(read("app/api/platform/sales/retry-pool/route.js"));
   ok("the platform route refuses anyone but a superadmin", /admin\.role !== "superadmin"/.test(platform));

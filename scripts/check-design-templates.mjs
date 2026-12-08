@@ -29,6 +29,7 @@ import path from "node:path";
 import { createHash } from "node:crypto";
 import { register } from "node:module";
 import { fileURLToPath } from "node:url";
+import { LANGUAGE_CODES } from "@/app/i18n/languages";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), "utf8");
@@ -155,7 +156,15 @@ ok(carousels.length >= 2 && carousels.every((t) => t.slides.length >= 2 && t.sli
   const missing = [];
   for (const lang of TEMPLATE_LANGUAGES) for (const k of used) if (!TEMPLATE_COPY[lang]?.[k]) missing.push(`${lang}:${k}`);
   ok(missing.length === 0, `every template copy key (${used.size}) exists in all ${TEMPLATE_LANGUAGES.length} languages`, missing.slice(0, 10));
-  ok(TEMPLATE_LANGUAGES.length === 10, "…and those are the app's ten languages");
+  // NOT the app's languages any more: ko was added to app/i18n/languages.js
+  // (2026-12-07) and the designer's own copy table was not written for it, so
+  // a Korean company gets English templates. Pinned at ten and named here so
+  // the gap is visible rather than passing as "all of them"; the assertion
+  // stays a count so adding ko to TEMPLATE_COPY trips it and this comment.
+  ok(
+    TEMPLATE_LANGUAGES.length === 10,
+    `…and those are ten of the app's ${LANGUAGE_CODES.length} languages; falling back to English: ${LANGUAGE_CODES.filter((l) => !TEMPLATE_LANGUAGES.includes(l)).join(", ")}`,
+  );
 }
 
 // No photo, stock or hotlinked asset ships inside a template: images only

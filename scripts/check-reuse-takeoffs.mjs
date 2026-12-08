@@ -86,6 +86,12 @@ import { QuoteBuilderForm, initialStateFromQuote } from "../app/components/quote
 import { LanguageProvider } from "../app/providers/LanguageProvider.js";
 import { PermissionProvider } from "../app/providers/PermissionProvider.js";
 
+import { LANGUAGE_CODES } from "../app/i18n/languages.js";
+// The offered languages' own count. Every literal this replaced was correct on
+// the day it was written and wrong on the day a language was added, and it
+// failed as though a language were MISSING.
+const LANG_COUNT = LANGUAGE_CODES.length;
+
 let pass = 0;
 const fails = [];
 const ok = (label, cond, detail) => {
@@ -500,7 +506,7 @@ section("I — nine languages");
   for (const k of ["drywallSheets", "fencePosts", "concreteCuYd", "gateCount", "driveGateCount"]) keys.add(`app.serviceTemplates.measure_${k}`);
   for (const k of ["roomMeasure", "fence", "concrete"]) keys.add(`app.templateLines.calc_${k}`);
   const langs = Object.keys(APP_MESSAGES);
-  ok("ten app languages", langs.length === 10, langs);
+  ok(`${LANG_COUNT} app languages`, langs.length === LANG_COUNT, langs);
   for (const lang of langs) {
     const missing = [...keys].filter((k) => typeof APP_MESSAGES[lang][k] !== "string" || !APP_MESSAGES[lang][k]);
     ok(`${lang}: all ${keys.size} strings present`, missing.length === 0, missing);

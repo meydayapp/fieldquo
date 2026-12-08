@@ -21,6 +21,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join, dirname } from "node:path";
+import { LANGUAGE_CODES } from "../app/i18n/languages.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => readFileSync(join(ROOT, p), "utf8");
@@ -135,7 +136,7 @@ const ok = (label, cond, detail = "") => {
   const msgs = read("app/i18n/appMessages.js");
   for (const key of ["lineStock", "stockNote"]) {
     const n = msgs.split(`"app.purchasing.orders.${key}"`).length - 1;
-    ok(`"${key}" is translated in all ten catalogues`, n === 10, `found ${n}`);
+    ok(`"${key}" is translated in all ${LANGUAGE_CODES.length} catalogues`, n === LANGUAGE_CODES.length, `found ${n}`);
   }
 }
 

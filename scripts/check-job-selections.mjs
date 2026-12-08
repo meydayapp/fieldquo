@@ -20,6 +20,7 @@
 // Mutation-tested when written; see the list at the bottom of this file.
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { LANGUAGE_CODES } from "@/app/i18n/languages";
 
 process.env.CLOUDINARY_CLOUD_NAME = "fqcloud";
 
@@ -543,7 +544,10 @@ section("9. Every control has a caller, and every word is in every app language"
   for (const k of S.selectionTemplateMessageKeys()) used.add(k);
   ok(`${used.size} keys found`, used.size > 60, String(used.size));
   const langs = Object.keys(APP_MESSAGES);
-  eq("all ten app languages", langs.sort(), ["de", "en", "es", "fr", "it", "pa", "ru", "tl", "uk", "zh"]);
+  // The expected list is the offered one, sorted — writing it out by hand
+  // meant it had to be edited on every new language and silently described
+  // the wrong product until somebody did.
+  eq(`all ${LANGUAGE_CODES.length} app languages`, langs.sort(), [...LANGUAGE_CODES].sort());
   const missing = [];
   const badPh = [];
   for (const k of used) {
