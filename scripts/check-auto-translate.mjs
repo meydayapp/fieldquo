@@ -37,6 +37,7 @@ import {
   smsTemplateTranslations,
   sourceHash,
 } from "../lib/i18n/companyText.js";
+import { LANGUAGE_CODES } from "../app/i18n/languages.js";
 import { serviceContentHash } from "../lib/i18n/contentHash.js";
 import { phraseFields, phraseLookup, isPhraseKey, loadPhrases, loadPhraseTranslations } from "../lib/i18n/phrases.js";
 import { resolveServiceContent } from "../lib/documents/serviceContent.js";
@@ -166,9 +167,20 @@ const quiet = { warn: () => {}, error: () => {} };
 const C = "co_test";
 const targets = targetLanguages("en");
 
+// ── Counted, not typed ─────────────────────────────────────────────────────
+//
+// This file said "seven targets" and "eight supported" in about twenty-five
+// places, and every one of them went wrong the day a ninth language was
+// offered — the same failure it exists to catch in the product. N is how many
+// languages a save drafts into from English, and it is read from the language
+// list rather than written down, so the next language costs this file nothing.
+// The assertion below is the one that still has to be an assertion: that
+// targetLanguages() really is every supported language except the source.
+const N = LANGUAGE_CODES.length - 1;
+
 console.log("\nThe drafter, executed\n");
 
-ok("eight supported languages give seven targets from English", targets.length === 7 && !targets.includes("en"));
+ok(`${LANGUAGE_CODES.length} supported languages give ${N} targets from English`, targets.length === N && !targets.includes("en"));
 
 // ── a. a normal save ───────────────────────────────────────────────────────
 {
@@ -178,13 +190,13 @@ ok("eight supported languages give seven targets from English", targets.length =
     { companyId: C, model: "company", fields: { paymentTerms: "50% deposit, 50% on completion" }, sourceLanguage: "en" },
     { db, complete: model.complete, isAiConfigured: () => true, log: quiet },
   );
-  ok("payment terms → one call per target language", r.calls === 7 && model.calls.length === 7, JSON.stringify(r));
-  ok("…seven drafted rows, none pending", r.drafted === 7 && r.pending === 0);
+  ok("payment terms → one call per target language", r.calls === N && model.calls.length === N, JSON.stringify(r));
+  ok(`…${N} drafted rows, none pending`, r.drafted === N && r.pending === 0);
   const rows = db.tables.companyTextTranslation;
-  ok("…each row: drafted, auto, hashed, with text", rows.length === 7 && rows.every((x) => x.status === "drafted" && x.auto === true && x.sourceHash === sourceHash("50% deposit, 50% on completion") && x.text.startsWith("[")));
+  ok("…each row: drafted, auto, hashed, with text", rows.length === N && rows.every((x) => x.status === "drafted" && x.auto === true && x.sourceHash === sourceHash("50% deposit, 50% on completion") && x.text.startsWith("[")));
   ok("…the French row carries the French draft", rows.find((x) => x.language === "fr")?.text === "[French] 50% deposit, 50% on completion");
   const usage = db.tables.platformAiUsage;
-  ok("every call recorded to FieldQuo's own ledger, area \"translation\", tagged with the company", usage.length === 7 && usage.every((u) => u.area === USAGE_AREA && u.meta?.companyId === C && u.model === "gpt-5-mini"));
+  ok("every call recorded to FieldQuo's own ledger, area \"translation\", tagged with the company", usage.length === N && usage.every((u) => u.area === USAGE_AREA && u.meta?.companyId === C && u.model === "gpt-5-mini"));
   ok("…with a cost, off the pricing table", usage.every((u) => Number.isFinite(u.costMicros) && u.costMicros > 0));
 
   // b. unchanged text twice → no second call
@@ -192,8 +204,8 @@ ok("eight supported languages give seven targets from English", targets.length =
     { companyId: C, model: "company", fields: { paymentTerms: "50% deposit, 50% on completion" }, sourceLanguage: "en" },
     { db, complete: model.complete, isAiConfigured: () => true, log: quiet },
   );
-  ok("the same text saved again makes NO call", again.calls === 0 && model.calls.length === 7 && again.reason === "unchanged", JSON.stringify(again));
-  ok("…and is reported as seven skipped", again.skipped === 7);
+  ok("the same text saved again makes NO call", again.calls === 0 && model.calls.length === N && again.reason === "unchanged", JSON.stringify(again));
+  ok(`…and is reported as ${N} skipped`, again.skipped === N);
 
   // c. a person reviews French, then the source changes
   const fr = rows.find((x) => x.language === "fr");
@@ -207,7 +219,7 @@ ok("eight supported languages give seven targets from English", targets.length =
     { companyId: C, model: "company", fields: { paymentTerms: "Net 30" }, sourceLanguage: "en" },
     { db, complete: model.complete, isAiConfigured: () => true, log: quiet },
   );
-  ok("a changed source redrafts every language", changed.calls === 7 && changed.drafted === 7);
+  ok("a changed source redrafts every language", changed.calls === N && changed.drafted === N);
   ok("…the person's old French wording is retired, not destroyed", fr.previousText === "50 % à la commande, 50 % à la fin" && fr.text === "[French] Net 30" && fr.status === "drafted");
   ok("…and the rows now hash the new source", rows.every((x) => x.sourceHash === sourceHash("Net 30")));
 }
@@ -231,7 +243,7 @@ ok("eight supported languages give seven targets from English", targets.length =
     { companyId: C, model: "company", fields: { defaultProcessNotes: "x".repeat(20_000) }, sourceLanguage: "en" },
     { db, complete: model.complete, isAiConfigured: () => true, log: quiet },
   );
-  ok(`${20_000} characters: no call, seven pending rows, reason too_long (cap ${MAX_SOURCE_CHARS})`, r.calls === 0 && r.pending === 7 && r.reason === "too_long" && db.tables.companyTextTranslation.every((x) => x.status === "pending" && x.text === ""));
+  ok(`${20_000} characters: no call, ${N} pending rows, reason too_long (cap ${MAX_SOURCE_CHARS})`, r.calls === 0 && r.pending === N && r.reason === "too_long" && db.tables.companyTextTranslation.every((x) => x.status === "pending" && x.text === ""));
 }
 
 // ── f. HTML and g. an instruction-shaped sentence ──────────────────────────
@@ -243,7 +255,7 @@ ok("eight supported languages give seven targets from English", targets.length =
     { companyId: C, model: "company", fields: { paymentTerms: html }, sourceLanguage: "en" },
     { db, complete: model.complete, isAiConfigured: () => true, log: quiet },
   );
-  ok("HTML is carried as text: fenced in the prompt, stored as a string, nothing interprets it", r.drafted === 7 && model.calls[0].prompt.includes(`<<<TEXT\n${html}\nTEXT>>>`) && db.tables.companyTextTranslation[0].text === `[${/into (\w+)\./.exec(model.calls[0].prompt)[1]}] ${html}`);
+  ok("HTML is carried as text: fenced in the prompt, stored as a string, nothing interprets it", r.drafted === N && model.calls[0].prompt.includes(`<<<TEXT\n${html}\nTEXT>>>`) && db.tables.companyTextTranslation[0].text === `[${/into (\w+)\./.exec(model.calls[0].prompt)[1]}] ${html}`);
 
   const model2 = stubModel();
   const db2 = fakeDb();
@@ -267,7 +279,7 @@ ok("eight supported languages give seven targets from English", targets.length =
   );
   const es = db.tables.companyTextTranslation.find((x) => x.language === "es");
   const fr = db.tables.companyTextTranslation.find((x) => x.language === "fr");
-  ok("an SMS draft that dropped {company} is refused → that language pending", r.drafted === 6 && r.pending === 1 && es?.status === "pending" && es.text === "");
+  ok("an SMS draft that dropped {company} is refused → that language pending", r.drafted === N - 1 && r.pending === 1 && es?.status === "pending" && es.text === "");
   ok("…the drafts that kept every token are stored", fr?.status === "drafted" && fr.text.includes("{company}") && fr.text.includes("{worker}"));
   ok("acceptDraft refuses an invented token too", acceptDraft({ model: "company", field: "smsTemplates.on_my_way", text: "Hola {name}, {price}", source: "Hi {name}" }) === null);
 }
@@ -280,7 +292,7 @@ ok("eight supported languages give seven targets from English", targets.length =
     { companyId: C, model: "company", fields: { story: "Two brothers, one van." }, sourceLanguage: "en" },
     { db, complete: model.complete, isAiConfigured: () => false, log: quiet },
   );
-  ok("no OPENAI_API_KEY: no call, rows pending, reason unavailable", r.calls === 0 && r.reason === "unavailable" && r.pending === 7 && db.tables.companyTextTranslation.every((x) => x.status === "pending"));
+  ok("no OPENAI_API_KEY: no call, rows pending, reason unavailable", r.calls === 0 && r.reason === "unavailable" && r.pending === N && db.tables.companyTextTranslation.every((x) => x.status === "pending"));
   ok("…the save summary says so, so the banner prints a sentence and no link", autoTranslateSummary({ model: "company", fields: { story: "x" } }, { isAiConfigured: () => false })?.queued === false);
   ok("…and a save with nothing in it gets no summary at all", autoTranslateSummary({ model: "company", fields: { story: "  " } }, { isAiConfigured: () => true }) === null);
 }
@@ -296,7 +308,7 @@ ok("eight supported languages give seven targets from English", targets.length =
     { companyId: C, model: "company", fields: { paymentTerms: "Net 30" }, sourceLanguage: "en" },
     { db, complete: model.complete, isAiConfigured: () => true, log: { warn: (m) => lines.push(m), error: () => {} } },
   );
-  ok(`past ${DAILY_DRAFT_CAP} drafts today: no call, rows pending, reason daily_cap`, r.calls === 0 && r.reason === "daily_cap" && r.pending === 7);
+  ok(`past ${DAILY_DRAFT_CAP} drafts today: no call, rows pending, reason daily_cap`, r.calls === 0 && r.reason === "daily_cap" && r.pending === N);
   ok("…one plain log line names the cap", lines.length === 1 && /daily cap/.test(lines[0]) && lines[0].includes(String(DAILY_DRAFT_CAP)), lines[0]);
   ok("…another company's spend does not count against this one", db.tables.platformAiUsage.filter((u) => u.meta.companyId === C).length === DAILY_DRAFT_CAP);
 }
@@ -310,7 +322,7 @@ ok("eight supported languages give seven targets from English", targets.length =
     { db, complete: model.complete, isAiConfigured: () => true, log: quiet },
   );
   const de = db.tables.companyTextTranslation.find((x) => x.language === "de");
-  ok("a thrown vendor error leaves THAT language pending and the other six drafted", r.drafted === 6 && r.pending === 1 && de?.status === "pending");
+  ok(`a thrown vendor error leaves THAT language pending and the other ${N - 1} drafted`, r.drafted === N - 1 && r.pending === 1 && de?.status === "pending");
   const retry = await autoTranslateOnSave(
     { companyId: C, model: "company", fields: { paymentTerms: "Net 30" }, sourceLanguage: "en" },
     { db, complete: stubModel().complete, isAiConfigured: () => true, log: quiet },
@@ -328,7 +340,7 @@ ok("eight supported languages give seven targets from English", targets.length =
     { db, complete: model.complete, isAiConfigured: () => true, log: quiet },
   );
   const t = db.tables.quoteTextBlock[0].translations;
-  ok("a text block drafts name + body for every target without a usable entry (6 × 2 = 12 calls)", r.calls === 12 && r.drafted === 6 && Object.keys(t).length === 7);
+  ok(`a text block drafts name + body for every target without a usable entry (${N - 1} × 2 = ${(N - 1) * 2} calls)`, r.calls === (N - 1) * 2 && r.drafted === N - 1 && Object.keys(t).length === N);
   ok("…each entry: name, body, auto, hash, draftedAt", ["es", "de", "it"].every((l) => t[l].name && t[l].body && t[l].auto === true && t[l].sourceHash && t[l].draftedAt));
   ok("…the body keeps the list markup through the sanitiser", t.es.body.includes("- ") && !t.es.body.includes("<"));
   ok("…a person's French entry with no hash (the builder's accept, before hashes existed) is left exactly as it was", !t.fr.auto && t.fr.body === "- Déplacer les meubles" && t.fr.reviewed === true);
@@ -340,7 +352,7 @@ ok("eight supported languages give seven targets from English", targets.length =
     { db, complete: stubModel().complete, isAiConfigured: () => true, log: quiet },
   );
   const t2 = db.tables.quoteTextBlock[0].translations; // the row holds a new object after every write
-  ok("…a hashed reviewed entry is redrafted when the words change, the person's wording retired into previousReviewed", renamed.drafted === 7 && t2.fr.auto === true && t2.fr.previousReviewed?.body === "- Déplacer les meubles" && t2.fr.name === "[French] What we don't do", JSON.stringify(t2.fr));
+  ok("…a hashed reviewed entry is redrafted when the words change, the person's wording retired into previousReviewed", renamed.drafted === N && t2.fr.auto === true && t2.fr.previousReviewed?.body === "- Déplacer les meubles" && t2.fr.name === "[French] What we don't do", JSON.stringify(t2.fr));
   const again = await autoTranslateOnSave(
     { companyId: C, model: "quoteTextBlock", id: "tb1", fields: { name: "What we don't do", body: "- Moving furniture\n- Wallpaper removal" }, sourceLanguage: "en" },
     { db, complete: model.complete, isAiConfigured: () => true, log: quiet },
@@ -353,7 +365,7 @@ ok("eight supported languages give seven targets from English", targets.length =
     { db, complete: stubModel().complete, isAiConfigured: () => true, log: quiet },
   );
   const pt = db.tables.product[0].translations;
-  ok("a product's POST-time French draft (no hash, no auto) is left alone; the other six are drafted", pr.calls === 12 && pt.fr.name === "Frais d'urgence" && !pt.fr.auto && pt.es?.auto === true);
+  ok(`a product's POST-time French draft (no hash, no auto) is left alone; the other ${N - 1} are drafted`, pr.calls === (N - 1) * 2 && pt.fr.name === "Frais d'urgence" && !pt.fr.auto && pt.es?.auto === true);
   const missing = await autoTranslateOnSave(
     { companyId: C, model: "product", id: "nope", fields: { name: "x" }, sourceLanguage: "en" },
     { db, complete: stubModel().complete, isAiConfigured: () => true, log: quiet },
@@ -392,9 +404,9 @@ console.log("\nDetection\n");
   const rows = db.tables.companyTextTranslation;
   ok("the prompt asks for the language line, biased to the assumed one", model.calls[0].prompt.includes("LANGUAGE:") && model.calls[0].prompt.includes("answer en unless"));
   ok("wrong default: detected French — the source is French", r.detected.story === "fr", JSON.stringify(r.detected));
-  ok("…seven calls, no more: the probe's own draft is kept, nothing is spent twice", r.calls === 7 && model.calls.length === 7, `${r.calls}`);
+  ok(`…${N} calls, no more: the probe's own draft is kept, nothing is spent twice`, r.calls === N && model.calls.length === N, `${r.calls}`);
   ok("…English IS drafted (the company's default), French is NOT (it is the source)", rows.some((x) => x.language === "en" && x.status === "drafted") && !rows.some((x) => x.language === "fr"));
-  ok("…every row records its source language", rows.length === 7 && rows.every((x) => x.sourceLanguage === "fr"));
+  ok("…every row records its source language", rows.length === N && rows.every((x) => x.sourceLanguage === "fr"));
   ok("…and the drafts were asked for FROM French", model.calls.slice(1).every((c) => c.prompt.startsWith("Translate the text between the markers from French into")));
   const english = localiseCompanyText({ story, defaultLanguage: "en" }, { story: rows.find((x) => x.language === "en") });
   ok("an English document prints the English draft, not the French original", english.story === `[English] ${story}`, english.story);
@@ -421,7 +433,10 @@ console.log("\nDetection\n");
   //    call, once; the stale row in the source's own language stops applying.
   const db2 = fakeDb();
   const h = sourceHash(story);
-  for (const l of ["fr", "es", "uk", "pa", "tl", "de", "it"]) {
+  // Every target, read from the language list: this was the seven codes of the
+  // day, typed out, so a language added later arrived with no legacy row and
+  // the "one detection-only call" below became one call per new language.
+  for (const l of targets) {
     db2.tables.companyTextTranslation.push({ id: `old_${l}`, companyId: C, key: "story", language: l, text: `[old ${l}] ${story}`, sourceHash: h, status: "drafted", auto: true, sourceLanguage: null });
   }
   const m2 = stubModel({ detect: () => "fr" });
@@ -437,13 +452,13 @@ console.log("\nDetection\n");
   const db3 = fakeDb();
   const m3 = stubModel({ detect: () => "en" });
   const same = await autoTranslateOnSave({ companyId: C, model: "company", fields: { paymentTerms: "Net 30" }, sourceLanguage: "en" }, { db: db3, complete: m3.complete, isAiConfigured: () => true, log: quiet });
-  ok("detected = assumed: the usual seven calls, rows say English", same.calls === 7 && db3.tables.companyTextTranslation.every((x) => x.sourceLanguage === "en"));
+  ok(`detected = assumed: the usual ${N} calls, rows say English`, same.calls === N && db3.tables.companyTextTranslation.every((x) => x.sourceLanguage === "en"));
 
-  // f. None of the eight: drafted into all eight, the default included.
+  // f. None of the supported languages: drafted into all of them, the default included.
   const db4 = fakeDb();
   const m4 = stubModel({ detect: () => "other" });
   const other = await autoTranslateOnSave({ companyId: C, model: "company", fields: { storyHeadline: "Qualidade desde 1998" }, sourceLanguage: "en" }, { db: db4, complete: m4.complete, isAiConfigured: () => true, log: quiet });
-  ok("a source in none of the eight: all eight drafted, English included", other.detected.storyHeadline === "other" && db4.tables.companyTextTranslation.length === 8 && db4.tables.companyTextTranslation.some((x) => x.language === "en"));
+  ok(`a source in none of the ${LANGUAGE_CODES.length}: all ${LANGUAGE_CODES.length} drafted, English included`, other.detected.storyHeadline === "other" && db4.tables.companyTextTranslation.length === LANGUAGE_CODES.length && db4.tables.companyTextTranslation.some((x) => x.language === "en"));
   ok("…and the prompts no longer claim it is English", m4.calls.slice(1).every((c) => c.prompt.includes("from the language it is written in into")));
 
   // g. The SMS path: a French wording at an English-default company.
@@ -488,7 +503,7 @@ console.log("\nEdited job-process wording\n");
     { db, complete: model.complete, isAiConfigured: () => true, log: quiet },
   );
   const t = row.translations;
-  ok("three edited fields × seven languages = 21 calls, all drafted", r.calls === 21 && r.drafted === 21, JSON.stringify(r));
+  ok(`three edited fields × ${N} languages = ${3 * N} calls, all drafted`, r.calls === 3 * N && r.drafted === 3 * N, JSON.stringify(r));
   ok("…per field, per language, hash-matched", ["fr", "es", "de"].every((l) => t[l].scopeDescription?.text && t[l].includedItems?.items?.length === 2 && t[l].processSteps?.steps?.length === 2 && t[l].processSteps.sourceHash === serviceContentHash("processSteps", steps)));
   ok("…a step's timeline kept when the company wrote one, never invented", t.fr.processSteps.steps[1].timeline === "French: 2 days" && !("timeline" in t.fr.processSteps.steps[0]));
   ok("…a [placeholder] stays a placeholder", t.fr.includedItems.items[1].includes("[your paint line]"));
@@ -509,13 +524,13 @@ console.log("\nEdited job-process wording\n");
     { companyId: C, model: "serviceContent", id: "csc1", fields: { scopeDescription: row.scopeDescription, includedItems: included, processSteps: edited.processSteps }, sourceLanguage: "en" },
     { db, complete: stubModel({ plain: true }).complete, isAiConfigured: () => true, log: quiet },
   );
-  ok("editing the steps redrafts ONLY the steps (7 calls), the reviewed German list untouched", stepEdit.calls === 7 && row.translations.de.includedItems.items[0] === "Wände gewaschen" && row.translations.de.includedItems.reviewed === true, JSON.stringify(stepEdit));
+  ok(`editing the steps redrafts ONLY the steps (${N} calls), the reviewed German list untouched`, stepEdit.calls === N && row.translations.de.includedItems.items[0] === "Wände gewaschen" && row.translations.de.includedItems.reviewed === true, JSON.stringify(stepEdit));
   // A draft that dropped a line is refused, never stored short.
   const db2 = fakeDb();
   const row2 = { id: "csc2", companyId: C, includedItems: included, translations: null };
   db2.tables.companyServiceCategory.push(row2);
   const short = await autoTranslateOnSave({ companyId: C, model: "serviceContent", id: "csc2", fields: { includedItems: included }, sourceLanguage: "en" }, { db: db2, complete: stubModel({ shortenList: true, plain: true }).complete, isAiConfigured: () => true, log: quiet });
-  ok("a translated list with a line missing is refused → pending, and the quote prints the original", short.drafted === 0 && short.pending === 7 && Object.values(row2.translations).every((e) => e.includedItems.pending) && resolveServiceContent("x", row2, null, "fr").included.join() === included.slice(0, 1).join());
+  ok("a translated list with a line missing is refused → pending, and the quote prints the original", short.drafted === 0 && short.pending === N && Object.values(row2.translations).every((e) => e.includedItems.pending) && resolveServiceContent("x", row2, null, "fr").included.join() === included.slice(0, 1).join());
   // Detection on the edited wording, too.
   const db3 = fakeDb();
   const row3 = { id: "csc3", companyId: C, scopeDescription: "Nous peignons les pièces énumérées.", translations: null };
@@ -536,7 +551,7 @@ console.log("\nPhrases\n");
   ok("…an unknown namespace yields nothing", Object.keys(phraseFields("nope", ["x"])).length === 0 && !isPhraseKey("phrase:nope:0123456789abcdef0123"));
   const model = stubModel();
   const r = await autoTranslateOnSave({ companyId: C, model: "phrase", fields, sourceLanguage: "en" }, { db, complete: model.complete, isAiConfigured: () => true, log: quiet });
-  ok("two captions × seven languages = 14 calls, all drafted, prompted as titles", r.calls === 14 && r.drafted === 14 && model.calls.every((c) => c.prompt.includes("short line-item or block title")));
+  ok(`two captions × ${N} languages = ${2 * N} calls, all drafted, prompted as titles`, r.calls === 2 * N && r.drafted === 2 * N && model.calls.every((c) => c.prompt.includes("short line-item or block title")));
   const trFr = phraseLookup(db.tables.companyTextTranslation.filter((x) => x.language === "fr"));
   ok("a French reader gets the French caption", trFr("galleryCaption", "Kitchen respray — Aylmer") === "[French] Kitchen respray — Aylmer");
   ok("…a renamed caption (no draft yet) prints the company's own words", trFr("galleryCaption", "Kitchen respray — Hull") === "Kitchen respray — Hull");
@@ -547,7 +562,7 @@ console.log("\nPhrases\n");
   const again = await autoTranslateOnSave({ companyId: C, model: "phrase", fields, sourceLanguage: "en" }, { db, complete: model.complete, isAiConfigured: () => true, log: quiet });
   ok("the same captions saved again make no call", again.calls === 0);
   const all = await loadPhraseTranslations(db, C, "galleryCaption", ["Basement stairs"]);
-  ok("loadPhraseTranslations: every language's text for a browser-side reader", Object.keys(all["Basement stairs"] || {}).length === 7 && all["Basement stairs"].de === "[German] Basement stairs");
+  ok("loadPhraseTranslations: every language's text for a browser-side reader", Object.keys(all["Basement stairs"] || {}).length === N && all["Basement stairs"].de === "[German] Basement stairs");
   const summary = autoTranslateSummary({ model: "phrase", fields }, { isAiConfigured: () => true });
   ok("a phrase save's banner says it is not on the review page", summary.queued && summary.reviewable === false && summary.keys.length === 2);
 }
@@ -654,11 +669,21 @@ console.log("\nThe wiring\n");
     ["app/api/quotes/[id]/document/route.js", /companyText\?\.paymentTerms/],
     ["app/api/invoices/[id]/document/route.js", /companyText\?\.paymentTerms/],
     ["app/api/public/quotes/[token]/route.js", /quote\.company = await localisedCompany/],
-    ["app/api/quotes/[id]/presentation/route.js", /localisedCompany\(db, loaded/],
+    // The Presentation panel localises in lib/proposal/panel.js, not in the
+    // route: both /api/quotes/[id]/presentation and /api/quotes/new/presentation
+    // answer with presentProposalPanel, and it is the panel that calls
+    // localisedCompany. This row named the route, which has not held that call
+    // for some time, so the check was red while the product was right — and it
+    // would have stayed green if the PANEL had lost the call. The assertion
+    // below keeps the route honest from the other end.
+    ["lib/proposal/panel.js", /localisedCompany\(db, loaded/],
   ];
   for (const [file, re] of readers) {
     const src = code(read(file));
     ok(`${file} prints the company text in the document's language`, /localisedCompany/.test(src) && re.test(src));
+  }
+  for (const file of ["app/api/quotes/[id]/presentation/route.js", "app/api/quotes/new/presentation/route.js"]) {
+    ok(`${file} answers through presentProposalPanel, which is what localises it`, /presentProposalPanel\(/.test(code(read(file))));
   }
   const sms = ["lib/booking/finalizeBooking.js", "app/api/jobs/[id]/visits/[visitId]/route.js", "app/api/cron/appointment-reminders/route.js"];
   for (const file of sms) {
