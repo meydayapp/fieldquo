@@ -23,6 +23,7 @@ import { buildSignatureRecord } from "@/lib/documents/signatureAudit";
 import { resolveClientLanguage } from "@/lib/i18n/clientLanguage";
 import { isTextLine } from "@/lib/quotes/textBlocks";
 import { offlineDiscountLine, offlineDiscountAmount } from "@/lib/payments/offlineDiscount";
+import { promoLine, promoSaving, promoStands } from "@/lib/quotes/promoDiscount";
 import { taxStatement } from "@/lib/tax/documentTax";
 import { documentTaxSentence } from "@/lib/tax/documentSentence";
 import { usableSections } from "@/lib/documents/templateKind";
@@ -202,7 +203,7 @@ const round = (n) => Math.round(n * 100) / 100;
  * Someone editing the page can change what they SEE; they cannot change what
  * they are charged.
  */
-function priceWithAddOns(quote, selectedIds, { payOffline = false } = {}) {
+function priceWithAddOns(quote, selectedIds, { payOffline = false, now = new Date() } = {}) {
   const chosen = quote.addOns.filter((a) => selectedIds.includes(a.id));
 
   const extras = chosen.reduce((s, a) => s + num(a.amount), 0);
@@ -228,10 +229,42 @@ function priceWithAddOns(quote, selectedIds, { payOffline = false } = {}) {
     ? offlineDiscountAmount(subtotal - num(quote.discount), offlinePct)
     : 0;
 
-  const tax = round(Math.max(0, num(quote.tax) + taxableExtras * rate - offlineAmount * rate));
-  const total = round(subtotal - num(quote.discount) - offlineAmount + tax);
+  // ── The time-limited promotion, if it still stands ───────────────────────
+  //
+  // The browser sends NOTHING for this — no flag, no amount. The server
+  // decides from its own clock and this quote's own row
+  // (lib/quotes/promoDiscount.js promoStands), so there is nothing for a page
+  // edit to lie about and nothing to trust. A lapsed promotion simply takes
+  // nothing off and the approval still succeeds at the full price; it does
+  // NOT expire the quote (that gate is validUntil's, below, and untouched).
+  //
+  // Last off before tax, after the flat discount AND the e-transfer / cheque
+  // discount — both may apply at once — and clamped by promoSaving against
+  // what is left, so no combination can produce a negative total or a
+  // negative tax. The tax line drops by the rate on the saving for the same
+  // reason the offline discount's does: the client must not be taxed on money
+  // they did not pay.
+  const promoChosen = promoStands(quote, now);
+  const promoAmount = promoChosen
+    ? promoSaving(quote, subtotal - num(quote.discount) - offlineAmount)
+    : 0;
 
-  return { chosen, extras: round(extras), subtotal, tax, total, offlineChosen, offlineAmount };
+  const tax = round(
+    Math.max(0, num(quote.tax) + taxableExtras * rate - (offlineAmount + promoAmount) * rate),
+  );
+  const total = round(subtotal - num(quote.discount) - offlineAmount - promoAmount + tax);
+
+  return {
+    chosen,
+    extras: round(extras),
+    subtotal,
+    tax,
+    total,
+    offlineChosen,
+    offlineAmount,
+    promoChosen,
+    promoAmount,
+  };
 }
 
 // What the client-facing page is told about financing, or null.
@@ -454,6 +487,19 @@ function present(quote, { financingTr = null } = {}) {
     // recomputed on the page as extras are ticked (from the pct, never from
     // a figure the page could edit); the server reprices at approval.
     offlineDiscount: offlineDiscountLine(quote, { language: docLanguage }),
+    // ── The time-limited promotion ────────────────────────────────────────
+    //
+    // The saving, the deadline and which of the three states it is in
+    // ("offer" | "row" | "ended" — lib/quotes/promoDiscount.js). Null when
+    // this quote carries no promotion. The page counts down from `endsAt`
+    // with its own clock and prints the saving; nothing numeric comes back
+    // from it, and the server reprices from this row at approval.
+    //
+    // `kind` is resolved HERE rather than left to the page so the banner, the
+    // PDF and the covering email cannot disagree about whether the offer is
+    // still open — the browser's clock may be wrong, and the server's is the
+    // one that decides what the client actually pays.
+    promo: promoLine(quote, { language: docLanguage }),
     // A real company's object as it always was; a demo's without the seed's
     // 555 phone and example.com email/website (lib/demo/clientFacing.js).
     company: demoSafeContact(companyPublic, isDemo),
@@ -820,6 +866,11 @@ export async function POST(request, { params }) {
       tax: priced.tax,
       discount: quote.discount,
       offlineDiscount: priced.offlineAmount,
+      // What the promotion took off, and the deadline it was taken before —
+      // inside the hash, so a later edit to either cannot change what the
+      // client signed for.
+      promoDiscount: priced.promoAmount,
+      promoEndsAt: quote.promoEndsAt,
       total: priced.total,
       lineItems: quote.lineItems,
       scopeGroups: quote.scopeGroups,
@@ -880,6 +931,12 @@ export async function POST(request, { params }) {
             // Recorded so the invoice raised from this quote carries the
             // discount and its "How to pay" leaves the card link off.
             offlineDiscountChosen: priced.offlineChosen,
+            // Whether the promotion still stood when they approved, as the
+            // SERVER judged it. The invoice folds the same saving into its
+            // discount from this flag (lib/invoices/createInvoiceFromQuote.js)
+            // — without it, subtotal − discount + tax on the invoice would
+            // stop equalling the total the client signed.
+            promoDiscountChosen: priced.promoChosen,
           }
         : {}),
     },
@@ -1274,9 +1331,23 @@ async function renderApprovedQuotePdf(quote, companyId, priced, language, signat
       subtotal: priced.subtotal,
       tax: priced.tax,
       total: priced.total,
+      // ── Why acceptedTotal is threaded in too ────────────────────────────
+      //
+      // `quote` was loaded BEFORE this request wrote the acceptance, so
+      // quote.acceptedTotal is still null here — the same trap the signature
+      // note below describes. TotalsSection only prints a conditional
+      // discount as a ROW when the totals it is given ARE the accepted ones,
+      // and it tests that by comparing total against acceptedTotal: with null
+      // there, the e-transfer / cheque discount the client ticked printed on
+      // neither the signed copy nor the filed one, and the promotion would
+      // have inherited the same silence. These ARE the accepted figures.
+      acceptedTotal: priced.total,
       // The signed PDF prints the discount the client took as a discount
       // row, not as an offer — TotalsSection reads this flag.
       offlineDiscountChosen: priced.offlineChosen,
+      // Same for the promotion: a row on the signed copy when it was taken,
+      // and nothing at all when it had already ended.
+      promoDiscountChosen: priced.promoChosen,
       signature: signatureRecord || quote.signature || null,
     },
     company: fullCompany,

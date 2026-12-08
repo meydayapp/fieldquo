@@ -55,9 +55,18 @@ import { accessiblePair } from "@/lib/brand/colour";
 import {
   documentTheme,
   fillPair,
+  neutralPair,
   ruleColor,
   washPair,
 } from "@/lib/documents/theme";
+import {
+  promoCountdown,
+  promoCountdownText,
+  promoEndedLabel,
+  promoOfferLabel,
+  promoRowLabel,
+  promoSaving,
+} from "@/lib/quotes/promoDiscount";
 import SignaturePad from "@/app/components/SignaturePad";
 import HowToPayBlock from "@/app/components/public/HowToPayBlock";
 import WaiverSign from "@/app/components/public/WaiverSign";
@@ -145,6 +154,18 @@ export default function QuoteApproval({ token, sample = null }) {
   // the server; the amount below is an illustration from the quote's own
   // stored percentage, and the server reprices from its rows at approval.
   const [payOffline, setPayOffline] = useState(false);
+  // ── The promotion's clock ────────────────────────────────────────────────
+  //
+  // One `now`, re-read on a timer, so the banner's countdown and the figures
+  // in the totals can never disagree about whether the offer is still open.
+  //
+  // Twenty seconds, not one: the smallest unit this counts in is a MINUTE
+  // (see promoCountdown — a seconds display on a seven-day offer is theatre),
+  // so a second-by-second interval would re-render the whole document sixty
+  // times a minute on a phone to change nothing. Started only when there is a
+  // promotion to count, and torn down when the deadline passes — a timer that
+  // runs forever on a page left open in a driveway is somebody's battery.
+  const [nowTick, setNowTick] = useState(() => Date.now());
   const canSign =
     sigName.trim().length > 1 && Boolean(sigDataUrl) && sigConsent;
 
@@ -340,18 +361,48 @@ export default function QuoteApproval({ token, sample = null }) {
     const offlineOn = offlinePct > 0 && (quote.offlineDiscount?.chosen || payOffline);
     const offlineBase = Math.max(0, subtotal - Number(quote.discount || 0));
     const offline = offlineOn ? Math.round(offlineBase * offlinePct) / 100 : 0;
-    const tax = Math.max(0, Number(quote.tax || 0) + taxableExtras * rate - offline * rate);
-    const total = subtotal - Number(quote.discount || 0) - offline + tax;
+    // ── The time-limited promotion ────────────────────────────────────────
+    //
+    // Mirrored from priceWithAddOns on the server, which is the only arithmetic
+    // that counts: last off before tax, after the flat and the e-transfer /
+    // cheque discounts, clamped by the same pure helper. `kind` was decided
+    // server-side; this page only stops applying it once ITS clock passes the
+    // deadline, so the figures stop promising a saving the approval would
+    // refuse. The page sends nothing about it either way.
+    // Only while there is a decision left to make. A DECLINED quote whose
+    // offer is still technically open must not show a discounted total: the
+    // client said no, nothing was applied, and the figures have to be the
+    // ones the company would honour if they changed their mind.
+    const awaiting = quote.status !== "accepted" && quote.status !== "declined";
+    const promoLive =
+      awaiting &&
+      quote.promo?.kind === "offer" &&
+      promoCountdown(quote.promo.endsAt, new Date(nowTick))?.expired === false;
+    const promoOn = quote.promo?.kind === "row" || promoLive;
+    const promo = promoOn
+      ? promoSaving(
+          { promoDiscountAmount: quote.promo.amount },
+          subtotal - Number(quote.discount || 0) - offline,
+        )
+      : 0;
+    const tax = Math.max(
+      0,
+      Number(quote.tax || 0) + taxableExtras * rate - (offline + promo) * rate,
+    );
+    const total = subtotal - Number(quote.discount || 0) - offline - promo + tax;
 
     return {
       extras,
       subtotal,
       tax,
       offline,
+      promo,
+      promoOn,
+      promoLive,
       // After a decision, show what the server actually recorded.
       total: settledTotal ?? total,
     };
-  }, [quote, picked, settledTotal, payOffline]);
+  }, [quote, picked, settledTotal, payOffline, nowTick]);
 
   /**
    * The monthly instalment shown under the total, or null.
@@ -408,6 +459,22 @@ export default function QuoteApproval({ token, sample = null }) {
     }
     fetch(`/api/public/quotes/${token}/viewed`, { method: "POST", keepalive: true }).catch(() => {});
   }, [sample, quote, token]);
+
+  // The promotion's clock. Runs only while there is an open offer to count
+  // down, and stops itself the moment the deadline passes — the banner then
+  // renders its "this ended" state from the same `nowTick` and needs no
+  // further ticks. Computed before the early returns so the hook order is
+  // stable, like every other effect on this page.
+  const promoEndsAt = quote?.promo?.endsAt || null;
+  const promoOpen = quote?.promo?.kind === "offer";
+  useEffect(() => {
+    if (!promoOpen || !promoEndsAt) return undefined;
+    const id = setInterval(() => {
+      setNowTick(Date.now());
+      if (new Date(promoEndsAt).getTime() - Date.now() <= 0) clearInterval(id);
+    }, 20_000);
+    return () => clearInterval(id);
+  }, [promoOpen, promoEndsAt]);
 
   useEffect(() => {
     if (typeof window === "undefined" || !quote) return undefined;
@@ -527,6 +594,29 @@ export default function QuoteApproval({ token, sample = null }) {
   // underneath explaining which province the rate came from. See
   // lib/tax/documentTax.js for why zero is not a statement.
   const taxIsAFigure = pricing.tax !== 0 || quote.taxKind === "charged";
+
+  // ── When the promotion's banner is drawn ────────────────────────────────
+  //
+  // While there is still a decision to make, and never over a quote that has
+  // already been answered. The three cases that look alike and are not:
+  //
+  //   kind "row"  the client TOOK it. The banner's other state would read
+  //               "this promotion ended — the price above is the full price",
+  //               which on this quote is simply false: the price above is the
+  //               discounted one they signed for. The totals row says it
+  //               instead.
+  //   accepted /  nothing is left to hurry. An offer over a decided quote is
+  //   declined    a control that appears to work and doesn't.
+  //   `decided`   the same, for the decision made in THIS tab a second ago.
+  //
+  // A draft PREVIEW does show it: the whole point of that screen is seeing
+  // what the client will see.
+  const promoBannerShown =
+    Boolean(quote.promo) &&
+    quote.promo.kind !== "row" &&
+    !decided &&
+    quote.status !== "accepted" &&
+    quote.status !== "declined";
 
   const toggle = (id) =>
     setPicked((prev) =>
@@ -762,6 +852,27 @@ export default function QuoteApproval({ token, sample = null }) {
             <p className="text-sm mt-2 text-[#2d2520]/70">
               {labels.validUntil} {fmt.date(quote.validUntil)}
             </p>
+          )}
+          {/* ── The time-limited promotion ──────────────────────────────────
+              Beside the quote's own expiry, because the two are different
+              dates and reading them together is the point: a quote good for
+              thirty days may carry a seven-day offer.
+
+              Deliberately NOT hidden once the deadline passes. The client may
+              have been looking at it a minute earlier, and a banner that
+              vanishes leaves them arguing for a price nothing on the page
+              explains. It says the offer ended and the figures above go back
+              to the full price, which is what the server will charge. */}
+          {promoBannerShown && (
+            <PromoBanner
+              promo={quote.promo}
+              live={pricing.promoLive}
+              now={nowTick}
+              language={language}
+              money={money}
+              date={fmt.date}
+              theme={theme}
+            />
           )}
           {/* The company's own boxes flagged for the document, in the same
               words as the PDF attached to the email that brought them here. */}
@@ -1331,6 +1442,14 @@ export default function QuoteApproval({ token, sample = null }) {
             {quote.offlineDiscount?.chosen && decided && (
               <Row label={quote.offlineDiscount.label} value={-pricing.offline} money={money} />
             )}
+            {/* The promotion as a row — while it stands, so the total the
+                client is looking at is the one they would pay, and after the
+                decision when the server recorded that they took it. Nothing
+                is ticked here: the saving is not a choice, it is a deadline,
+                and the server decides from its own clock at approval. */}
+            {pricing.promoOn && (
+              <Row label={promoRowLabel(language)} value={-pricing.promo} money={money} />
+            )}
             {/* ── Not always a number ────────────────────────────────────
                 A money row reading "$0.00" says tax was worked out and came to
                 nothing. Q-2026-0011 said that here on $5,250 of Ontario work
@@ -1820,6 +1939,69 @@ function scopeOfWork(groups) {
     }
   }
   return out;
+}
+
+/**
+ * The promotion's banner: the saving, the deadline, and a live clock.
+ *
+ * ── Colour is measured, never picked ────────────────────────────────────────
+ *
+ * A banner whose whole job is to be noticed is exactly where a hand-rolled
+ * "brand colour with white text on it" goes wrong — contractors pick yellow,
+ * white, black and mid-grey, and three of those put this text under 4.5:1. So
+ * the live state sits on washPair(), whose surface AND text are both measured
+ * against each other (and which substitutes a neutral chip when the brand is
+ * near-white, so the panel is still visible), and the ended state sits on
+ * neutralPair(), which is brand-independent on purpose: a finished offer
+ * should not read as the company's accent. scripts/check-quote-promo.mjs runs
+ * the arithmetic on both across those four hostile brands.
+ *
+ * ── What a screen reader hears ──────────────────────────────────────────────
+ *
+ * The sentence — "Confirm by 12 December to save $1,200.00" — is the
+ * accessible content and it is static, so it is announced once. The ticking
+ * counter beside it is aria-hidden: it says nothing the sentence does not, and
+ * announcing "2 days, 4 hours left" every twenty seconds would make the page
+ * unusable for the person least able to skip past it. There is deliberately no
+ * aria-live region here at all.
+ */
+function PromoBanner({ promo, live, now, language, money, date, theme }) {
+  const wash = washPair(theme);
+  const neutral = neutralPair(theme);
+  const ended = !live;
+  const left = promoCountdownText(promo.endsAt, { language, now: new Date(now) });
+
+  return (
+    <div
+      data-promo-banner
+      data-promo-state={ended ? "ended" : "live"}
+      className="mt-3 rounded-lg px-4 py-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1"
+      style={
+        ended
+          ? { backgroundColor: neutral.bg }
+          : { backgroundColor: wash.bg, borderLeft: `3px solid ${wash.accent}` }
+      }
+    >
+      <p
+        className={`text-sm ${ended ? "" : "font-semibold"}`}
+        style={{ color: ended ? neutral.fg : wash.ink }}
+      >
+        {ended
+          ? promoEndedLabel({ endsAt: promo.endsAt, language, date })
+          : promoOfferLabel({ endsAt: promo.endsAt, amount: promo.amount, language, date, money })}
+      </p>
+      {!ended && left && (
+        <span
+          aria-hidden="true"
+          data-promo-clock
+          className="text-sm font-semibold tabular-nums"
+          style={{ color: wash.accent }}
+        >
+          {left}
+        </span>
+      )}
+    </div>
+  );
 }
 
 function Shell({ children, wide = false }) {

@@ -49,6 +49,7 @@ import { TEAM_NOTICE_COPY } from "@/lib/i18n/teamNoticeCopy";
 import { CLIENT_ALERT_COPY } from "@/lib/i18n/clientAlertCopy";
 import { SURVEY_COPY } from "@/lib/reviews/satisfaction";
 import { SITE_COPY } from "@/lib/site/siteCopy";
+import { PROMO_COPY } from "@/lib/quotes/promoDiscount";
 
 let pass = 0;
 const failures = [];
@@ -193,6 +194,14 @@ const TABLES = [
   // client twice. This row is why it cannot happen to the ninth language.
   ["lib/reviews/satisfaction.js", "the one-question satisfaction survey a client answers", SURVEY_COPY],
   ["lib/site/siteCopy.js", "the chrome around a contractor's public website", SITE_COPY],
+  // The time-limited promotion (2026-12-07): the banner with the countdown on
+  // /q/[token], the line the PDF and the covering email carry, and the
+  // "24 hours left" text. Listed here rather than only in its own check
+  // because the failure this file exists to stop is precisely the one the
+  // offlineDiscount.js header records — a table that stopped at `it` while the
+  // governing list grew — and this one is read by a homeowner being asked to
+  // decide today.
+  ["lib/quotes/promoDiscount.js", "the time-limited promotion's banner, document line and reminder text", PROMO_COPY],
 ];
 
 // Dot-joined key paths, one entry per leaf. clientDocCopy nests `selfQuote` and

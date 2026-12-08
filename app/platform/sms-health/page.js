@@ -37,6 +37,7 @@ const PURPOSE_LABELS = {
   lead_follow_up: "Enquiry follow-up (automatic)",
   quote_follow_up: "Quote follow-up (automatic)",
   change_order_follow_up: "Change order follow-up (automatic)",
+  quote_promo_reminder: "Quote promotion ending (automatic)",
   other: "Other",
 };
 

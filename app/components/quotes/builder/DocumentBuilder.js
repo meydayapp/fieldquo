@@ -147,6 +147,7 @@ import {
   offlineDiscountOfferLabel,
   OFFLINE_PAYMENT_DISCOUNT_PCT,
 } from "@/lib/payments/offlineDiscount";
+import { promoSaving } from "@/lib/quotes/promoDiscount";
 import { jsonBody } from "@/lib/jsonBody";
 import { fetchJson } from "@/lib/fetchJson";
 import { hasTakeoff } from "@/lib/pricing/takeoffTrades";
@@ -1004,6 +1005,20 @@ export default function DocumentBuilder({ b, kind = "quote" }) {
         : null;
   const offlineAmount = offlinePct ? offlineDiscountAmount(b.taxableBase, offlinePct) : 0;
 
+  // The promotion as the estimator has it on screen — both halves, or no row
+  // figure at all. Clamped by the same helper the server prices with, so the
+  // mirror cannot show a saving larger than the quote.
+  const promoRow =
+    !isInvoice && Number(b.promoDiscount) > 0 && b.promoEndsAt
+      ? {
+          amount: promoSaving(
+            { promoDiscountAmount: b.promoDiscount },
+            b.taxableBase - offlineAmount,
+          ),
+          endsAt: b.promoEndsAt,
+        }
+      : null;
+
   // Keyed on the RATE being settled, not the amount — an empty quote has $0
   // of tax at any rate (lib/tax/taxLine.js, the owner's 2026-09-21 note).
   const taxUnresolved = b.taxEnabled && !b.taxLine?.resolved;
@@ -1015,6 +1030,30 @@ export default function DocumentBuilder({ b, kind = "quote" }) {
     offlinePct
       ? { key: "offline", label: offlineDiscountOfferLabel(offlinePct, b.quoteLanguage || b.companyLanguage), value: `− ${money(offlineAmount)}`, tone: "good", note: t("app.docBuilder.offlineNote", "The client ticks this on their quote; the total they sign changes when they do.") }
       : null,
+    // ── The time-limited promotion ───────────────────────────────────────
+    //
+    // Always a row on a quote, set or not — the same reasoning the expiry row
+    // above carries: a row that disappears when empty is a term with no
+    // visible way to add one. The figure is NOT in the total beside it, and
+    // the note says so, because the saving only exists if the client approves
+    // before the deadline (lib/quotes/promoDiscount.js).
+    isInvoice
+      ? null
+      : promoRow
+        ? {
+            key: "promo",
+            label: t("app.quotePromo.label"),
+            value: `− ${money(promoRow.amount)}`,
+            tone: "good",
+            editLabel: t("app.quotePromo.label"),
+            note: t("app.quotePromo.builderNote", { date: formatDate(promoRow.endsAt) }),
+          }
+        : {
+            key: "promo",
+            label: t("app.quotePromo.label"),
+            value: t("app.docBuilder.none", "none"),
+            editLabel: t("app.quotePromo.label"),
+          },
     {
       key: "tax",
       label: labels.tax,
@@ -1068,6 +1107,13 @@ export default function DocumentBuilder({ b, kind = "quote" }) {
     subtotal: b.subtotal,
     discount: b.discount,
     onDiscountChange: b.setDiscount,
+    // The promotion, on a quote only: an invoice is raised after the client
+    // has already decided, so there is nothing left to offer a deadline on.
+    // Null handlers render no control at all rather than a dead one.
+    promoDiscount: isInvoice ? "" : b.promoDiscount,
+    onPromoDiscountChange: isInvoice ? null : b.setPromoDiscount,
+    promoEndsAt: isInvoice ? "" : b.promoEndsAt,
+    onPromoEndsAtChange: isInvoice ? null : b.setPromoEndsAt,
     taxRate: b.taxRate,
     onTaxRateChange: (v) => {
       b.setTaxRate(v);
@@ -1818,12 +1864,27 @@ export default function DocumentBuilder({ b, kind = "quote" }) {
               total={{ label: b.taxEnabled ? t("app.quoteNew.totalInclTax") : t("app.quoteNew.totalNoTax"), value: money(b.total) }}
               edit={{
                 row: (key) => {
-                  if (key === "discount" || key === "tax") setEditing((e) => (e === key ? null : key));
+                  // "promo" only on a quote: the row is not drawn on an
+                  // invoice, and a key the panel below cannot open is a row
+                  // that looks editable and isn't.
+                  if (key === "discount" || key === "tax" || (key === "promo" && !isInvoice)) {
+                    setEditing((e) => (e === key ? null : key));
+                  }
                 },
               }}
             >
-              {(editing === "discount" || editing === "tax") && (
-                <InlinePanel title={editing === "discount" ? t("app.quoteEdit.discount") : t("app.quoteEdit.taxRate")} onClose={() => setEditing(null)} t={t}>
+              {(editing === "discount" || editing === "tax" || editing === "promo") && (
+                <InlinePanel
+                  title={
+                    editing === "discount"
+                      ? t("app.quoteEdit.discount")
+                      : editing === "promo"
+                        ? t("app.quotePromo.label")
+                        : t("app.quoteEdit.taxRate")
+                  }
+                  onClose={() => setEditing(null)}
+                  t={t}
+                >
                   <QuoteTermsFields {...termsProps} only={editing} startChanging />
                 </InlinePanel>
               )}

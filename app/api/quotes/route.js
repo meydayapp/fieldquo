@@ -37,6 +37,7 @@ import { requireCreatedVia } from "@/lib/quotes/createdVia";
 import { mintShareToken } from "@/lib/quotes/shareToken";
 import { normaliseSiteAddress } from "@/lib/geo/geocodeJob";
 import { offlineDiscountPctFor } from "@/lib/payments/offlineDiscount";
+import { readPromoInput } from "@/lib/quotes/promoDiscount";
 import { attachDefaultWaivers } from "@/lib/waivers/service";
 import { readClientPoInput } from "@/lib/documents/clientPo";
 import { readPresentationInput, hasPresentationOverride } from "@/lib/proposal/sections";
@@ -379,6 +380,21 @@ export async function POST(request) {
     });
   })();
 
+  // ── The time-limited promotion ────────────────────────────────────────────
+  //
+  // One pure reader for both quote routes (lib/quotes/promoDiscount.js
+  // readPromoInput), so the builder is held to the same rules whatever it
+  // saves through. REFUSED rather than corrected when the deadline outlives
+  // the quote's own expiry or sits in the past: clamping would change a term
+  // the estimator typed without telling them. Nothing is written when the
+  // request says nothing about it.
+  const promo = readPromoInput({
+    promoDiscountAmount: body?.promoDiscountAmount,
+    promoEndsAt: body?.promoEndsAt,
+    validUntil,
+  });
+  if (!promo.ok) return NextResponse.json({ error: promo.error }, { status: 400 });
+
   try {
     // A costing block from someone without the toggle used to be dropped right
     // below and the save answered 200 — the panel's contents gone, nothing
@@ -501,6 +517,9 @@ export async function POST(request) {
       // company's switch and frozen here — the browser never sends it, and a
       // sent quote never re-reads it (lib/payments/offlineDiscount.js).
       offlineDiscountPct: offlineDiscountPctFor(company),
+      // The promotion, when this save offered one. Omitted entirely otherwise,
+      // so a create that never mentioned it writes the row it always wrote.
+      ...(promo.data || {}),
       // Same boundary the public self-quote intake uses — the browser sends
       // URLs, and these end up on a document a homeowner opens, so nothing
       // reaches the column that isn't an https media entry we recognise.
