@@ -548,7 +548,7 @@ section("4. The route reads it and the screen draws it above the rules — only 
   const catalogue = read("app/i18n/appMessages.js");
   const keys = ["aiScriptHeading", "aiScriptGenerated", "aiScriptGeneratedNoCrawl", "aiScriptOpener", "aiScriptWhatWeSaw", "aiScriptWhyNow", "aiScriptQuestions", "aiScriptObjections", "aiScriptClose", "aiScriptDoNotSay", "aiScriptRulesBelow"];
   ok("every heading is in the catalogue nine times — one per language",
-    keys.every((k) => (catalogue.match(new RegExp(`"app\\.salesCall\\.${k}":`, "g")) || []).length === 9),
+    keys.every((k) => (catalogue.match(new RegExp(`"app\\.salesCall\\.${k}":`, "g")) || []).length === 10),
     keys.map((k) => [k, (catalogue.match(new RegExp(`"app\\.salesCall\\.${k}":`, "g")) || []).length]));
 }
 
@@ -791,7 +791,7 @@ const MODEL_OPENER =
   // ── The screen prints the citations ────────────────────────────────────
   const draw = decomment(read("app/components/sales/CallPlaybook.js"));
   ok("the screen prints the citations under their own heading, only when there are any", /script\.citations\?\.length \?/.test(draw) && /aiScriptCitations/.test(draw));
-  ok("…keyed in nine languages", (read("app/i18n/appMessages.js").match(/"app\.salesCall\.aiScriptCitations":/g) || []).length === 9);
+  ok("…keyed in ten languages", (read("app/i18n/appMessages.js").match(/"app\.salesCall\.aiScriptCitations":/g) || []).length === 10);
 
   // ── What the rewrite costs ─────────────────────────────────────────────
   const promptTokens = Math.ceil((richPrompt.length + 400) / 4);
@@ -968,7 +968,7 @@ section("8. Three languages — English, French, Spanish");
     ok("…and a storage that throws is a null, not a crash", rememberedScriptLanguage(sl, { getItem() { throw new Error("private"); } }) === null && rememberScriptLanguage(sl, "es", { setItem() { throw new Error("private"); } }) === false);
     const catalogue = read("app/i18n/appMessages.js");
     for (const k of ["scriptLanguage", "scriptLanguageLoading", "scriptLanguageFallback"]) {
-      ok(`app.salesCall.${k} is in the catalogue nine times`, (catalogue.match(new RegExp(`"app\\.salesCall\\.${k}":`, "g")) || []).length === 9);
+      ok(`app.salesCall.${k} is in the catalogue ten times`, (catalogue.match(new RegExp(`"app\\.salesCall\\.${k}":`, "g")) || []).length === 10);
     }
     ok("the rules-below sentence no longer says the script is English", !/aiScriptRulesBelow": "Written in English/.test(catalogue));
   }

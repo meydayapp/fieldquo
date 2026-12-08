@@ -243,7 +243,7 @@ section("5. Every string exists in every marketing language");
 const LANGS = Object.keys(INDUSTRY_MESSAGES);
 const EN = INDUSTRY_MESSAGES.en.showcase;
 const KEYS = Object.keys(EN);
-ok("nine languages", LANGS.length === 9, LANGS);
+ok("ten languages", LANGS.length === 10, LANGS);
 for (const code of LANGS) {
   const own = INDUSTRY_MESSAGES[code].showcase || {};
   const missing = KEYS.filter((k) => own[k] === undefined || own[k] === "" || (Array.isArray(own[k]) && own[k].length !== EN[k].length));

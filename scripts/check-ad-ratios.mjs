@@ -416,7 +416,7 @@ for (const [code, dict] of Object.entries(APP_MESSAGES)) {
     }
   }
 }
-ok(Object.keys(APP_MESSAGES).length === 9, "…across all nine app languages", Object.keys(APP_MESSAGES));
+ok(Object.keys(APP_MESSAGES).length === 10, "…across all ten app languages", Object.keys(APP_MESSAGES));
 
 console.log(`\n${fail === 0 ? "ALL PASS" : fail + " FAILED"}`);
 process.exit(fail ? 1 : 0);

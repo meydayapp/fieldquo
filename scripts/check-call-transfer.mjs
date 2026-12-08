@@ -996,7 +996,7 @@ section("8. The routes actually use it");
   ok("no input a rep could type a number into", !/type="tel"/.test(control) && !/inputMode/.test(control));
   const messages = read("app/i18n/appMessages.js");
   for (const key of ["groupYourTeam", "groupTeamEmpty", "groupPhone", "groupQueue", "queueTarget", "queueTargetWhy", "phoneVoicemailNotice", "aColleague"]) {
-    ok(`app.salesDial.${key} exists in all nine languages`, (messages.match(new RegExp(`"app\\.salesDial\\.${key}":`, "g")) || []).length === 9);
+    ok(`app.salesDial.${key} exists in all ten languages`, (messages.match(new RegExp(`"app\\.salesDial\\.${key}":`, "g")) || []).length === 10);
   }
 
   const inbound = source("app/api/rep-dial/inbound/route.js");

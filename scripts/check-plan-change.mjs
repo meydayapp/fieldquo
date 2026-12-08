@@ -661,7 +661,7 @@ console.log("\nEvery new string, in all nine language blocks");
   ];
   const src = readFileSync("app/i18n/appMessages.js", "utf8");
   const starts = [...src.matchAll(/^const ([a-z]{2}) = \{/gm)];
-  ok("nine language blocks found", starts.length === 9, starts.map((m) => m[1]));
+  ok("ten language blocks found", starts.length === 10, starts.map((m) => m[1]));
   const blocks = starts.map((m, i) => ({
     lang: m[1],
     text: src.slice(m.index, i + 1 < starts.length ? starts[i + 1].index : src.length),

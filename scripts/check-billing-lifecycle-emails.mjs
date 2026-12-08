@@ -182,7 +182,7 @@ console.log("\n── 2. Subscription letters in every app language ────
       if (partsMd5(buildBillingEmail({ ...input, language: lang, mailingAddress: "" })) !== PARTS_BEFORE[`${lang}:${name}`]) moved.push(`${lang}:${name}`);
     }
   }
-  ok(`every letter's words are what the old shell carried — ${APP_LANGS.length * 12} md5s of (subject, heading, company, body HTML, button)`, moved.length === 0 && Object.keys(PARTS_BEFORE).length === 110, moved);
+  ok(`every letter's words are what the old shell carried — ${APP_LANGS.length * 12} md5s of (subject, heading, company, body HTML, button)`, moved.length === 0 && Object.keys(PARTS_BEFORE).length === 122, moved);
   const notice = buildPlatformNotice({ subject: "S", heading: "H", sub: "Alpha", paragraphs: ["<strong>x</strong>"], facts: [["a", "b"]], cta: { url, label: "Go" }, mailingAddress: "" });
   const bare = buildPlatformNotice({ heading: "Only heading", paragraphs: [], cta: null, mailingAddress: "" });
   ok("the platform notice (phone rent, auto top-up, crew line, client tickets) carries the same words", partsMd5(notice) === PARTS_BEFORE.notice && partsMd5(bare) === PARTS_BEFORE.noticeBare);

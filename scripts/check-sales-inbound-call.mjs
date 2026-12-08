@@ -1636,7 +1636,7 @@ delete globalThis.__inboundDb;
   ];
   const langs = Object.keys(APP_MESSAGES);
   const missing = langs.flatMap((l) => keys.filter((k) => typeof APP_MESSAGES[l][k] !== "string" || !APP_MESSAGES[l][k].trim()).map((k) => `${l}:${k}`));
-  ok(`every new rep-facing string exists in all ${langs.length} languages`, langs.length === 9 && missing.length === 0, missing);
+  ok(`every new rep-facing string exists in all ${langs.length} languages`, langs.length === 10 && missing.length === 0, missing);
   ok("…and the placeholders survive translation", langs.every((l) => /\{who\}/.test(APP_MESSAGES[l]["app.notify.missedCall.body"]) && /\{ago\}/.test(APP_MESSAGES[l]["app.notify.missedCall.body"]) && /\{minutes\}/.test(APP_MESSAGES[l]["app.notify.ago.minutes"]) && /\{seconds\}/.test(APP_MESSAGES[l]["app.notify.voicemail.body"])));
 }
 

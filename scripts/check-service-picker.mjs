@@ -532,7 +532,7 @@ console.log("F. the words, in nine languages");
     const bad = keys.filter((k) => k in APP_MESSAGES[lang] && holes(APP_MESSAGES[lang][k]) !== holes(APP_MESSAGES.en[k]));
     ok(`${lang}: the placeholders match English`, bad.length === 0, bad.join(", "));
   }
-  ok("nine languages", Object.keys(APP_MESSAGES).length === 9, Object.keys(APP_MESSAGES).join(","));
+  ok("ten languages", Object.keys(APP_MESSAGES).length === 10, Object.keys(APP_MESSAGES).join(","));
   // The old dialog's strings went with it — a string nothing prints is a
   // translation somebody maintains for nobody.
   const dropped = ["intro", "introInvoice", "addSelected", "select", "pricedBy", "templateInside", "addAsLine", "noRate", "ruleFilled", "ruleMeasured", "ruleNotOnQuote", "ruleTyped"].map((k) => `app.servicePicker.${k}`);

@@ -264,7 +264,7 @@ section("6. The components: every string is translated, nothing sends itself");
   const ATTR = /\b(aria-label|title|placeholder|alt)=("([^"]*)")/g;
   const NEUTRAL = new Set(["SMS", "Tab", "Esc", "Enter"]);
   const LANGS = Object.keys(APP_MESSAGES);
-  ok("nine languages in the catalogue", LANGS.length === 9, LANGS);
+  ok("ten languages in the catalogue", LANGS.length === 10, LANGS);
   const missing = [];
   for (const file of files) {
     const code = decomment(read(file));

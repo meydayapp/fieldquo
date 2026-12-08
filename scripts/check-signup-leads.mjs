@@ -778,7 +778,7 @@ section("8. The badge and the fact in all nine catalogues");
 // ═══════════════════════════════════════════════════════════════════════════
 {
   const langs = Object.keys(APP_MESSAGES);
-  ok("nine catalogues", langs.length === 9, langs.join(","));
+  ok("ten catalogues", langs.length === 10, langs.join(","));
   const keys = [
     ...Object.values(SIGNUP_BADGE_KEYS),
     "app.signupLead.ago.minutes", "app.signupLead.ago.hours", "app.signupLead.ago.days",

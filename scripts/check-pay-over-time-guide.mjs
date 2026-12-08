@@ -285,7 +285,7 @@ async function main() {
   }
 
   // ═══════════════════════════════════════════════════════════════════════
-  section("4. The guide, rendered — eight languages, white-label, no money");
+  section("4. The guide, rendered — nine languages, white-label, no money");
   // ═══════════════════════════════════════════════════════════════════════
 
   ok("the guide covers exactly the client languages (app/i18n/languages.js)",
@@ -450,7 +450,7 @@ async function main() {
       if (RANGE.test(str) || WHEN.test(str)) helpBad.push(`helpArticles offer-financing: ${str.slice(0, 60)}`);
     }
     // Settings › Payments, the contractor's own card (app/i18n/appMessages.js,
-    // nine locales): it described Affirm alone with "$50 and $30,000". Now
+    // ten locales): it described Affirm alone with "$50 and $30,000". Now
     // both providers, Stripe deciding each, and Affirm's range only as {min}
     // / {max} from the provider table — never a typed figure.
     const app = read("app/i18n/appMessages.js");

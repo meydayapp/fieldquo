@@ -3,15 +3,15 @@
 //   npm run check:instant-quote-copy
 //   node --import ./scripts/alias-loader.mjs --import ./scripts/db-stub-loader.mjs scripts/check-instant-quote-copy.mjs
 //
-// The public instant-estimate page in its eight languages, executed rather
+// The public instant-estimate page in its nine languages, executed rather
 // than read:
 //
 //   1. lib/i18n/instantQuoteCopy.js — and every other table the flow reads —
-//      carries every key in all eight languages, with no English sentence
+//      carries every key in all nine languages, with no English sentence
 //      left standing inside a non-English block (an equal-to-English string,
 //      a run of English function words, or — for Ukrainian and Punjabi — a
 //      sentence with no Cyrillic / Gurmukhi in it at all).
-//   2. Every instant trade has a chip label and a report noun in the eight
+//   2. Every instant trade has a chip label and a report noun in the nine
 //      languages, and the English one is the label the server has always used.
 //   3. Every junk-removal item and job type is named in the seven others.
 //   4. The payload really is localised: loadCompanyInstantTrades over the db
@@ -24,7 +24,7 @@
 //      it used to hardcode.
 //   6b. The company's choice: unset → exactly en/fr/es (today's forms do not
 //      change), a saved ["de","pa"] is honoured, a crafted ?lang= for a
-//      language it does not offer never wins, and the save accepts all eight
+//      language it does not offer never wins, and the save accepts all nine
 //      and refuses [] and junk.
 //   7. The pills and the button measure ≥ 4.5:1 on five hostile brands.
 import { readFileSync } from "node:fs";
@@ -90,19 +90,19 @@ const ok = (name, cond, got) => {
 const OTHERS = INSTANT_QUOTE_LANGUAGES.filter((l) => l !== "en");
 
 // ── 0. The language list itself ────────────────────────────────────────────
-console.log("\nThe form's languages are the product's eight");
+console.log("\nThe form's languages are the product's nine");
 ok("INSTANT_QUOTE_LANGUAGES is app/i18n/languages.js LANGUAGE_CODES, in that order", JSON.stringify(INSTANT_QUOTE_LANGUAGES) === JSON.stringify(LANGUAGE_CODES), INSTANT_QUOTE_LANGUAGES);
-ok("…eight of them, and no zh / ko / pt / ru", INSTANT_QUOTE_LANGUAGES.length === 8 && !["zh", "ko", "pt", "ru"].some((l) => INSTANT_QUOTE_LANGUAGES.includes(l)));
+ok("…nine of them, and no zh / ko / pt", INSTANT_QUOTE_LANGUAGES.length === 9 && !["zh", "ko", "pt"].some((l) => INSTANT_QUOTE_LANGUAGES.includes(l)));
 ok("the never-chosen default is exactly en / fr / es", JSON.stringify(INSTANT_QUOTE_DEFAULT_LANGUAGES) === JSON.stringify(["en", "fr", "es"]));
 ok("instantQuoteLanguage: fr-CA → fr, ES → es, de-AT → de, pa-IN → pa, UK → uk, it → it", instantQuoteLanguage("fr-CA") === "fr" && instantQuoteLanguage("ES") === "es" && instantQuoteLanguage("de-AT") === "de" && instantQuoteLanguage("pa-IN") === "pa" && instantQuoteLanguage("UK") === "uk" && instantQuoteLanguage("it") === "it");
 ok("instantQuoteLanguage: a browser's Filipino (fil, fil-PH) is Tagalog", instantQuoteLanguage("fil") === "tl" && instantQuoteLanguage("fil-PH") === "tl" && instantQuoteLanguage("tl") === "tl");
-ok("instantQuoteLanguage refuses zh, ko, pt, ru, xx, '', null, <script>", ["zh", "zh-CN", "ko", "pt-BR", "ru", "xx", "", null, "<script>"].every((v) => instantQuoteLanguage(v) === null));
+ok("instantQuoteLanguage refuses zh, ko, pt, xx, '', null, <script>", ["zh", "zh-CN", "ko", "pt-BR", "xx", "", null, "<script>"].every((v) => instantQuoteLanguage(v) === null));
 ok("every language has a number locale of its own", INSTANT_QUOTE_LANGUAGES.every((l) => typeof instantQuoteLocale(l) === "string" && instantQuoteLocale(l).toLowerCase().startsWith(l === "tl" ? "fil" : l)) && instantQuoteLocale("xx") === "en-CA");
 {
   const native = Object.fromEntries(LANGUAGES.map((l) => [l.code, l.nativeName]));
   const names = INSTANT_QUOTE_COPY.en.languageNames;
   ok("every pill name is the language's own name (languages.js nativeName)", INSTANT_QUOTE_LANGUAGES.every((l) => names[l] === native[l]), names);
-  ok("…and every block draws the same eight names", INSTANT_QUOTE_LANGUAGES.every((l) => JSON.stringify(INSTANT_QUOTE_COPY[l].languageNames) === JSON.stringify(names)));
+  ok("…and every block draws the same nine names", INSTANT_QUOTE_LANGUAGES.every((l) => JSON.stringify(INSTANT_QUOTE_COPY[l].languageNames) === JSON.stringify(names)));
 }
 
 // Walk a copy table: every leaf path with its value, functions probed with
@@ -146,8 +146,8 @@ const SCRIPT = { uk: /[Ѐ-ӿ]/, pa: /[਀-੿]/ };
 const LATIN_OK = /^(?:[\sXYZ\d.,:;!?·—–\-+*/()"'«»„“”$%№#|]|PDF|BBQ|Enter|L|U|Littlerock|St|sq|ft)*$/u;
 
 function checkTable(name, table) {
-  console.log(`\n${name}: eight languages, no English left inside the other seven`);
-  ok(`${name}: exactly the eight languages`, INSTANT_QUOTE_LANGUAGES.every((l) => table[l]) && Object.keys(table).length === 8, Object.keys(table));
+  console.log(`\n${name}: nine languages, no English left inside the other eight`);
+  ok(`${name}: exactly the nine languages`, INSTANT_QUOTE_LANGUAGES.every((l) => table[l]) && Object.keys(table).length === 9, Object.keys(table));
   const en = new Map(leaves(table.en));
   for (const code of OTHERS) {
     const other = new Map(leaves(table[code] || {}));
@@ -177,14 +177,14 @@ checkTable("measureDocCopy", MEASURE_DOC_COPY);
 checkTable("tradeQuestions", TRADE_QUESTION_COPY);
 checkTable("serviceArea", SERVICE_AREA_COPY);
 
-// ── 2. Every instant trade has a chip label in the eight languages ────────
-console.log("\nEvery instant trade is named in all eight languages");
+// ── 2. Every instant trade has a chip label in the nine languages ────────
+console.log("\nEvery instant trade is named in all nine languages");
 for (const trade of Object.keys(INSTANT_ESTIMATE_TRADES)) {
   const row = INSTANT_TRADE_WORDS[trade];
-  ok(`${trade}: a label in all eight`, row && INSTANT_QUOTE_LANGUAGES.every((c) => row[c]?.label?.trim()), row);
+  ok(`${trade}: a label in all nine`, row && INSTANT_QUOTE_LANGUAGES.every((c) => row[c]?.label?.trim()), row);
   ok(`${trade}: en label is the server's TRADE_LABELS entry`, row?.en?.label === TRADE_LABELS[trade], [row?.en?.label, TRADE_LABELS[trade]]);
   ok(`${trade}: no other language's label is the English one`, row && OTHERS.every((c) => row[c].label !== row.en.label));
-  ok(`${trade}: a report-title noun in all eight, none of them the English noun`, row && INSTANT_QUOTE_LANGUAGES.every((c) => row[c]?.noun?.trim()) && OTHERS.every((c) => row[c].noun !== row.en.noun));
+  ok(`${trade}: a report-title noun in all nine, none of them the English noun`, row && INSTANT_QUOTE_LANGUAGES.every((c) => row[c]?.noun?.trim()) && OTHERS.every((c) => row[c].noun !== row.en.noun));
   ok(`${trade}: uk / pa label and noun in their own scripts`, row && ["uk", "pa"].every((c) => SCRIPT[c].test(row[c].label) && SCRIPT[c].test(row[c].noun)));
 }
 ok("an unknown trade falls back to the passed English label, then the key", instantTradeLabel("zzz", "fr", "Zed") === "Zed" && instantTradeLabel("zzz", "fr") === "zzz");
@@ -298,8 +298,8 @@ console.log("\nThe language is posted, validated, and becomes the document's");
   ok("/request emails in it", /const emailLanguage = language;/.test(request));
   ok("/request creates the lead in it", /createScoredLead\(\{[\s\S]*?language: emailLanguage,/.test(request));
   ok("/request never trusts a raw `language ||` fallback any more", !/language \|\| company\.defaultLanguage/.test(request));
-  ok("the lead accepts every one of the eight (isSupported, not a three-language list)", /language: isSupported\(input\.language\) \? input\.language : null/.test(stripComments(read("lib/leads/createLead.js"))));
-  ok("the report is written in the draft's language, any of the eight", /return instantQuoteLanguage\(quote\?\.language\) \|\| "en";/.test(stripComments(read("lib/estimate/report/model.js"))));
+  ok("the lead accepts every one of the nine (isSupported, not a three-language list)", /language: isSupported\(input\.language\) \? input\.language : null/.test(stripComments(read("lib/leads/createLead.js"))));
+  ok("the report is written in the draft's language, any of the nine", /return instantQuoteLanguage\(quote\?\.language\) \|\| "en";/.test(stripComments(read("lib/estimate/report/model.js"))));
   ok("the draft's lawn lines and money follow its language, not an en/fr/es ternary", /formatMoney\(n, company\.currency, instantQuoteLocale\(docLanguage\)\)/.test(draft) && !/docLanguage === "fr"/.test(draft));
 
   ok("the form fetches the payload with ?lang=", /\/api\/instant-quote\/\$\{companySlug\}\$\{wanted \? `\?lang=\$\{wanted\}` : ""\}/.test(flow));
@@ -308,9 +308,9 @@ console.log("\nThe language is posted, validated, and becomes the document's");
   ok("the form posts language on /measure", /const payload = \{ trade: trade\.trade, intake: postedIntake\(trade, intake\), language: lang \};/.test(flow));
   ok("the form posts language, whenNeeded, answers and notes on /request", /language: lang,\s*whenNeeded,\s*answers,\s*\.\.\.\(notes\.trim\(\)/.test(flow));
   ok("?lang= pre-selects, localStorage remembers, per company", /new URLSearchParams\(window\.location\.search\)\.get\("lang"\)/.test(flow) && /fq\.instantQuote\.lang\.\$\{slug\}/.test(flow) && /storeLanguage\(companySlug, code\)/.test(flow));
-  ok("the browser's Accept-Language is tried when it is one of the eight", /instantQuoteLanguage\(window\.navigator\?\.language\)/.test(flow));
+  ok("the browser's Accept-Language is tried when it is one of the nine", /instantQuoteLanguage\(window\.navigator\?\.language\)/.test(flow));
   ok("the company's offered pills, aria-pressed on the lit one", /offeredLanguages\.map\(\(code\)/.test(flow) && /aria-pressed=\{on\}/.test(flow) && /data\?\.languages/.test(flow));
-  ok("before the payload lands, the never-chosen three are drawn — never all eight", /data\.languages\.length \? data\.languages : INSTANT_QUOTE_DEFAULT_LANGUAGES/.test(flow) && !/INSTANT_QUOTE_LANGUAGES/.test(flow));
+  ok("before the payload lands, the never-chosen three are drawn — never all nine", /data\.languages\.length \? data\.languages : INSTANT_QUOTE_DEFAULT_LANGUAGES/.test(flow) && !/INSTANT_QUOTE_LANGUAGES/.test(flow));
   ok("one language offered draws no pills at all", /offeredLanguages\.length < 2 \? null/.test(flow));
   ok("a pill for a language the company switched off cannot be chosen", /!offeredLanguages\.includes\(code\)\) return;/.test(flow));
   ok("the page takes the language the payload resolved, not the one it asked for", /const resolved = instantQuoteLanguage\(payload\.language\) \|\| "en";/.test(flow) && /if \(language !== resolved\) setLanguage\(resolved\);/.test(flow));
@@ -345,10 +345,10 @@ console.log("\nThe company's languages, and the one line under each service card
   // Pure rules first, against hostile input.
   ok("sanitise keeps only instant languages, once, in pill order", JSON.stringify(sanitiseInstantLanguages(["IT", "fr", "de", "fr", 3, null, " en ", "zh", "pa"])) === JSON.stringify(["en", "fr", "pa", "de", "it"]));
   ok("sanitise of a non-array is []", [null, undefined, "en", { en: true }, 7].every((v) => sanitiseInstantLanguages(v).length === 0));
-  ok("never chosen ([] / null / junk) offers exactly en / fr / es — today's behaviour, not all eight", [[], null, ["xx"], ["zh"], undefined].every((v) => JSON.stringify(offeredInstantLanguages({ instantQuoteLanguages: v })) === JSON.stringify(["en", "fr", "es"])));
+  ok("never chosen ([] / null / junk) offers exactly en / fr / es — today's behaviour, not all nine", [[], null, ["xx"], ["zh"], undefined].every((v) => JSON.stringify(offeredInstantLanguages({ instantQuoteLanguages: v })) === JSON.stringify(["en", "fr", "es"])));
   ok("a choice is honoured", JSON.stringify(offeredInstantLanguages({ instantQuoteLanguages: ["fr"] })) === JSON.stringify(["fr"]));
   ok("a saved [de, pa] offers exactly de and pa (in pill order: pa, de)", JSON.stringify(offeredInstantLanguages({ instantQuoteLanguages: ["de", "pa"] })) === JSON.stringify(["pa", "de"]));
-  ok("all eight can be offered", JSON.stringify(offeredInstantLanguages({ instantQuoteLanguages: [...INSTANT_QUOTE_LANGUAGES].reverse() })) === JSON.stringify(INSTANT_QUOTE_LANGUAGES));
+  ok("all nine can be offered", JSON.stringify(offeredInstantLanguages({ instantQuoteLanguages: [...INSTANT_QUOTE_LANGUAGES].reverse() })) === JSON.stringify(INSTANT_QUOTE_LANGUAGES));
   const co = { defaultLanguage: "fr", instantQuoteLanguages: ["en", "fr"] };
   ok("an offered request wins", resolveInstantLanguage(co, "en") === "en");
   ok("a switched-off request falls to the company's own language", resolveInstantLanguage(co, "es") === "fr");
@@ -362,8 +362,8 @@ console.log("\nThe company's languages, and the one line under each service card
   ok("[de, pa]: English is not offered, so ?lang=en is not English", resolveInstantLanguage(dp, "en") !== "en");
   ok("[tl]: a browser's Filipino lands on Tagalog", resolveInstantLanguage({ defaultLanguage: "en", instantQuoteLanguages: ["en", "tl"] }, "fil-PH") === "tl");
   ok("the save refuses an empty choice, unknown codes and a non-list", [[], ["zh"], ["xx", "  "], "en", null, { de: true }].every((v) => Boolean(instantLanguagesForSave(v).error)));
-  ok("the save accepts each of the eight on its own", INSTANT_QUOTE_LANGUAGES.every((l) => JSON.stringify(instantLanguagesForSave([l]).languages) === JSON.stringify([l])));
-  ok("the save accepts all eight together, in pill order", JSON.stringify(instantLanguagesForSave(["it", "de", "tl", "pa", "uk", "es", "fr", "en"]).languages) === JSON.stringify(INSTANT_QUOTE_LANGUAGES));
+  ok("the save accepts each of the nine on its own", INSTANT_QUOTE_LANGUAGES.every((l) => JSON.stringify(instantLanguagesForSave([l]).languages) === JSON.stringify([l])));
+  ok("the save accepts all nine together, in pill order", JSON.stringify(instantLanguagesForSave([...INSTANT_QUOTE_LANGUAGES].reverse()).languages) === JSON.stringify(INSTANT_QUOTE_LANGUAGES));
   ok("the save cleans what it stores", JSON.stringify(instantLanguagesForSave(["es", "EN", "zh"]).languages) === JSON.stringify(["en", "es"]));
   ok("a saved list reads back as offered", JSON.stringify(offeredInstantLanguages({ instantQuoteLanguages: instantLanguagesForSave(["de", "pa"]).languages })) === JSON.stringify(["pa", "de"]));
 
@@ -414,7 +414,7 @@ console.log("\nThe company's languages, and the one line under each service card
   const settingsRoute = stripComments(read("app/api/settings/instant-quote/route.js"));
   const settingsPage = stripComments(read("app/app/settings/instant-quotes/page.js"));
   ok("the settings PUT stores the cleaned list and refuses an empty one", /instantLanguagesForSave\(body\.instantQuoteLanguages\)/.test(settingsRoute) && /data: \{ instantQuoteLanguages: languages \}/.test(settingsRoute));
-  ok("the settings GET reports all eight, chosen and offered", /all: INSTANT_QUOTE_LANGUAGES,/.test(settingsRoute) && /chosen: sanitiseInstantLanguages\(company\?\.instantQuoteLanguages\)/.test(settingsRoute) && /offered: offeredInstantLanguages\(company \|\| \{\}\)/.test(settingsRoute));
+  ok("the settings GET reports all nine, chosen and offered", /all: INSTANT_QUOTE_LANGUAGES,/.test(settingsRoute) && /chosen: sanitiseInstantLanguages\(company\?\.instantQuoteLanguages\)/.test(settingsRoute) && /offered: offeredInstantLanguages\(company \|\| \{\}\)/.test(settingsRoute));
   ok("the settings card PUTs instantQuoteLanguages", /body: JSON\.stringify\(\{ instantQuoteLanguages: picked \}\)/.test(settingsPage) && /<LanguagesCard/.test(settingsPage));
   ok("the card draws a box per language and names each in its own words", /languages\.all\.map\(\(code\)/.test(settingsPage) && /const names = instantQuoteCopy\("en"\)\.languageNames;/.test(settingsPage));
   ok("the card's unset sentence names the three, no longer 'all of them'", /"app\.setInstantQuotes\.languages\.unsetThree"/.test(settingsPage) && /English, French and Spanish are offered/.test(settingsPage) && !/"app\.setInstantQuotes\.languages\.unset"/.test(settingsPage));

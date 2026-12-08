@@ -8,7 +8,7 @@
 // landing here is what makes a missing Ukrainian sentence a failed build
 // rather than something the owner finds by switching languages and reading his
 // own page in English. That is exactly how this page shipped English on a
-// nine-language site: the copy sat in a data module (lib/marketing/savings.js)
+// ten-language site: the copy sat in a data module (lib/marketing/savings.js)
 // that no coverage check could see. comparePages/ and featurePages/ carry the
 // same note for the same reason.
 //
@@ -24,6 +24,7 @@ import { SAVINGS_PAGE_DE } from "./de.js";
 import { SAVINGS_PAGE_ZH } from "./zh.js";
 import { SAVINGS_PAGE_KO } from "./ko.js";
 import { SAVINGS_PAGE_IT } from "./it.js";
+import { SAVINGS_PAGE_RU } from "./ru.js";
 
 export const SAVINGS_PAGE_MESSAGES = {
   en: SAVINGS_PAGE_EN,
@@ -36,6 +37,7 @@ export const SAVINGS_PAGE_MESSAGES = {
   zh: SAVINGS_PAGE_ZH,
   ko: SAVINGS_PAGE_KO,
   it: SAVINGS_PAGE_IT,
+  ru: SAVINGS_PAGE_RU,
 };
 
 export default SAVINGS_PAGE_MESSAGES;

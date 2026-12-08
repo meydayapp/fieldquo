@@ -404,7 +404,7 @@ const NEW_KEYS = [
   ...MORE.map((g) => `app.nav.groupHint.${g.key.split(".").pop()}`),
 ];
 const langs = Object.keys(APP_MESSAGES);
-ok(`the catalogue has nine languages`, langs.length === 9, langs.join(" "));
+ok(`the catalogue has ten languages`, langs.length === 10, langs.join(" "));
 for (const lang of langs) {
   const missing = NEW_KEYS.filter((k) => !APP_MESSAGES[lang][k]);
   ok(`${lang}: every shell label present`, missing.length === 0, missing.join(" "));

@@ -135,7 +135,7 @@ const ok = (label, cond, detail = "") => {
   const msgs = read("app/i18n/appMessages.js");
   for (const key of ["lineStock", "stockNote"]) {
     const n = msgs.split(`"app.purchasing.orders.${key}"`).length - 1;
-    ok(`"${key}" is translated in all nine catalogues`, n === 9, `found ${n}`);
+    ok(`"${key}" is translated in all ten catalogues`, n === 10, `found ${n}`);
   }
 }
 

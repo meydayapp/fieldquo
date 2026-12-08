@@ -5,7 +5,7 @@
 // a deploy on, so a missing Punjabi sentence on the homepage is a failed build
 // rather than an English line the owner finds by switching languages. Its own
 // directory for the reason savingsPage/ and comparePages/ give: two hundred
-// keys times nine languages would double the size of messages.js.
+// keys times ten languages would double the size of messages.js.
 //
 // Extension included on purpose — scripts/check-translations.mjs runs under
 // plain node, whose ESM resolver does not guess extensions.
@@ -19,6 +19,7 @@ import { HOME_PAGE_DE } from "./de.js";
 import { HOME_PAGE_ZH } from "./zh.js";
 import { HOME_PAGE_KO } from "./ko.js";
 import { HOME_PAGE_IT } from "./it.js";
+import { HOME_PAGE_RU } from "./ru.js";
 
 export const HOME_PAGE_MESSAGES = {
   en: HOME_PAGE_EN,
@@ -31,6 +32,7 @@ export const HOME_PAGE_MESSAGES = {
   zh: HOME_PAGE_ZH,
   ko: HOME_PAGE_KO,
   it: HOME_PAGE_IT,
+  ru: HOME_PAGE_RU,
 };
 
 export default HOME_PAGE_MESSAGES;

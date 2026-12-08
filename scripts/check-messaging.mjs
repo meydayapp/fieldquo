@@ -1613,7 +1613,7 @@ section("14. Another app controls the thread — named, translated, asked for, n
   const KEYS = ["failed", "title", "stepAutomations", "stepRouting", "stepRoutingInstagram", "after", "ask", "asking", "asked", "askFailed"]
     .map((k) => `app.messages.threadControl.${k}`);
   const langs = Object.keys(APP_MESSAGES);
-  ok("the app has nine languages to cover", langs.length === 9, langs.join(","));
+  ok("the app has ten languages to cover", langs.length === 10, langs.join(","));
   for (const lang of langs) {
     const dict = APP_MESSAGES[lang] || {};
     const missing = KEYS.filter((k) => typeof dict[k] !== "string" || !dict[k].trim());

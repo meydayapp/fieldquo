@@ -1,12 +1,12 @@
 // app/i18n/featurePages/index.js
 //
-// Six languages of /features and /features/<slug>.
+// Ten languages of /features and /features/<slug>.
 //
 // ══ Why a directory rather than 5,886 more lines in messages.js ════════════
 //
 // The same argument app/i18n/appMessages.js makes, and it is made for the same
 // reason: messages.js is the marketing catalogue, already ~2,900 lines of
-// landing-page copy edited by hand. 981 keys × six languages is twice the size
+// landing-page copy edited by hand. 981 keys × ten languages is twice the size
 // of everything else on the site put together, changes for a different reason
 // (a feature page is rewritten when the FEATURE changes), and would bury every
 // other string in the file. Merged at the bottom of messages.js, so t(), the
@@ -116,13 +116,14 @@ import de from "./de.js";
 import zh from "./zh.js";
 import ko from "./ko.js";
 import it from "./it.js";
+import ru from "./ru.js";
 
 // Extensions included on purpose, and relative rather than "@/": this module is
 // reached by scripts/check-translations.mjs under plain node, whose ESM
 // resolver has neither the bundler's alias map nor its extension guessing. The
 // same reasoning is spelled out on the import in appMessages.js, where leaving
 // it off silently broke the coverage gate.
-export const FEATURE_PAGE_MESSAGES = { en, fr, es, uk, pa, tl, de, zh, ko, it };
+export const FEATURE_PAGE_MESSAGES = { en, fr, es, uk, pa, tl, de, zh, ko, it, ru };
 
 /** Every key English carries — the list the coverage check holds the rest to. */
 export const FEATURE_PAGE_MESSAGE_KEYS = Object.keys(en);

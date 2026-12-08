@@ -429,7 +429,7 @@ console.log("\nThe settings screen, the route and the form");
     "materials.standard.ratePerSqft", "scopeSurcharge.exterior", "conditionSurcharge.fair", "conditionSurcharge.poor", "minCharge",
   ].map((k) => `app.setInstantQuotes.${k}`);
   const langs = Object.keys(APP_MESSAGES);
-  ok("nine catalogues", langs.length === 9, langs);
+  ok("ten catalogues", langs.length === 10, langs);
   const missing = langs.flatMap((l) => KEYS.filter((k) => !(k in APP_MESSAGES[l])).map((k) => `${l}:${k}`));
   ok("every new key exists in all nine", missing.length === 0, missing);
   ok("the retired key is gone from all nine", langs.every((l) => !("app.setInstantQuotes.interiorExterior" in APP_MESSAGES[l])));

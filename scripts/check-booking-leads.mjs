@@ -235,7 +235,7 @@ ok("the booking's appointment is the lead's appointment (it reaches \"appointmen
 section("5. Labels and wiring");
 // ═══════════════════════════════════════════════════════════════════════════
 const langs = Object.keys(APP_MESSAGES);
-ok("the lead's source reads \"Booked on your booking page\", in all nine languages", leadSourceLabelKey("booking_page") === "app.leads.source.booking_page" && langs.length === 9 && langs.every((l) => typeof APP_MESSAGES[l]["app.leads.source.booking_page"] === "string") && APP_MESSAGES.en["app.leads.source.booking_page"] === "Booked on your booking page");
+ok("the lead's source reads \"Booked on your booking page\", in all ten languages", leadSourceLabelKey("booking_page") === "app.leads.source.booking_page" && langs.length === 10 && langs.every((l) => typeof APP_MESSAGES[l]["app.leads.source.booking_page"] === "string") && APP_MESSAGES.en["app.leads.source.booking_page"] === "Booked on your booking page");
 ok("the page asks no budget (never held against it) but does ask when — so the timeline is scored", JSON.stringify(unaskedForScoring("booking_page")) === JSON.stringify(["budget"]) && JSON.stringify(NOT_ASKED_BY_SOURCE.booking_page) === JSON.stringify(["budget"]));
 const createLead = code("lib/leads/createLead.js");
 ok("createScoredLead skips the alert only on an explicit notify: false", /if \(!importedAt && input\.notify !== false\) notifyEvent\(/.test(createLead));

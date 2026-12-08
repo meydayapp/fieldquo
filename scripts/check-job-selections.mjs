@@ -543,7 +543,7 @@ section("9. Every control has a caller, and every word is in every app language"
   for (const k of S.selectionTemplateMessageKeys()) used.add(k);
   ok(`${used.size} keys found`, used.size > 60, String(used.size));
   const langs = Object.keys(APP_MESSAGES);
-  eq("all nine app languages", langs.sort(), ["de", "en", "es", "fr", "it", "pa", "tl", "uk", "zh"]);
+  eq("all ten app languages", langs.sort(), ["de", "en", "es", "fr", "it", "pa", "ru", "tl", "uk", "zh"]);
   const missing = [];
   const badPh = [];
   for (const k of used) {

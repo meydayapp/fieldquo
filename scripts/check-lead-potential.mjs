@@ -193,7 +193,7 @@ console.log("\nWiring");
   ok("strip says 'not weighted'", /app\.leads\.potential\.notWeighted/.test(page));
   ok("currency comes from the company (useCompanyMoney)", /useCompanyMoney\(\)/.test(page));
   const msgs = read("app/i18n/appMessages.js");
-  ok("nine languages carry the strip copy", (msgs.match(/"app\.leads\.potential\.noFigure"/g) || []).length === 9);
+  ok("ten languages carry the strip copy", (msgs.match(/"app\.leads\.potential\.noFigure"/g) || []).length === 10);
 }
 
 console.log(`\n${checks} checks, ${failures} failures`);

@@ -38,6 +38,21 @@ import { SAVINGS_PAGE_MESSAGES } from "./savingsPage/index.js";
 // And the homepage's own catalogue (rebuilt 2026-09-29) — same placement and
 // same reason: public copy, gated at the marketing bar.
 import { HOME_PAGE_MESSAGES } from "./homePage/index.js";
+// ── Russian: the base catalogue, in its own file ───────────────────────────
+//
+// The nine languages below are written inline, one `const` per language, and
+// that is why this file is five thousand lines. Russian is not, for a
+// mechanical reason rather than a stylistic one: it was translated while two
+// other sessions were editing this same file, and two agents cannot each
+// append a 400-key block to it without overwriting one another. Extracting it
+// is also the direction every catalogue above already went — featurePages,
+// comparePages, savingsPage and homePage all left this file for the same size
+// argument.
+//
+// It is merged into MARKETING exactly as the inline nine are, so MESSAGE_KEYS
+// and check:translations treat it identically. The asymmetry is in where the
+// text lives, never in what is gated.
+import { MARKETING_BASE_RU } from "./marketingBase/ru.js";
 
 const en = {
   // Navigation
@@ -5393,7 +5408,21 @@ const it = {
 };
 
 const MARKETING = Object.fromEntries(
-  Object.entries({ en, fr, es, uk, pa, tl, de, zh, ko, it }).map(([code, dict]) => [
+  Object.entries({
+    en,
+    fr,
+    es,
+    uk,
+    pa,
+    tl,
+    de,
+    zh,
+    ko,
+    it,
+    // Same shape as the nine above — a flat base dictionary — just imported
+    // rather than written in this file. See the note on its import.
+    ru: MARKETING_BASE_RU,
+  }).map(([code, dict]) => [
     code,
     {
       ...dict,

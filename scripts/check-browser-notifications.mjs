@@ -400,7 +400,7 @@ ok("the platform rail links to /platform/settings", /href: "\/platform\/settings
 
 const { APP_MESSAGES } = await import("@/app/i18n/appMessages");
 const LANGS = Object.keys(APP_MESSAGES);
-ok("nine catalogue languages", LANGS.length === 9, LANGS);
+ok("ten catalogue languages", LANGS.length === 10, LANGS);
 const usedKeys = new Set();
 for (const f of [
   "app/components/notifications/BrowserNotifications.js",

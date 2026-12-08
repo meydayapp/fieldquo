@@ -460,7 +460,7 @@ section("9. Every string on the screens is in all nine languages");
   }
   ok(`the screens ask for a real set of keys (${keys.size})`, keys.size > 100, keys.size);
   const codes = Object.keys(APP_MESSAGES);
-  ok("nine languages", codes.length === 9, codes);
+  ok("ten languages", codes.length === 10, codes);
   const missing = [];
   const english = [];
   for (const code of codes) {

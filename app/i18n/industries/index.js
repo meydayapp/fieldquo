@@ -2,11 +2,17 @@
 //
 // Industry page content per language, with English as the fallback.
 //
-// All six languages are now written. Punjabi and Tagalog were drafted rather
-// than natively authored — see the header notes in pa.js and tl.js. They're
-// complete and idiomatic enough to ship, but they're the two worth putting in
-// front of a native speaker before these pages become a primary acquisition
-// channel for those communities.
+// All ten languages are now written. Punjabi, Tagalog and Russian were drafted
+// rather than natively authored — see the header notes in pa.js and tl.js, and
+// the note beside APP_REVIEW_PENDING in app/i18n/appMessages.js for Russian.
+// They're complete and idiomatic enough to ship, but they're the three worth
+// putting in front of a native speaker before these pages become a primary
+// acquisition channel for those communities.
+//
+// ru.js was on main for a month before this index imported it: the file was
+// written, complete and reachable by nothing, which looks exactly like a
+// language nobody had translated. If you add a module here, add its import in
+// the same commit.
 
 import en from "./en";
 import fr from "./fr";
@@ -18,8 +24,9 @@ import de from "./de";
 import zh from "./zh";
 import ko from "./ko";
 import it from "./it";
+import ru from "./ru";
 
-export const INDUSTRY_MESSAGES = { en, fr, es, uk, pa, tl, de, zh, ko, it };
+export const INDUSTRY_MESSAGES = { en, fr, es, uk, pa, tl, de, zh, ko, it, ru };
 
 /**
  * Resolves industry page content for a language, falling back field by field

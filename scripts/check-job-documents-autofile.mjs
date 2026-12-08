@@ -802,7 +802,7 @@ section("12. the wiring — a helper nobody calls is the failure this repo keeps
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
-section("13. nine languages");
+section("13. ten languages");
 // ═══════════════════════════════════════════════════════════════════════════
 
 {
@@ -821,7 +821,7 @@ section("13. nine languages");
     "app.linkedDocuments.empty",
   ];
   const langs = Object.keys(APP_MESSAGES);
-  ok("the catalogue has nine languages", langs.length, 9);
+  ok("the catalogue has ten languages", langs.length, 10);
   for (const lang of langs) {
     const missing = keys.filter((k) => typeof APP_MESSAGES[lang][k] !== "string" || !APP_MESSAGES[lang][k].trim());
     ok(`${lang} carries every key`, missing.join(","), "");

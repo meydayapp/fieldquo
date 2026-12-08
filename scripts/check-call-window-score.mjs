@@ -224,7 +224,7 @@ section("5. The screen, the words, the wiring");
   for (const lang of Object.keys(APP_MESSAGES)) {
     ok(`app.salesQueue.bestTimeNow exists in ${lang}`, typeof APP_MESSAGES[lang]["app.salesQueue.bestTimeNow"] === "string" && APP_MESSAGES[lang]["app.salesQueue.bestTimeNow"].length > 0);
   }
-  ok("nine languages", Object.keys(APP_MESSAGES).length === 9);
+  ok("ten languages", Object.keys(APP_MESSAGES).length === 10);
   const header = read("lib/sales/callWindowScore.js");
   ok("the header carries the Belkins figures", /175,000 dials/.test(header) && /9\.9 %/.test(header) && /24\.5 %/.test(header) && /3–4 pm/.test(header) && /Wednesday/.test(header));
   const pkg = JSON.parse(read("package.json"));

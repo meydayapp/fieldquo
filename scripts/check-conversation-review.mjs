@@ -703,7 +703,7 @@ section("7. Contact extraction, which is the redactor's mirror image");
 section("8. Every new key, in all nine languages");
 // ═══════════════════════════════════════════════════════════════════════════
 
-const LANGS = ["en", "fr", "es", "uk", "pa", "tl", "de", "zh", "it"];
+const LANGS = Object.keys(APP_MESSAGES);
 const NEW_KEYS = [
   ...[
     "title", "subtitle", "generate", "regenerate", "price", "priceWithRemaining",
@@ -715,7 +715,7 @@ const NEW_KEYS = [
   "app.quotes.createdVia.unknown",
   ...QUOTE_CREATED_VIA.map((v) => `app.quotes.createdVia.${v}`),
 ];
-ok(LANGS.length === 9, "nine languages, as the catalogue has");
+ok(LANGS.length === 10, "ten languages, as the catalogue has");
 {
   const missing = [];
   for (const lang of LANGS) {

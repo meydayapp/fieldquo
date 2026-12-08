@@ -668,7 +668,7 @@ ok(wasAsked("meta_lead_form", "budget") === false && wasAsked("meta_lead_form", 
 
 {
   const locales = Object.keys(APP_MESSAGES);
-  ok(locales.length === 9, "there are nine language blocks", locales);
+  ok(locales.length === 10, "there are ten language blocks", locales);
   const missing = locales.filter((l) => !APP_MESSAGES[l]["app.leads.notAsked"]);
   ok(missing.length === 0, "app.leads.notAsked is translated in every one of them", missing);
   const same = locales.filter((l) => APP_MESSAGES[l]["app.leads.notAsked"] === APP_MESSAGES[l]["app.leads.notStated"]);

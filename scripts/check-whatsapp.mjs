@@ -2290,7 +2290,7 @@ section("13. Every new key, in all nine languages");
 // ═══════════════════════════════════════════════════════════════════════════
 
 const LANGS = Object.keys(APP_MESSAGES);
-ok("nine languages are gated", LANGS.length === 9, LANGS.join(","));
+ok("ten languages are gated", LANGS.length === 10, LANGS.join(","));
 
 const NEW_KEYS = [
   "app.messages.platform.whatsapp",

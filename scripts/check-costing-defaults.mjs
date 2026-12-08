@@ -350,7 +350,7 @@ const KEYS = {
   "app.setOverhead.hourlyNote": ["{rate}"],
 };
 const langs = Object.keys(APP_MESSAGES);
-ok("nine language blocks", langs.length === 9, langs);
+ok("ten language blocks", langs.length === 10, langs);
 for (const [key, ph] of Object.entries(KEYS)) {
   const bad = langs.filter((l) => {
     const v = APP_MESSAGES[l][key];

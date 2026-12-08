@@ -383,7 +383,7 @@ const NEW_KEYS = [
   "app.salesText.windowClosedOverrideOff",
 ];
 const langs = Object.keys(APP_MESSAGES);
-ok("the portal catalogue has nine languages", langs.length === 9, langs);
+ok("the portal catalogue has ten languages", langs.length === 10, langs);
 for (const key of NEW_KEYS) {
   const missing = langs.filter((l) => typeof APP_MESSAGES[l][key] !== "string" || !APP_MESSAGES[l][key].trim());
   ok(`${key} is in all nine languages`, missing.length === 0, missing);

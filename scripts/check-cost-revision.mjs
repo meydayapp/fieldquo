@@ -343,7 +343,7 @@ const dynamicKeys = [
 ];
 for (const k of [...new Set([...literalKeys, ...dynamicKeys])]) {
   const n = (catalogue.match(new RegExp(`"${k.replace(/\./g, "\\.")}": `, "g")) || []).length;
-  ok(`${k} exists in all nine catalogues`, n === 9, n);
+  ok(`${k} exists in all ten catalogues`, n === 10, n);
 }
 ok("no new string types its own currency symbol", !/"app\.jobCosting\.(verdict|revision|labour|materials|used|col|est|noPrice)[A-Za-z_]*": "[^"]*\$/.test(catalogue) && !/"app\.setMaterialCosts\.revision[A-Za-z_]*": "[^"]*\$/.test(catalogue));
 ok("the percentage strings take the number as a param, never bake one in", /"app\.jobCosting\.revisionPrompt": "[^"]*\{pct\}%/.test(catalogue) && !/"app\.jobCosting\.revisionPrompt": "[^"]*\b15%/.test(catalogue));

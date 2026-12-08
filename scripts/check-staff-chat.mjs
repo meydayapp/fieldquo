@@ -768,7 +768,7 @@ section("9. A direct message is pushed to the other side; a channel pushes menti
   ok("…deep-linking to the room in each portal", /\/sales\/team\?room=/.test(store) && /\/platform\/chat\?room=/.test(store));
   ok("the chat opens ?room= on arrival", /URLSearchParams\(window\.location\.search\)\.get\("room"\)/.test(decomment(read("app/components/staff/StaffChat.js"))));
   const en = read("app/i18n/appMessages.js");
-  ok("the push title is a catalogue key in nine languages", (en.match(/"app\.notify\.directMessage\.title":/g) || []).length === 9);
+  ok("the push title is a catalogue key in ten languages", (en.match(/"app\.notify\.directMessage\.title":/g) || []).length === 10);
 
   // ── The badge poll ─────────────────────────────────────────────────────
   const shell = decomment(read("app/sales/SalesShell.js"));

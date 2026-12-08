@@ -1753,7 +1753,7 @@ const ru = {
     "Два из шести языков полностью готовы и проверены людьми. Остальные уже переведены, но ещё проходят проверку носителями языка, прежде чем будут отмечены как завершённые — статус каждого указан ниже.",
 
   // /features/fieldquo-ai
-  "featurePage.fieldquo-ai.label": "FieldQuo AI",
+  "featurePage.fieldquo-ai.label": "ИИ-помощник FieldQuo",
   "featurePage.fieldquo-ai.headline":
     "Задайте вопрос своему бизнесу и получите ответ",
   "featurePage.fieldquo-ai.oneLine":

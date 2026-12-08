@@ -19,7 +19,7 @@
 //   photo @mention          lib/photoComments/notify.js (the email fallback)
 //   visit cancelled / moved app/admin/lib/email/templates.js (office copy)
 //
-// For each, in all nine app languages, it proves: the FieldQuo layout as a
+// For each, in all ten app languages, it proves: the FieldQuo layout as a
 // transactional letter, a hidden preheader, a heading, a facts card, exactly
 // ONE button and that it opens the exact record, a plain-text part carrying
 // the same facts and link; no amount at all for a reader whose grid hides
@@ -45,6 +45,7 @@ import {
   quoteViewedNotice,
   changeOrderApprovedNotice,
 } from "@/lib/notifications/teamEmails";
+import { LANGUAGE_CODES } from "@/app/i18n/languages";
 import { TEAM_NOTICE_PAIRS, teamNoticeFrom, groupReaders, COMPANY_INBOX, readerSeesMoney } from "@/lib/email/teamNotice";
 import { TEAM_NOTICE_LANGUAGES, teamNoticeCopy } from "@/lib/i18n/teamNoticeCopy";
 import { memberReaders } from "@/lib/notifications/teamReaders";
@@ -336,8 +337,8 @@ function shapeOf(mail, { language, url, label }) {
 }
 
 // ── 1. Every notice, every language, an owner ──────────────────────────────
-console.log("\n1. Shape, in all nine languages");
-ok(TEAM_NOTICE_LANGUAGES.join(",") === "en,fr,es,uk,pa,tl,de,zh,it", "the copy carries the nine app languages", TEAM_NOTICE_LANGUAGES);
+console.log("\n1. Shape, in all ten languages");
+ok(TEAM_NOTICE_LANGUAGES.join(",") === "en,fr,es,uk,pa,tl,de,zh,it,ru", "the copy carries the ten app languages", TEAM_NOTICE_LANGUAGES);
 const textSnapshot = {};
 for (const c of CASES) {
   for (const language of TEAM_NOTICE_LANGUAGES) {
@@ -437,7 +438,7 @@ for (const v of VISIT_CASES) {
     ok(/appointmentId: booking\.appointmentId \|\| null,/.test(read(f)), `${f} passes the appointment for the button`);
   }
 }
-ok(SUPPORTED_EMAIL_LANGUAGES.length === 8, "the visit letters' eight languages (zh office readers fall back to the company's)");
+ok(SUPPORTED_EMAIL_LANGUAGES.length === LANGUAGE_CODES.length, `the visit letters' ${LANGUAGE_CODES.length} languages — the offered set, key for key`);
 
 // ── 5. The senders, executed against stubs ─────────────────────────────────
 console.log("5. Senders");

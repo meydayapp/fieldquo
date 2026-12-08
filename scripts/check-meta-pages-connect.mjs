@@ -705,7 +705,7 @@ function stubFetch(reply) {
     "app.setSocial.disconnectStillSubscribed",
   ];
   const langs = Object.keys(APP_MESSAGES);
-  ok("nine language blocks", langs.length === 9, langs);
+  ok("ten language blocks", langs.length === 10, langs);
   const missing = [];
   for (const lang of langs) {
     for (const k of NEW_KEYS) {

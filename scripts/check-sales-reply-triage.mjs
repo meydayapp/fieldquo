@@ -557,7 +557,7 @@ section("5. The wiring");
     "app.salesQueue.tasksReplies", "app.salesQueue.tasksRepliesUnreadable", "app.salesQueue.tasksNoReplies", "app.salesQueue.tasksAnswerInTexts",
   ];
   const langs = Object.keys(APP_MESSAGES);
-  ok("nine languages in the catalogue", langs.length === 9, langs);
+  ok("ten languages in the catalogue", langs.length === 10, langs);
   for (const lang of langs) {
     const missing = KEYS.filter((k) => typeof APP_MESSAGES[lang]?.[k] !== "string" || !APP_MESSAGES[lang][k].trim());
     ok(`every triage key is translated in ${lang}`, missing.length === 0, missing);

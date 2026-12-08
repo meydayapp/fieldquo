@@ -1,6 +1,6 @@
 // app/i18n/languages.js
 //
-// The languages FieldQuo supports, and why these ten.
+// The languages FieldQuo supports, and why these eleven.
 //
 // English and French are Canada's official languages — non-negotiable.
 // Spanish is the largest non-English language in the US by an enormous
@@ -70,6 +70,12 @@ export const LANGUAGES = [
   // box rather than mojibake. scripts/check-cjk-pdf-charset.mjs holds every
   // PDF-bound Korean string to it.
   { code: "ko", label: "한", name: "Korean", nativeName: "한국어", dir: "ltr" },
+  // Russian — asked for by the owner (2026-12-07). Cyrillic, which the PDF
+  // fonts already draw for Ukrainian, so there is no document-language
+  // blocker the way there is for Han. Its interface catalogue is a draft; see
+  // the note beside APP_REVIEW_PENDING in app/i18n/appMessages.js for what
+  // that means and which screens a fluent speaker should read first.
+  { code: "ru", label: "RU", name: "Russian", nativeName: "Русский", dir: "ltr" },
 ];
 
 export const LANGUAGE_CODES = LANGUAGES.map((l) => l.code);

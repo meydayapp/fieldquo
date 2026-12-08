@@ -717,7 +717,7 @@ section("9. The row, the tab, the gate and the catalogue agree");
   const labelKeys = ["owner", "admin", "supervisor", "employee"].map((r) => `app.companyChat.label.${r}`);
   const all = [...new Set([...keys, ...refusalKeys, ...groupKeys, ...crewGroupKeys, ...notifyKeys, ...labelKeys, "app.nav.chat", "app.companyChat.heading", "app.notif.type.chat.mention"])];
   const languages = Object.keys(APP_MESSAGES);
-  ok("nine languages in the catalogue", languages.length === 9, languages);
+  ok("ten languages in the catalogue", languages.length === 10, languages);
   let missing = [];
   for (const lang of languages) for (const k of all) if (APP_MESSAGES[lang][k] == null) missing.push(`${lang}:${k}`);
   ok(`every key the screen asks for exists in all ${languages.length} languages (${all.length} keys)`, missing.length === 0, missing.slice(0, 10));
