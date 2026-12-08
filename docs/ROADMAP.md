@@ -225,6 +225,34 @@ characters instead.
 database by hand and verified before this merge; the schema file change rides
 in the promo branch's own commit. Nothing here runs `prisma db push`.
 
+### Still owed, and NOT fixed here: `check:all` is already red on main
+
+Found while verifying this merge, reported rather than fixed because none of it
+belongs to either branch. Every one of these scripts is byte-identical to
+`origin/main`, and each fails on `origin/main` by itself. `npm run build` is
+unaffected — Vercel runs the build, not `check:all` — so main still deploys;
+what is broken is `check:all` as a gate, which now stops at its second step.
+
+Six of the seven are the same bug, and it is the bug this whole entry is about:
+a language count typed as a literal instead of read from `LANGUAGE_CODES`.
+
+| check | what fails |
+|---|---|
+| `check:prep-guide` | `lib/prepGuide/copy.js` has 9 blocks — `zh` and `ko` were never added |
+| `check:preset-translations` | `zh`, `ko` are offered document languages but not catalogue languages |
+| `check:purchasing` | 13 assertions on `=== 10` catalogue matches, now 11 |
+| `check:shell` | `langs.length === 10` |
+| `check:ad-ratios` | `Object.keys(APP_MESSAGES).length === 10` |
+| `check:appointment-outcomes` | `langs.length === 10` |
+| `check:org-clients` | 4 send-path classifications unrelated to languages |
+
+The two language-table gaps (`prepGuide`, preset catalogue) are real missing
+copy a Chinese or Korean reader would hit, not just a red check. The four
+hardcoded counts should become `LANGUAGE_CODES.length`, which is the same fix
+`scripts/check-upload-selection.mjs` got in this entry — and the reason that
+fix is worth making everywhere is visible right here: four scripts all had to
+be edited by hand for the eleventh language, and none of them was.
+
 ---
 
 ## Russian, end to end — and enabled on the owner's instruction (7 December 2026)
