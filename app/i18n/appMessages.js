@@ -217588,24 +217588,37 @@ export function appCoverage(code) {
 // money screens especially must never ship unverified copy (AGENTS.md).
 // Remove a code from this set once a fluent speaker has checked it.
 //
-// ── Why "ru" is not in this set, which it otherwise belongs in (2026-12-07) ──
+// ── "ru" was briefly out of this set, on a premise that was wrong ─────────
 //
-// Russian's interface catalogue is a draft exactly like the seven below it.
-// Nobody who reads Russian has checked it. It is absent from this set because
-// the owner asked for Russian to be ENABLED, and in this file enabled means
-// appReviewed() true, which means out of this set — there is no second switch.
+// Russian's interface catalogue is a draft exactly like the eight beside it,
+// and nobody who reads Russian has checked it. It was taken out of this set on
+// 2026-12-07, reasoning that the owner asked for Russian to be ENABLED and
+// that in this file enabled means appReviewed() true because "there is no
+// second switch".
 //
-// So read "ru" in APP_LANGUAGES as a decision, not as evidence. It is the one
-// language whose presence there does not mean a person signed it off, and the
-// marketing homepage's claim about app screens (app/(marketing)/page.js reads
-// APP_LANGUAGES) now includes it on that basis. Put it in this set the moment
-// that stops being what the owner wants; adding the code is the whole change.
+// There is no second switch because this was never the first one. Every picker
+// — app/components/LanguagePicker.js, app/app/settings/language/page.js,
+// QuoteLanguageBar.js, the marketing LanguageSwitcher — maps over LANGUAGES in
+// app/i18n/languages.js, and not one of them reads this set. Russian was
+// already enabled the moment it was added to that list; removing it from here
+// enabled nothing.
+//
+// What it did change was a CLAIM. APP_LANGUAGES is read by
+// app/(marketing)/page.js and named to the public as the languages the app
+// interface comes in. So Russian was advertised as finished and human-reviewed
+// while Korean and Chinese — equally complete, equally unread by a native
+// speaker — were honestly left off. Same evidence, opposite claim, because two
+// sessions wrote the two halves the same afternoon.
+//
+// Hence back in. The only user-visible difference is the amber "Interface 100%
+// · needs review" on the settings page in place of a green "Interface 100%".
+// Choosing Russian works exactly as it did.
 //
 // A fluent speaker should read the money screens first, because that is where
 // a wrong word costs money rather than reading awkwardly: app.payroll.*,
 // app.invoice* and app.pay*, app.cost.* and app.jobCosting.*,
 // app.setOverhead.*, app.kpis.*, app.purchasing.*.
-export const APP_REVIEW_PENDING = new Set(["es", "uk", "pa", "tl", "de", "zh", "ko", "it"]);
+export const APP_REVIEW_PENDING = new Set(["es", "uk", "pa", "tl", "de", "zh", "ko", "it", "ru"]);
 
 /** True once a language is safe to present as a finished interface. */
 export function appReviewed(code) {
