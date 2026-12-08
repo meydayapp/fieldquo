@@ -41,7 +41,7 @@ import {
   readRate,
 } from "@/lib/estimate/instantRateFields";
 import { PRICE_BOOK_FIELDS } from "@/app/data/tradePriceBooks";
-import { INSTANT_QUOTE_COPY } from "@/lib/i18n/instantQuoteCopy";
+import { INSTANT_QUOTE_COPY, INSTANT_QUOTE_LANGUAGES } from "@/lib/i18n/instantQuoteCopy";
 
 const ROOT = join(import.meta.dirname, "..");
 const FLOW = join(ROOT, "app/instant-quote/[companySlug]/InstantQuoteFlow.js");
@@ -94,10 +94,11 @@ const exitComponent = balancedAfter(flowSrc, flowSrc.indexOf(") {", exitAt));
 ok("...renders an anchor to /quote/<slug>", /<a\s[\s\S]*href=\{`\/quote\/\$\{companySlug\}`\}/.test(exitComponent || ""));
 ok("...the route it points at exists on disk", existsSync(QUOTE_PAGE));
 // The text comes from the language table now (lib/i18n/instantQuoteCopy.js
-// `requestQuoteInstead`, eight languages), so the anchor is checked for the
+// `requestQuoteInstead`, every instant-quote language), so the anchor is
+// checked for the
 // key and the table for the sentence in every language.
 ok("...and the anchor carries visible text", /\{t\.requestQuoteInstead\}/.test(exitComponent || ""));
-ok("...in every language the form can be read in", Object.values(INSTANT_QUOTE_COPY).length === 8 && Object.values(INSTANT_QUOTE_COPY).every((c) => /→/.test(c.requestQuoteInstead)));
+ok("...in every language the form can be read in", Object.values(INSTANT_QUOTE_COPY).length === INSTANT_QUOTE_LANGUAGES.length && Object.values(INSTANT_QUOTE_COPY).every((c) => /→/.test(c.requestQuoteInstead)));
 
 // ═══════════════════════════════════════════════════════════════════════════
 console.log("\nEvery failure branch in the flow renders a route out");

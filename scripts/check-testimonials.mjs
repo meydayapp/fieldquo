@@ -227,7 +227,7 @@ They did <b>great</b> work & left it clean.`);
 
 {
   const { rows } = parseBlocks(`Jane Doe
-=1+1 and a null   byte and an emoji 🎨 all survive parsing.`);
+=1+1 and a null \u0000 byte and an emoji 🎨 all survive parsing.`);
   ok("formula-ish and control characters do not throw", rows.length === 1);
 }
 

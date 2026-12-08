@@ -428,7 +428,7 @@ ok(
 section("5. Body handling");
 // ═══════════════════════════════════════════════════════════════════════════
 
-ok("a NUL byte is stripped — Postgres text rejects it outright", sanitiseBody("a b") === "ab");
+ok("a NUL byte is stripped — Postgres text rejects it outright", sanitiseBody("a\u0000b") === "ab");
 ok("a non-string body becomes an empty string, never 'undefined'", sanitiseBody(undefined) === "");
 ok("HTML is stored verbatim, not escaped on the way IN", sanitiseBody("<b>&amp;</b>") === "<b>&amp;</b>");
 ok("newlines survive in a body", sanitiseBody("a\nb") === "a\nb");
