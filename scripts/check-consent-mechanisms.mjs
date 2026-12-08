@@ -438,6 +438,20 @@ console.log("\nAn opted-out number is refused by every client-facing SMS send pa
     // sender is held to calling the gate BEFORE sendSms.
     { file: "lib/sms/followUpText.js", fn: "sendFollowUpText", via: "followUpTextVerdict" },
     { file: "lib/sms/followUpText.js", fn: "followUpTextVerdict" },
+    // ── The promotion's deadline reminder (2026-12-07) ───────────────────
+    //
+    // "Confirm by Friday and save $1,200" needs a nudge before Friday, so
+    // the quote promo cron texts a homeowner who has NOT approved yet. That
+    // puts it in the same category as the follow-up chase above rather than
+    // in the exemptions: the recipient is this company's client, they did
+    // not ask for this message, and a STOP from them means what it says.
+    //
+    // Listed rather than exempted because it holds the guard itself — maySms
+    // inline in GET, per row, before the claim and the send — so the
+    // positional assertion below is the thing that keeps it true. It arrived
+    // red on this check, which is the enumeration working: a new sendSms(
+    // call site fails here until somebody has looked at it.
+    { file: "app/api/cron/quote-promo-reminders/route.js", fn: "GET" },
   ];
   for (const { file, fn, via = null } of clientFacingPaths) {
     const src = readSrc(file);

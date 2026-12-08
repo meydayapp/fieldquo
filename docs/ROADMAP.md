@@ -150,6 +150,41 @@ Read `AGENTS.md` first for the product goal and the non-negotiables.
 
 ---
 
+## Two checks the promotion left red, and one git could not diff (8 December 2026)
+
+The quote promotion (`9a33afdd4`) landed after the last green sweep.
+`check:consent-mechanisms` failed it because the deadline-reminder cron is a
+new `sendSms(` call site and that enumeration fails every new sender until
+somebody has looked at it — working as designed. Audited and added to
+`clientFacingPaths`: it asks `maySms` itself, per row, inside `GET`, before the
+claim and the send, and it belongs beside the follow-up chase rather than in
+the exemptions, because it texts a client who has not approved and did not ask
+to be chased.
+
+`check:quote-text-blocks` failed on two money greps that named arithmetic the
+promotion extended — `offlineAmount * rate` is now
+`(offlineAmount + promoAmount) * rate`, and the invoice's `discount` is now
+`discount + offlineAmount + promoAmount`. Re-pointed, not loosened. Folding the
+promo saving into the invoice is not optional: the invoice's total is
+`quote.acceptedTotal`, so omitting it would break
+subtotal − discount + tax = total and bill the client MORE than they signed
+for. A new assertion holds the promotion to the server — `promoStands` against
+the server's clock, `promoSaving` against the server's own subtotal, and no
+amount in the request body at all, asserted as an absence.
+
+Both were the dangerous direction: a check red for a stale reason, while the
+product was right. A red that is noise is a red nobody reads, and the two real
+ones were sitting in the same sweep.
+
+Separately, `scripts/check-quote-text-blocks.mjs` carried a raw NUL, BEL and US
+inline in its hostile-input fixture, which made the file binary to git and to
+grep — its diff printed `Bin 35964 -> 37481 bytes` and every `grep` over
+`scripts/` skipped it in silence. Written as `\u` escapes; identical string at
+runtime, which is the point of the fixture. Worth knowing as a class: a check
+script whose diff nobody can read is a check script that rots unnoticed.
+
+---
+
 ## Fourteen tables a Russian company still read in English (8 December 2026)
 
 Russian reached `app/i18n` and the document catalogues on 7 December. The
