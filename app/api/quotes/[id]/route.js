@@ -34,6 +34,7 @@ import {
 } from "../costingWrite";
 import { syncTakeoffAddOns } from "@/lib/quotes/takeoffAddOns";
 import { createOfferedAddOns } from "@/lib/quotes/suggestedAddOns";
+import { relanguageAddOns } from "@/lib/quotes/relanguageAddOns";
 import { shareTokenData } from "@/lib/quotes/shareToken";
 import { withCapturedMeasureImages } from "@/lib/measure/measureImages";
 import { normaliseSiteAddress } from "@/lib/geo/geocodeJob";
@@ -90,6 +91,10 @@ export async function GET(request, { params }) {
       company: {
         select: {
           currency: true,
+          // Which language `Product.name` and the estimator's own typing are
+          // IN — the source side of every resolveProductText call made when
+          // a language change re-resolves the offered extras below.
+          defaultLanguage: true,
           // ── So the "call this client" button is never a dead control ─────
           //
           // The page runs manualQuoteCallGate itself and only draws the button
@@ -858,6 +863,36 @@ export async function PATCH(request, { params }) {
     }
   }
 
+  // ── The extras follow the language ───────────────────────────────────────
+  //
+  // A catalogue-sourced extra is written in the quote's language at creation
+  // and keeps no translations column, so nothing re-resolves it when the
+  // language moves — and the gate above now lets it move on any unsigned
+  // quote. Without this, switching Q-2026-0078 to Français re-authored every
+  // book-priced scope line and left the three extras underneath in English:
+  // a control that appears to work and doesn't.
+  //
+  // Only on an actual change (`languageChange` is null otherwise), outside
+  // the transaction, and best-effort on the same contract as the takeoff sync
+  // above — the language has committed and a hiccup here must not report the
+  // save as failed. WORDS only: lib/quotes/relanguageAddOns.js updates
+  // description/detail/translations by id and never a figure, because a sent
+  // quote may already carry extras the client ticked.
+  if (languageChange) {
+    try {
+      await relanguageAddOns({
+        db,
+        companyId: member.companyId,
+        quoteId: id,
+        language: languageChange,
+        defaultLanguage: existing.company?.defaultLanguage || "en",
+        userId: member.userId,
+      });
+    } catch (err) {
+      console.error("[quotes PATCH] re-language add-ons:", err?.message);
+    }
+  }
+
   // Extras offered from the builder's "Often added with this" on this save.
   // Not on a decided quote — the offer is settled once the client has said
   // yes or no, the same rule PUT /api/quotes/[id]/add-ons keeps. Best-effort
@@ -876,6 +911,11 @@ export async function PATCH(request, { params }) {
         refs: offerAddOns,
         scopeGroups: updated.scopeGroups,
         language: updated.language || "en",
+        // Was left to default to "en" when the language threading landed —
+        // right for an English-default company and wrong for every other
+        // one, which would have had its own source wording treated as a
+        // translation to look up.
+        defaultLanguage: existing.company?.defaultLanguage || "en",
       });
     } catch (err) {
       console.error("[quotes PATCH] builder offers:", err?.message);

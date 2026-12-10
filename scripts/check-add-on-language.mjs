@@ -37,7 +37,17 @@ import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { LANGUAGE_CODES, DEFAULT_LANGUAGE } from "@/app/i18n/languages";
 import { APP_MESSAGES } from "@/app/i18n/appMessages";
-import { catalogueAddOnsFor, catalogueRowName } from "@/lib/quotes/offeredAddOns";
+import {
+  catalogueAddOnsFor,
+  catalogueRowName,
+  splitCatalogueRow,
+  productIndexByAnyName,
+} from "@/lib/quotes/offeredAddOns";
+import {
+  relanguageAddOns,
+  relanguagedCatalogueRow,
+  relanguagedCategoryRow,
+} from "@/lib/quotes/relanguageAddOns";
 import { catalogueOfferFor, builderOfferRows, offeredProductCategories } from "@/lib/quotes/builderOffers";
 import { resolveAddOnText, resolveAddOnRows } from "@/lib/quotes/addOnText";
 import {
@@ -654,7 +664,288 @@ const record = async (u) => {
 }
 
 // ───────────────────────────────────────────────────────────────────────────
-section("6. Signing is the line, not sending");
+section("6. A language change carries the extras with it");
+// ───────────────────────────────────────────────────────────────────────────
+
+// Part 2 made the language movable on any unsigned quote; a catalogue row is
+// written at CREATION and keeps `translations: null`. Without this step the
+// owner switches Q-2026-0078 to Français, the scope lines re-author and the
+// three extras underneath stay in English.
+
+eq(
+  "splitCatalogueRow keeps the count and the unit and hands back the name",
+  [
+    "Soft-Close Hinges (29 × door)",
+    "Charnières à fermeture douce (29 × door)",
+    "Two-Tone Finish",
+    "Réparer le tiroir (cassé)",
+    "",
+  ].map((d) => splitCatalogueRow(d)),
+  [
+    { name: "Soft-Close Hinges", suffix: " (29 × door)" },
+    { name: "Charnières à fermeture douce", suffix: " (29 × door)" },
+    { name: "Two-Tone Finish", suffix: "" },
+    { name: "Réparer le tiroir (cassé)", suffix: "" },
+    { name: "", suffix: "" },
+  ],
+);
+ok(
+  "…and name + suffix reconstructs the original, so nothing is lost in the round trip",
+  ["Soft-Close Hinges (29 × door)", "Fini deux tons", "Inserts en verre (2 × door)"].every((d) => {
+    const { name, suffix } = splitCatalogueRow(d);
+    return `${name}${suffix}` === d;
+  }),
+);
+ok("one regex, both readers", LANGUAGE_CODES.length > 0 && catalogueRowName("Hinges (3 × door)") === splitCatalogueRow("Hinges (3 × door)").name);
+
+const INDEX = productIndexByAnyName([HINGES, TWO_TONE]);
+eq(
+  "the product index finds a row by its name in any language",
+  [
+    INDEX.get("soft-close hinges")?.id,
+    INDEX.get("charnières à fermeture douce")?.id,
+    INDEX.get("fini deux tons")?.id,
+    INDEX.get("nobody's product") ?? null,
+  ],
+  ["p_hinge", "p_hinge", "p_two", null],
+);
+eq("…and survives hostile translations", [productIndexByAnyName(null).size, productIndexByAnyName([{ name: "x", translations: "no" }, null, 7]).size], [0, 1]);
+
+// The English row Q-2026-0078 actually holds, switched to French and back.
+const EN_ROW = { description: "Soft-Close Hinges (29 × door)", detail: "Doors close themselves, quietly." };
+eq(
+  "an English catalogue row becomes the French one, suffix verbatim",
+  relanguagedCatalogueRow(EN_ROW, INDEX, "fr", "en"),
+  { description: "Charnières à fermeture douce (29 × door)", detail: "Les portes se ferment seules, sans bruit." },
+);
+eq(
+  "…and the French row becomes the English one again when it is switched back",
+  relanguagedCatalogueRow(
+    { description: "Charnières à fermeture douce (29 × door)", detail: "Les portes se ferment seules, sans bruit." },
+    INDEX,
+    "en",
+    "en",
+  ),
+  { description: "Soft-Close Hinges (29 × door)", detail: "Doors close themselves, quietly." },
+);
+eq("a row already in the target language is left alone", relanguagedCatalogueRow(EN_ROW, INDEX, "en", "en"), null);
+eq(
+  "a language with no wording falls back to the source rather than blanking the row",
+  relanguagedCatalogueRow({ description: "Charnières à fermeture douce (29 × door)", detail: null }, INDEX, "de", "en")
+    ?.description,
+  "Soft-Close Hinges (29 × door)",
+);
+// Never blanked, never guessed at.
+eq(
+  "a row that matches no product is left exactly as it is",
+  [
+    relanguagedCatalogueRow({ description: "Dust barrier — by hand", detail: "x" }, INDEX, "fr", "en"),
+    relanguagedCatalogueRow({ description: "", detail: null }, INDEX, "fr", "en"),
+    relanguagedCatalogueRow({ description: 42 }, INDEX, "fr", "en"),
+    relanguagedCatalogueRow(null, INDEX, "fr", "en"),
+    relanguagedCatalogueRow(EN_ROW, null, "fr", "en"),
+  ],
+  [null, null, null, null, null],
+);
+ok(
+  "every supported language either rewrites the row or leaves it, and never blanks it",
+  LANGUAGE_CODES.every((code) => {
+    const next = relanguagedCatalogueRow(EN_ROW, INDEX, code, "en");
+    return next === null || (typeof next.description === "string" && next.description.trim().length > 0);
+  }),
+);
+// The tail must survive, because `amount` was computed from that count.
+ok(
+  "the (n × unit) tail is preserved in every language, never re-derived",
+  LANGUAGE_CODES.every((code) => {
+    const next = relanguagedCatalogueRow(EN_ROW, INDEX, code, "en");
+    return next === null || next.description.endsWith(" (29 × door)");
+  }),
+);
+
+const CATEGORIES = [
+  { id: "cat_gutter", label: "Gutter Cleaning", labelTranslations: { fr: "Nettoyage de gouttières", de: "Dachrinnenreinigung" } },
+  { id: "cat_wash", label: "Pressure Washing", labelTranslations: null },
+];
+eq(
+  "a history or ai row is a trade label, and is re-looked-up — no model call",
+  [
+    relanguagedCategoryRow({ description: "Gutter Cleaning" }, CATEGORIES, "fr"),
+    relanguagedCategoryRow({ description: "Nettoyage de gouttières" }, CATEGORIES, "de"),
+    relanguagedCategoryRow({ description: "Nettoyage de gouttières" }, CATEGORIES, "en"),
+  ],
+  [{ description: "Nettoyage de gouttières" }, { description: "Dachrinnenreinigung" }, { description: "Gutter Cleaning" }],
+);
+eq(
+  "…a trade with no wording for the target keeps its English label rather than blanking",
+  relanguagedCategoryRow({ description: "Pressure Washing" }, CATEGORIES, "fr"),
+  null,
+);
+eq(
+  "…and a label no category owns is left alone",
+  [
+    relanguagedCategoryRow({ description: "New Hinges" }, CATEGORIES, "fr"),
+    relanguagedCategoryRow({ description: "" }, CATEGORIES, "fr"),
+    relanguagedCategoryRow(null, CATEGORIES, "fr"),
+    relanguagedCategoryRow({ description: "Gutter Cleaning" }, null, "fr"),
+    relanguagedCategoryRow({ description: "Gutter Cleaning" }, [null, 7, { label: null }], "fr"),
+  ],
+  [null, null, null, null, null],
+);
+
+// ── The whole step, against a fake database ─────────────────────────────
+//
+// THE MONEY PROOF. Q-2026-0078's own shape: three catalogue rows, one of
+// them already TICKED by the client, plus a typed row, a trade row and a
+// takeoff row. The money projection is hashed before and after, in every
+// language the product supports.
+function relanguageDb() {
+  const rows = [
+    { id: "a1", quoteId: "q", source: "catalog", description: "Two-Tone Finish", detail: null, translations: null, amount: 600, taxable: true, selected: true, selectedAt: new Date("2026-12-01T00:00:00Z"), sortOrder: 50 },
+    { id: "a2", quoteId: "q", source: "catalog", description: "Soft-Close Hinges (29 × door)", detail: "Doors close themselves, quietly.", translations: null, amount: 1015, taxable: true, selected: false, selectedAt: null, sortOrder: 51 },
+    { id: "a3", quoteId: "q", source: "catalog", description: "Colour samples — by hand", detail: null, translations: null, amount: 85, taxable: false, selected: false, selectedAt: null, sortOrder: 52 },
+    { id: "a4", quoteId: "q", source: "manual", description: "Remove the old valance", detail: "Above the sink.", translations: null, amount: 240, taxable: true, selected: true, selectedAt: new Date("2026-12-02T00:00:00Z"), sortOrder: 100 },
+    { id: "a5", quoteId: "q", source: "history", description: "Gutter Cleaning", detail: null, translations: null, amount: 320, taxable: true, selected: false, selectedAt: null, sortOrder: 150 },
+    { id: "a6", quoteId: "q", source: "takeoff", description: "Hallway — 2 coats", detail: null, translations: null, amount: 410, taxable: true, selected: false, selectedAt: null, sortOrder: 0 },
+  ];
+  const touched = [];
+  return {
+    rows,
+    touched,
+    quoteAddOn: {
+      findMany: async ({ where }) =>
+        rows.filter((r) => r.quoteId === where.quoteId && (where.source ? r.source === where.source : true)),
+      update: async ({ where, data }) => {
+        touched.push({ id: where.id, fields: Object.keys(data).sort() });
+        Object.assign(
+          rows.find((r) => r.id === where.id),
+          data,
+        );
+      },
+    },
+    product: { findMany: async () => [HINGES, TWO_TONE] },
+    serviceCategory: { findMany: async () => CATEGORIES },
+  };
+}
+
+const moneyProjection = (rows) =>
+  rows
+    .map((r) => [r.id, r.amount, r.taxable, r.selected, r.selectedAt ? r.selectedAt.toISOString() : null, r.sortOrder])
+    .sort((a, b) => String(a[0]).localeCompare(String(b[0])));
+
+{
+  const baseline = md5(moneyProjection(relanguageDb().rows));
+  let moved = null;
+  const touchedFields = new Set();
+  for (const code of LANGUAGE_CODES) {
+    const db = relanguageDb();
+    await relanguageAddOns({
+      db,
+      companyId: "co",
+      quoteId: "q",
+      language: code,
+      defaultLanguage: "en",
+      draft: async () => ({ drafted: 0 }),
+    });
+    for (const t of db.touched) for (const f of t.fields) touchedFields.add(f);
+    const after = md5(moneyProjection(db.rows));
+    if (after !== baseline) {
+      moved = `${code}: ${after} !== ${baseline}`;
+      break;
+    }
+    // Every row still has words, in every language, including the ones that
+    // matched nothing.
+    if (db.rows.some((r) => !String(r.description || "").trim())) {
+      moved = `${code}: a row came back blank`;
+      break;
+    }
+  }
+  ok(
+    `re-languaging moves no amount, no taxable flag, no selection and no order — md5 ${baseline} in every language`,
+    moved === null,
+    moved || "",
+  );
+  eq(
+    "…because the only columns it ever writes are the words",
+    [...touchedFields].sort(),
+    ["description", "detail"],
+  );
+}
+
+{
+  const db = relanguageDb();
+  const drafted = [];
+  const res = await relanguageAddOns({
+    db,
+    companyId: "co",
+    quoteId: "q",
+    language: "fr",
+    defaultLanguage: "en",
+    userId: "u1",
+    draft: async (args) => {
+      drafted.push({ language: args.language, sourceLanguage: args.sourceLanguage, userId: args.userId });
+      return { drafted: 1 };
+    },
+  });
+  eq(
+    "the owner's own rows, switched to Français",
+    db.rows.map((r) => [r.source, r.description]),
+    [
+      ["catalog", "Fini deux tons"],
+      ["catalog", "Charnières à fermeture douce (29 × door)"],
+      // Matches no product — left exactly as the client saw it.
+      ["catalog", "Colour samples — by hand"],
+      // Typed: untouched here, drafted into `translations` instead.
+      ["manual", "Remove the old valance"],
+      ["history", "Nettoyage de gouttières"],
+      // A view of the takeoff; syncTakeoffAddOns owns it.
+      ["takeoff", "Hallway — 2 coats"],
+    ],
+  );
+  // `untouched` counts the rows the two loops LOOKED at and left — here just
+  // "Colour samples — by hand", which matches no product. The takeoff row is
+  // not in either loop and the typed row is the draft step's, so neither is
+  // counted as left behind.
+  eq("…the tally says what happened rather than nothing", [res.rewritten, res.drafted, res.untouched], [3, 1, 1]);
+  eq("…and the typed row is drafted into the quote's new language, from the company's own", drafted, [
+    { language: "fr", sourceLanguage: "en", userId: "u1" },
+  ]);
+  // A second pass is free: everything is already in the target language.
+  const again = await relanguageAddOns({ db, companyId: "co", quoteId: "q", language: "fr", defaultLanguage: "en", draft: async () => ({ drafted: 0 }) });
+  eq("a second pass rewrites nothing", [again.rewritten, again.drafted], [0, 0]);
+}
+
+{
+  // Hostile arguments: no silent half-run, no throw.
+  const db = relanguageDb();
+  const base = md5(moneyProjection(db.rows));
+  for (const language of [null, "", undefined, 7]) {
+    const res = await relanguageAddOns({ db, companyId: "co", quoteId: "q", language, defaultLanguage: "en", draft: async () => ({ drafted: 0 }) });
+    ok(`language ${JSON.stringify(language)} rewrites nothing`, res.rewritten === 0 && res.drafted === 0);
+  }
+  eq("…and no missing companyId or quoteId reaches the database", [
+    (await relanguageAddOns({ db, companyId: null, quoteId: "q", language: "fr" })).rewritten,
+    (await relanguageAddOns({ db, companyId: "co", quoteId: null, language: "fr" })).rewritten,
+    (await relanguageAddOns({ db: null, companyId: "co", quoteId: "q", language: "fr" })).rewritten,
+  ], [0, 0, 0]);
+  ok("…and the money is still where it was", md5(moneyProjection(db.rows)) === base);
+  // A draft step that throws must not lose the rewrites that already landed.
+  const db2 = relanguageDb();
+  const res2 = await relanguageAddOns({
+    db: db2,
+    companyId: "co",
+    quoteId: "q",
+    language: "fr",
+    defaultLanguage: "en",
+    draft: async () => {
+      throw new Error("model down");
+    },
+  });
+  eq("a failed draft keeps the catalogue rewrites", [res2.rewritten, res2.drafted], [3, 0]);
+}
+
+// ───────────────────────────────────────────────────────────────────────────
+section("7. Signing is the line, not sending");
 // ───────────────────────────────────────────────────────────────────────────
 
 // Q-2026-0078 itself: sent, unsigned, a French client. This is the assertion
@@ -698,7 +989,7 @@ eq(
 );
 
 // ───────────────────────────────────────────────────────────────────────────
-section("7. The copy, and the wiring");
+section("8. The copy, and the wiring");
 // ───────────────────────────────────────────────────────────────────────────
 
 // Counted from APP_MESSAGES, never typed: the governing list grew from eight
@@ -763,6 +1054,23 @@ ok("…and the builder really renders that button", /app\.quoteNew\.saveAndSend/
   ok("the extras editor carries drafts forward on a re-save", /carryAddOnTranslations\(/.test(put));
   ok("…and drafts after the transaction, never inside it", put.indexOf("db.$transaction") < put.indexOf("draftAddOnTranslations("));
   ok("…and reports what it drafted rather than saying nothing", /translationsDrafted/.test(put));
+  // A language change has to carry the extras, or the picker Part 2 unlocked
+  // is a control that appears to work and doesn't.
+  const patch = read("app/api/quotes/[id]/route.js");
+  ok("the PATCH re-languages the extras when the language actually changes", /if \(languageChange\) \{/.test(patch) && /relanguageAddOns\(\{/.test(patch));
+  ok("…outside the transaction, after the write", patch.indexOf("const updated = outcome.result") < patch.indexOf("relanguageAddOns({"));
+  ok("…and with the company's own language as the source side", /defaultLanguage: existing\.company\?\.defaultLanguage \|\| "en"/.test(patch));
+  ok("…which the route actually selects", /defaultLanguage: true,/.test(patch));
+  const relang = read("lib/quotes/relanguageAddOns.js");
+  // The money guarantee is structural: those are the only columns written.
+  ok(
+    "re-languaging writes description, detail and nothing else",
+    /data: \{ description: next\.description, detail: next\.detail \}/.test(relang) &&
+      /data: \{ description: next\.description \}/.test(relang) &&
+      !/amount|taxable|selected|sortOrder/.test(relang.replace(/\/\/.*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, "")),
+  );
+  ok("…and takes the shared index and splitter rather than its own copy", /productIndexByAnyName|splitCatalogueRow/.test(relang) && !/\(\\d\+\\s\*×/.test(relang));
+  ok("…and makes no model call of its own — the typed rows go through the metered path", !/translateFields|complete\(/.test(relang) && /draftAddOnTranslations/.test(relang));
   const drafts = read("lib/quotes/addOnTranslations.js");
   ok("the drafting module meters before and after", /checkAiQuota/.test(drafts) && /recordAiUsage/.test(drafts));
   ok("…and goes through lib/i18n/translateContent.js, never a vendor client", /translateFields/.test(drafts) && !/openai|OpenAI/i.test(drafts));
