@@ -330,18 +330,28 @@ export async function PATCH(request, { params }) {
     language: requestedLanguage,
   } = body;
 
-  // ── Re-languaging a draft nobody outside the company has seen ───────────
+  // ── Re-languaging a quote nobody has SIGNED ──────────────────────────────
   //
   // AGENTS.md non-negotiable #6 fixes Quote.language at creation, and its
   // stated reason is that "a signed PDF must keep saying what it said" —
-  // nothing is machine-translated at send time, and nothing here starts. A
-  // draft that was never sent, never opened and never signed has no such copy:
-  // no stranger has read a word of it, so there is no promise to break.
+  // nothing is machine-translated at send time, and nothing here starts. The
+  // copy with a promise behind it is the SIGNED one: Quote.signature holds a
+  // documentHash of the content at signing, and re-languaging that would make
+  // the audit record describe a document that no longer exists. That case is
+  // still absolutely closed.
+  //
+  // A quote merely SENT and not signed has no such commitment — an email went
+  // out, nobody agreed to anything. The boundary moved from "sent" to "signed"
+  // on the owner's instruction, 2026-12-09: "In the edit mode I should also be
+  // able to change the language, I don't see that", on a sent, unsigned quote
+  // for a French client that rendered as a padlock. The builder tells the
+  // estimator the client's copy does not change by itself and has to be sent
+  // again; it does not pretend otherwise.
   //
   // And this is not translation. The save re-derives every catalogue-sourced
   // line from the company's own price book in the quote's language
-  // (scopeGroupPayload in lib/quotes/builderPayload.js), so switching a
-  // never-seen draft RE-AUTHORS it from the book. Lines and notes typed by
+  // (scopeGroupPayload in lib/quotes/builderPayload.js), so switching
+  // RE-AUTHORS the quote from the book. Lines and notes typed by
   // hand keep the words they were typed in, and the builder says so before
   // the save. #6's purpose is preserved; do not "fix" this back.
   //

@@ -153,6 +153,7 @@ import { fetchJson } from "@/lib/fetchJson";
 import { hasTakeoff } from "@/lib/pricing/takeoffTrades";
 import { defaultSiteAddressFor } from "@/lib/quotes/jobAddress";
 import { extraRowEditable, extrasReadOnlyFor, openOfferedExtra } from "@/lib/quotes/offeredExtrasEdit";
+import { resolveAddOnRows } from "@/lib/quotes/addOnText";
 
 // "services" (2026-09-24, the owner: "a Services tab next to Estimate /
 // Presentation / Work order / Notes") sits beside the Estimate it summarises:
@@ -1077,7 +1078,18 @@ export default function DocumentBuilder({ b, kind = "quote" }) {
   // would have been right to report that as "it didn't save". An invoice's
   // `b` carries no such list and its panel holds no extras, so this is empty
   // there exactly as the old read was.
-  const storedAddOns = Array.isArray(b.offeredAddOns) ? b.offeredAddOns : [];
+  //
+  // Resolved into the document's language on the way in. This mirror is the
+  // block the owner was looking at when he reported English extras on a
+  // French quote: a hand-typed row is STORED in the estimator's own words
+  // with the quote's language cached beside it (lib/quotes/
+  // addOnTranslations.js), so the mirror has to read the cache or it shows
+  // something the client will never see. The editor panel beside it keeps
+  // showing the source — that is the text somebody is editing.
+  const storedAddOns = resolveAddOnRows(
+    Array.isArray(b.offeredAddOns) ? b.offeredAddOns : [],
+    b.quoteLanguage || b.companyLanguage,
+  );
   // The offers with no room of their own, or whose room this quote no longer
   // has. One expression because the block below needs it twice — "is there
   // anything to draw" and "draw it" were the same filter written out twice.
@@ -1519,9 +1531,11 @@ export default function DocumentBuilder({ b, kind = "quote" }) {
                 it, chose no language, and the quote went out in English to a
                 client set to French.
 
-                Shown on an EDIT too, locked when the quote has left the
-                company (lib/quotes/languageLock.js), so the language reads the
-                same way whether you are writing the quote or reopening it.
+                Shown on an EDIT too, locked only once something has been
+                committed to — signed or accepted (lib/quotes/languageLock.js,
+                boundary moved 2026-12-09) — so the language reads the same way
+                whether you are writing the quote or reopening it, and a quote
+                sent in the wrong language can be put right here.
                 The 11px sentence that used to sit in the staff strip said the
                 same thing in a place nobody looks. Invoices are out of scope
                 and keep no language control. */}
@@ -1533,6 +1547,7 @@ export default function DocumentBuilder({ b, kind = "quote" }) {
                   companyDefault={b.companyLanguage}
                   client={b.selectedClient}
                   locked={isEdit && !b.languageEditable}
+                  alreadySent={isEdit && b.languageEditable && b.languageAlreadySent}
                   rewritesOnSave={isEdit && b.scopeGroups.length > 0}
                 />
               </div>

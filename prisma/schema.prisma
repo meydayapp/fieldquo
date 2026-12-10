@@ -4934,6 +4934,25 @@ model QuoteAddOn {
   // guards $340 — stops the autumn clean-out you're paying for every year"
   // is a saving.
   detail      String?
+
+  // Per-language wording for THIS row, keyed by language code and shaped like
+  // Product.translations:
+  //   { fr: { description, detail, from: "en" } }
+  //
+  // Only a HAND-TYPED row ever needs an entry. A catalogue-sourced row is
+  // written in the quote's own language at creation, resolved from the
+  // Product's own reviewed translation (lib/quotes/offeredAddOns.js), so
+  // `description` above already says what the client reads and this stays
+  // null. A row the estimator typed has no catalogue entry to resolve, so
+  // lib/quotes/addOnTranslations.js drafts one here — once, after the save,
+  // cached. Never at render time: a document has to render the same words
+  // every time, and a per-render model call would also be a per-render bill.
+  //
+  // Read through resolveAddOnText() in lib/quotes/addOnText.js, which falls
+  // back to the columns above. `from` is the language the source text was
+  // taken to be in; it is diagnostic, and the resolver does not read it.
+  translations Json?
+
   amount      Decimal @default(0) @db.Decimal(12, 2)
 
   // Whether tax applies. Most extras are taxed like the rest of the job, but

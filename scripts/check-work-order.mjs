@@ -272,7 +272,24 @@ section("8. Enough to do the job — the live test's '0 h across 1 areas · Cabi
   ok("the page draws each line's quantity, the counts, the finish, included, and the extras", /<AreaScope /.test(view) && /<JobExtras /.test(view) && /app\.workOrder\.count\.doors/.test(view) && /app\.workOrder\.fact\.colour/.test(view) && /app\.workOrder\.included/.test(view));
   ok("…and never says '0 h' when there is no estimate", /wo\.totalHours > 0/.test(view) && /a\.hours > 0 &&/.test(view));
   const load = read("lib/workOrder/load.js");
-  ok("the loader reads only the CHOSEN add-ons, and no amount", /addOns: \{\s*where: \{ selected: true \},\s*select: \{ description: true, detail: true, areaLabel: true \}/.test(load));
+  // Intent, not an exact string: the chosen rows only, and NO amount. The
+  // select grew `translations` in 2026-12 so the sheet can say what the
+  // client ticked in the words the client ticked it in — a column, not a
+  // price. Pinning the literal made adding one look like removing the rule.
+  {
+    const addOnSelect = /addOns: \{[\s\S]*?where: \{ selected: true \},[\s\S]*?select: \{([^}]*)\}/.exec(load);
+    const fields = (addOnSelect?.[1] || "")
+      .split(",")
+      .map((f) => f.split(":")[0].trim())
+      .filter(Boolean)
+      .sort();
+    ok(
+      "the loader reads only the CHOSEN add-ons, and no amount",
+      Boolean(addOnSelect) && !fields.includes("amount") && !fields.includes("taxable"),
+      `fields=${fields.join(",")}`,
+    );
+    ok("…and the words it resolves them with", fields.includes("translations") && /resolveAddOnRows\(/.test(load));
+  }
   ok("…the materials without a cost column", /materials: \{[\s\S]*?select: \{ name: true, qty: true, unit: true, group: true, purchasedAt: true \}/.test(load));
   ok("…the quote costing's HOURS only", /costing: \{ select: \{ labourHours: true \} \}/.test(load));
   ok("…and 'what's included' in the QUOTE's language", /resolveServiceContent\([\s\S]*?job\.quote\?\.language/.test(load));

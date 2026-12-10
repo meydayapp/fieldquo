@@ -601,6 +601,13 @@ export async function POST(request) {
         companyId: member.companyId,
         quoteId: quote.id,
         scopeGroups: quote.scopeGroups,
+        // Written in the DOCUMENT's language, from the Product's own reviewed
+        // wording — so a French quote offers "Charnières à fermeture douce"
+        // rather than the company's English source. No model call: the
+        // translation was authored and approved in Settings › Products &
+        // Services long before this quote existed.
+        language: quote.language || docLanguage,
+        defaultLanguage: company?.defaultLanguage || "en",
       });
     } catch (err) {
       console.error("[quotes POST] catalogue add-ons:", err?.message);
@@ -617,6 +624,7 @@ export async function POST(request) {
           refs: offerAddOns,
           scopeGroups: quote.scopeGroups,
           language: quote.language || docLanguage,
+          defaultLanguage: company?.defaultLanguage || "en",
         });
       } catch (err) {
         console.error("[quotes POST] builder offers:", err?.message);

@@ -15790,7 +15790,11 @@ const en = {
   "app.quoteLanguage.writtenIn":
     "This quote is written in",
   "app.quoteLanguage.locked":
-    "The client has already seen this quote, so its language is fixed — the copy in their inbox has to keep saying what it said.",
+    "The client has accepted this quote, so its language is fixed — the copy they agreed to has to keep saying what it said.",
+  "app.quoteLanguage.changeAfterSent":
+    "The client already has a copy in the language this quote went out in. Changing the language here does not reach their inbox — the quote has to be sent again with “Save & send”.",
+  "app.quoteLanguage.rewriteOnSaveSent":
+    "Saving rewrites every line priced from your price book into the new language; lines and notes you typed by hand keep the words you typed them in.",
   "app.quoteLanguage.rewriteOnSave":
     "Nobody outside the company has seen this draft, so the language can still change. Saving rewrites every line priced from your price book into the new language; lines and notes you typed by hand keep the words you typed them in.",
   "app.quoteDetail.documentLanguage": "Document language",
@@ -35623,7 +35627,11 @@ const fr = {
   "app.quoteLanguage.writtenIn":
     "Cette soumission est rédigée en",
   "app.quoteLanguage.locked":
-    "Le client a déjà vu cette soumission, sa langue est donc figée — la copie qui se trouve dans sa boîte de réception doit continuer de dire la même chose.",
+    "Le client a accepté cette soumission, sa langue est donc figée — la copie qu'il a acceptée doit continuer de dire la même chose.",
+  "app.quoteLanguage.changeAfterSent":
+    "Le client a déjà une copie dans la langue d'envoi de cette soumission. Changer la langue ici n'atteint pas sa boîte de réception — il faut renvoyer la soumission avec « Enregistrer et envoyer ».",
+  "app.quoteLanguage.rewriteOnSaveSent":
+    "L'enregistrement réécrit dans la nouvelle langue chaque ligne tarifée depuis votre grille; les lignes et les notes saisies à la main gardent les mots dans lesquels vous les avez écrites.",
   "app.quoteLanguage.rewriteOnSave":
     "Personne hors de l'entreprise n'a vu ce brouillon, la langue peut donc encore changer. L'enregistrement réécrit dans la nouvelle langue chaque ligne tarifée depuis votre grille; les lignes et les notes saisies à la main gardent les mots dans lesquels vous les avez écrites.",
   "app.quoteDetail.documentLanguage": "Langue du document",
@@ -55800,7 +55808,11 @@ const es = {
   "app.quoteLanguage.writtenIn":
     "Esta cotización está escrita en",
   "app.quoteLanguage.locked":
-    "El cliente ya ha visto esta cotización, así que su idioma queda fijado: la copia que tiene en su bandeja de entrada debe seguir diciendo lo mismo.",
+    "El cliente ha aceptado esta cotización, así que su idioma queda fijado: la copia que aceptó debe seguir diciendo lo mismo.",
+  "app.quoteLanguage.changeAfterSent":
+    "El cliente ya tiene una copia en el idioma en que se envió esta cotización. Cambiar el idioma aquí no llega a su bandeja de entrada: hay que volver a enviar la cotización con «Guardar y enviar».",
+  "app.quoteLanguage.rewriteOnSaveSent":
+    "Al guardar, cada línea tarifada desde tu catálogo se reescribe en el nuevo idioma; las líneas y las notas que escribiste a mano conservan las palabras con las que las escribiste.",
   "app.quoteLanguage.rewriteOnSave":
     "Nadie de fuera de la empresa ha visto este borrador, así que el idioma todavía se puede cambiar. Al guardar, cada línea tarifada desde tu catálogo se reescribe en el nuevo idioma; las líneas y las notas que escribiste a mano conservan las palabras con las que las escribiste.",
   "app.quoteDetail.documentLanguage": "Idioma del documento",
@@ -75362,7 +75374,11 @@ const uk = {
   "app.quoteLanguage.writtenIn":
     "Цей кошторис складено мовою",
   "app.quoteLanguage.locked":
-    "Клієнт уже бачив цей кошторис, тому його мова зафіксована — копія в його пошті має й далі казати те, що казала.",
+    "Клієнт уже прийняв цей кошторис, тому його мова зафіксована — копія, яку він прийняв, має й далі казати те, що казала.",
+  "app.quoteLanguage.changeAfterSent":
+    "У клієнта вже є копія тією мовою, якою кошторис було надіслано. Зміна мови тут не сягає його пошти — кошторис потрібно надіслати знову кнопкою «Зберегти й надіслати».",
+  "app.quoteLanguage.rewriteOnSaveSent":
+    "Збереження перепише новою мовою кожну позицію, оцінену за вашим прайсом; рядки й примітки, набрані вручну, збережуть слова, якими ви їх написали.",
   "app.quoteLanguage.rewriteOnSave":
     "Цієї чернетки ще ніхто поза компанією не бачив, тому мову можна змінити. Збереження перепише новою мовою кожну позицію, оцінену за вашим прайсом; рядки й примітки, набрані вручну, збережуть слова, якими ви їх написали.",
   "app.quoteDetail.documentLanguage": "Мова документа",
@@ -94951,7 +94967,11 @@ const pa = {
   "app.quoteLanguage.writtenIn":
     "ਇਹ ਕੋਟ ਇਸ ਭਾਸ਼ਾ ਵਿੱਚ ਲਿਖਿਆ ਗਿਆ ਹੈ",
   "app.quoteLanguage.locked":
-    "ਕਲਾਇੰਟ ਨੇ ਇਹ ਕੋਟ ਪਹਿਲਾਂ ਹੀ ਦੇਖ ਲਿਆ ਹੈ, ਇਸ ਲਈ ਇਸ ਦੀ ਭਾਸ਼ਾ ਪੱਕੀ ਹੋ ਗਈ ਹੈ — ਉਨ੍ਹਾਂ ਦੇ ਇਨਬਾਕਸ ਵਿੱਚ ਪਈ ਕਾਪੀ ਨੂੰ ਉਹੀ ਕਹਿੰਦੇ ਰਹਿਣਾ ਚਾਹੀਦਾ ਹੈ ਜੋ ਉਸ ਨੇ ਕਿਹਾ ਸੀ।",
+    "ਕਲਾਇੰਟ ਨੇ ਇਹ ਕੋਟ ਪਰਵਾਨ ਕਰ ਲਿਆ ਹੈ, ਇਸ ਲਈ ਇਸ ਦੀ ਭਾਸ਼ਾ ਪੱਕੀ ਹੋ ਗਈ ਹੈ — ਜਿਸ ਕਾਪੀ ਨੂੰ ਉਨ੍ਹਾਂ ਨੇ ਪਰਵਾਨ ਕੀਤਾ, ਉਸ ਨੂੰ ਉਹੀ ਕਹਿੰਦੇ ਰਹਿਣਾ ਚਾਹੀਦਾ ਹੈ ਜੋ ਉਸ ਨੇ ਕਿਹਾ ਸੀ।",
+  "app.quoteLanguage.changeAfterSent":
+    "ਕਲਾਇੰਟ ਕੋਲ ਪਹਿਲਾਂ ਹੀ ਉਸ ਭਾਸ਼ਾ ਵਿੱਚ ਕਾਪੀ ਹੈ ਜਿਸ ਵਿੱਚ ਇਹ ਕੋਟ ਭੇਜਿਆ ਗਿਆ ਸੀ। ਇੱਥੇ ਭਾਸ਼ਾ ਬਦਲਣ ਨਾਲ ਉਨ੍ਹਾਂ ਦੇ ਇਨਬਾਕਸ ਵਿੱਚ ਕੁਝ ਨਹੀਂ ਬਦਲਦਾ — ਕੋਟ ਨੂੰ “ਸੇਵ ਕਰੋ ਅਤੇ ਭੇਜੋ” ਨਾਲ ਦੁਬਾਰਾ ਭੇਜਣਾ ਪੈਂਦਾ ਹੈ।",
+  "app.quoteLanguage.rewriteOnSaveSent":
+    "ਸੇਵ ਕਰਨ 'ਤੇ ਤੁਹਾਡੀ ਰੇਟ ਸੂਚੀ ਤੋਂ ਕੀਮਤ ਲਈ ਹਰ ਲਾਈਨ ਨਵੀਂ ਭਾਸ਼ਾ ਵਿੱਚ ਦੁਬਾਰਾ ਲਿਖੀ ਜਾਵੇਗੀ; ਹੱਥ ਨਾਲ ਲਿਖੀਆਂ ਲਾਈਨਾਂ ਅਤੇ ਨੋਟ ਉਹੀ ਸ਼ਬਦ ਰੱਖਣਗੇ ਜਿਨ੍ਹਾਂ ਵਿੱਚ ਤੁਸੀਂ ਲਿਖੇ ਸਨ।",
   "app.quoteLanguage.rewriteOnSave":
     "ਕੰਪਨੀ ਤੋਂ ਬਾਹਰ ਕਿਸੇ ਨੇ ਇਹ ਡਰਾਫਟ ਨਹੀਂ ਦੇਖਿਆ, ਇਸ ਲਈ ਭਾਸ਼ਾ ਹਾਲੇ ਬਦਲ ਸਕਦੀ ਹੈ। ਸੇਵ ਕਰਨ 'ਤੇ ਤੁਹਾਡੀ ਰੇਟ ਸੂਚੀ ਤੋਂ ਕੀਮਤ ਲਈ ਹਰ ਲਾਈਨ ਨਵੀਂ ਭਾਸ਼ਾ ਵਿੱਚ ਦੁਬਾਰਾ ਲਿਖੀ ਜਾਵੇਗੀ; ਹੱਥ ਨਾਲ ਲਿਖੀਆਂ ਲਾਈਨਾਂ ਅਤੇ ਨੋਟ ਉਹੀ ਸ਼ਬਦ ਰੱਖਣਗੇ ਜਿਨ੍ਹਾਂ ਵਿੱਚ ਤੁਸੀਂ ਲਿਖੇ ਸਨ।",
   "app.quoteDetail.documentLanguage": "ਦਸਤਾਵੇਜ਼ ਦੀ ਭਾਸ਼ਾ",
@@ -114550,7 +114570,11 @@ const tl = {
   "app.quoteLanguage.writtenIn":
     "Nakasulat ang quote na ito sa",
   "app.quoteLanguage.locked":
-    "Nakita na ng kliyente ang quote na ito, kaya nakatakda na ang wika nito — kailangang manatiling pareho ang sinasabi ng kopyang nasa inbox nila.",
+    "Tinanggap na ng kliyente ang quote na ito, kaya nakatakda na ang wika nito — kailangang manatiling pareho ang sinasabi ng kopyang pinagkasunduan nila.",
+  "app.quoteLanguage.changeAfterSent":
+    "May kopya na ang kliyente sa wikang ipinadala ng quote na ito. Ang pagpapalit ng wika dito ay hindi umaabot sa inbox nila — kailangang ipadala muli ang quote sa pamamagitan ng “I-save at ipadala”.",
+  "app.quoteLanguage.rewriteOnSaveSent":
+    "Kapag nag-save, isusulat muli sa bagong wika ang lahat ng linyang napresyo mula sa price book mo; ang mga linya at notang tinipa mo mismo ay mananatili sa mga salitang ginamit mo.",
   "app.quoteLanguage.rewriteOnSave":
     "Wala pang nakakakita ng draft na ito sa labas ng kompanya, kaya mapapalitan pa ang wika. Kapag nag-save, isusulat muli sa bagong wika ang lahat ng linyang napresyo mula sa price book mo; ang mga linya at notang tinipa mo mismo ay mananatili sa mga salitang ginamit mo.",
   "app.quoteDetail.documentLanguage": "Wika ng dokumento",
@@ -134151,7 +134175,11 @@ const de = {
   "app.quoteLanguage.writtenIn":
     "Dieses Angebot ist verfasst auf",
   "app.quoteLanguage.locked":
-    "Der Kunde hat dieses Angebot bereits gesehen, daher ist die Sprache festgelegt — die Fassung in seinem Postfach muss weiterhin dasselbe sagen.",
+    "Der Kunde hat dieses Angebot angenommen, daher ist die Sprache festgelegt — die Fassung, der er zugestimmt hat, muss weiterhin dasselbe sagen.",
+  "app.quoteLanguage.changeAfterSent":
+    "Der Kunde hat bereits eine Fassung in der Sprache, in der dieses Angebot verschickt wurde. Eine Änderung hier erreicht sein Postfach nicht — das Angebot muss mit „Speichern & senden“ erneut verschickt werden.",
+  "app.quoteLanguage.rewriteOnSaveSent":
+    "Beim Speichern wird jede aus Ihrer Preisliste kalkulierte Position in die neue Sprache umgeschrieben; von Hand getippte Positionen und Notizen behalten den Wortlaut, in dem Sie sie eingegeben haben.",
   "app.quoteLanguage.rewriteOnSave":
     "Außerhalb des Unternehmens hat diesen Entwurf noch niemand gesehen, die Sprache lässt sich also noch ändern. Beim Speichern wird jede aus Ihrer Preisliste kalkulierte Position in die neue Sprache umgeschrieben; von Hand getippte Positionen und Notizen behalten den Wortlaut, in dem Sie sie eingegeben haben.",
   "app.quoteDetail.documentLanguage": "Dokumentsprache",
@@ -153627,7 +153655,11 @@ const zh = {
   "app.quoteLanguage.writtenIn":
     "此报价使用的语言",
   "app.quoteLanguage.locked":
-    "客户已经看过这份报价，语言因此固定——他们收件箱里的那份必须还是原来的话。",
+    "客户已经接受这份报价，语言因此固定——他们认可的那份必须还是原来的话。",
+  "app.quoteLanguage.changeAfterSent":
+    "客户手上已有一份按发送时语言写成的报价。在这里改语言不会改动他们收件箱里的那份——需要用“保存并发送”重新发一次。",
+  "app.quoteLanguage.rewriteOnSaveSent":
+    "保存时，凡是按价目表计价的行项目都会改写成新语言；您手工输入的行项目和备注保留原来的文字。",
   "app.quoteLanguage.rewriteOnSave":
     "公司以外还没有人看过这份草稿，语言仍可更改。保存时，凡是按价目表计价的行项目都会改写成新语言；您手工输入的行项目和备注保留原来的文字。",
   "app.quoteDetail.documentLanguage": "文件语言",
@@ -173978,7 +174010,11 @@ const ko = {
   "app.quoteLanguage.writtenIn":
     "이 견적서의 작성 언어",
   "app.quoteLanguage.locked":
-    "고객이 이미 이 견적서를 확인했으므로 언어가 고정됩니다 — 고객 메일함에 있는 사본은 그때 적힌 내용을 그대로 유지해야 합니다.",
+    "고객이 이 견적서를 수락했으므로 언어가 고정됩니다 — 고객이 동의한 사본은 그때 적힌 내용을 그대로 유지해야 합니다.",
+  "app.quoteLanguage.changeAfterSent":
+    "고객은 이 견적서가 발송된 언어로 작성된 사본을 이미 가지고 있습니다. 여기에서 언어를 바꿔도 고객 메일함의 사본은 바뀌지 않습니다 — “저장 후 보내기”로 견적서를 다시 보내야 합니다.",
+  "app.quoteLanguage.rewriteOnSaveSent":
+    "저장하면 가격표에서 산출된 모든 항목이 새 언어로 다시 작성됩니다. 직접 입력한 항목과 메모는 입력한 그대로 남습니다.",
   "app.quoteLanguage.rewriteOnSave":
     "회사 외부의 누구도 이 초안을 보지 않았으므로 언어를 아직 바꿀 수 있습니다. 저장하면 가격표에서 산출된 모든 항목이 새 언어로 다시 작성됩니다. 직접 입력한 항목과 메모는 입력한 그대로 남습니다.",
   "app.quoteDetail.documentLanguage": "문서 언어",
@@ -193778,7 +193814,11 @@ const it = {
   "app.quoteLanguage.writtenIn":
     "Questo preventivo è redatto in",
   "app.quoteLanguage.locked":
-    "Il cliente ha già visto questo preventivo, quindi la sua lingua è fissata: la copia nella sua casella di posta deve continuare a dire quello che diceva.",
+    "Il cliente ha accettato questo preventivo, quindi la sua lingua è fissata: la copia che ha approvato deve continuare a dire quello che diceva.",
+  "app.quoteLanguage.changeAfterSent":
+    "Il cliente ha già una copia nella lingua in cui questo preventivo è stato inviato. Cambiare la lingua qui non arriva alla sua casella di posta: il preventivo va inviato di nuovo con «Salva e invia».",
+  "app.quoteLanguage.rewriteOnSaveSent":
+    "Al salvataggio ogni voce quotata dal tuo listino viene riscritta nella nuova lingua; le voci e le note digitate a mano conservano le parole con cui le hai scritte.",
   "app.quoteLanguage.rewriteOnSave":
     "Nessuno fuori dall'azienda ha visto questa bozza, quindi la lingua si può ancora cambiare. Al salvataggio ogni voce quotata dal tuo listino viene riscritta nella nuova lingua; le voci e le note digitate a mano conservano le parole con cui le hai scritte.",
   "app.quoteDetail.documentLanguage": "Lingua del documento",
@@ -213079,7 +213119,11 @@ const ru = {
   "app.quoteLanguage.writtenIn":
     "Эта смета составлена на",
   "app.quoteLanguage.locked":
-    "Клиент уже видел эту смету, поэтому её язык зафиксирован — копия в его почте должна и дальше говорить то же, что говорила.",
+    "Клиент принял эту смету, поэтому её язык зафиксирован — копия, которую он принял, должна и дальше говорить то же, что говорила.",
+  "app.quoteLanguage.changeAfterSent":
+    "У клиента уже есть копия на том языке, на котором смета была отправлена. Изменение языка здесь не доходит до его почты — смету нужно отправить заново кнопкой «Сохранить и отправить».",
+  "app.quoteLanguage.rewriteOnSaveSent":
+    "При сохранении каждая позиция, рассчитанная по вашему прайсу, будет перезаписана на новом языке; строки и заметки, набранные вручную, сохранят слова, которыми вы их написали.",
   "app.quoteLanguage.rewriteOnSave":
     "За пределами компании этот черновик ещё никто не видел, поэтому язык можно изменить. При сохранении каждая позиция, рассчитанная по вашему прайсу, будет перезаписана на новом языке; строки и заметки, набранные вручную, сохранят слова, которыми вы их написали.",
   "app.quoteDetail.documentLanguage": "Язык документа",

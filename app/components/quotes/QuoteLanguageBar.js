@@ -12,11 +12,14 @@
 // So the moment to catch a gap is here, while the quote is being built and the
 // author can still fix it, not at 6pm when the PDF renders half in Spanish.
 //
-// "From the moment anyone outside can read it", not "from creation": a draft
-// nobody has been sent, has opened or has signed may still be re-languaged,
-// and `locked` below is how this component says which of the two it is looking
-// at. lib/quotes/languageLock.js holds the test and the reasoning, and the
-// server re-runs it from the row on every PATCH — this prop is presentation.
+// "From the moment it is SIGNED", not from creation and not from sending —
+// the boundary moved there on the owner's instruction on 2026-12-09, and
+// lib/quotes/languageLock.js holds the test and the whole reasoning. `locked`
+// says which side of it this quote is on; `alreadySent` says whether somebody
+// outside already holds a copy in the current language, which changes what is
+// true to tell the estimator but is no longer a reason to refuse. The server
+// re-runs the predicate from the row on every PATCH — these props are
+// presentation.
 "use client";
 
 import { useEffect, useState } from "react";
@@ -30,13 +33,17 @@ export default function QuoteLanguageBar({
   onChange,
   companyDefault = "en",
   client,
-  // The quote has left the company — somebody outside it has the old words
+  // Signed, or accepted — a commitment stands behind the words
   // (lib/quotes/languageLock.js decides, from the row, never from here). The
   // picker becomes a statement: what the document says, and why that is now
   // settled. Rendered rather than hidden, because the owner's complaint was
   // not that he couldn't change the language — it was that nothing anywhere
   // told him what language the quote was in.
   locked = false,
+  // Changeable, but the client already has a copy in the current language.
+  // The draft caution below would be a lie on one of these, and the estimator
+  // has to be told that changing it here does not reach that copy.
+  alreadySent = false,
   // An EDIT whose lines are already written: say what saving will do to them
   // before it does it. False on a create, where there is nothing to rewrite.
   rewritesOnSave = false,
@@ -113,15 +120,40 @@ export default function QuoteLanguageBar({
         </p>
       )}
 
+      {/* ── The client already has the old words ────────────────────────────
+
+          A quote that was sent or opened may still be re-languaged (signing
+          is the line — lib/quotes/languageLock.js), but changing it HERE does
+          not reach the copy in their inbox. There is no unsend. The builder's
+          own "Save & send" is the control that does it, and this names that
+          button rather than describing a re-send that happens by itself.
+
+          Amber, not the muted grey the draft caution uses: this is a
+          consequence outside the company, not a note about this page. */}
+      {!locked && alreadySent && (
+        <div
+          className="flex items-start gap-2 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 rounded-lg px-3 py-2 text-xs text-amber-900 dark:text-amber-200"
+          data-quote-language-sent
+        >
+          <AlertTriangle size={14} className="shrink-0 mt-0.5" />
+          <div>{t("app.quoteLanguage.changeAfterSent")}</div>
+        </div>
+      )}
+
       {/* The save re-derives every catalogue-sourced line in the quote's
-          current language (scopeGroupPayload), so switching a draft's language
+          current language (scopeGroupPayload), so switching the language
           rewrites the priced lines — and ONLY those. A description an
           estimator typed, and the notes, are their words; nothing translates
           them, and pretending otherwise would be the "appears to work" failure
-          AGENTS.md puts first. So the caution says which half moves. */}
+          AGENTS.md puts first. So the caution says which half moves.
+
+          Two wordings, because the first clause of the draft one is a
+          statement of fact that is false on a quote already sent. The block
+          above carries that consequence for a sent quote, so this one drops
+          the claim and keeps only what saving does to the lines. */}
       {!locked && rewritesOnSave && (
         <p className="text-xs text-muted-foreground" data-quote-language-rewrite>
-          {t("app.quoteLanguage.rewriteOnSave")}
+          {t(alreadySent ? "app.quoteLanguage.rewriteOnSaveSent" : "app.quoteLanguage.rewriteOnSave")}
         </p>
       )}
 
@@ -136,10 +168,15 @@ export default function QuoteLanguageBar({
               LANGUAGES.find((l) => l.code === clientPrefers)?.nativeName ||
               clientPrefers,
           })}
-          {/* No "use that instead" once the quote has left the company: the
-              offer would be a button that cannot do what it says. The MISMATCH
-              still shows — it is the answer to "why did my French client get
-              an English quote", which is the question that brought us here. */}
+          {/* No "use that instead" once the quote is signed or accepted: the
+              offer would be a button that cannot do what it says. On a quote
+              merely sent it IS offered, and that is the owner's own case —
+              Carole set to French, the quote in English, one click to put it
+              right and "Save & send" to deliver it.
+
+              The MISMATCH itself shows in both states, locked included: it is
+              the answer to "why did my French client get an English quote",
+              which is the question that brought us here. */}
           {!locked && (
             <>
               {" "}

@@ -193,7 +193,7 @@ import { readTaxResolution } from "@/lib/tax/taxResolution";
 import { splitLawnLines } from "@/lib/quotes/lawnLines";
 import { planRequiredFrom } from "@/lib/signup/planRequired";
 import { LANGUAGES } from "@/app/i18n/languages";
-import { quoteLanguageEditable } from "@/lib/quotes/languageLock";
+import { quoteLanguageEditable, quoteLanguageSeen } from "@/lib/quotes/languageLock";
 import { useHasLevel, useHasToggle } from "@/app/providers/PermissionProvider";
 import { offeredOnly } from "@/lib/products/offered";
 
@@ -1138,9 +1138,9 @@ export function QuoteBuilderForm({
   });
 
   // The language this quote is WRITTEN in. Not a display preference — the
-  // stored line items and the PDF are produced in it. Fixed once anyone
-  // outside the company has seen the quote (non-negotiable #6); until then a
-  // never-seen draft may still be re-languaged, see lib/quotes/languageLock.js.
+  // stored line items and the PDF are produced in it. Fixed once the quote is
+  // SIGNED or accepted — that is the copy non-negotiable #6 protects, and
+  // lib/quotes/languageLock.js says why sending is not the same thing.
   //
   // ── Why a CREATE seeds from the preset client ──────────────────────────
   //
@@ -1165,15 +1165,21 @@ export function QuoteBuilderForm({
   const [quoteLanguage, setQuoteLanguage] = useState(
     start.language || (isEdit ? null : start.client?.language) || null,
   );
-  // May this quote's language still be changed? Only while NOBODY outside the
-  // company has read it — lib/quotes/languageLock.js holds the test and the
-  // reasoning about non-negotiable #6. Read from the quote the edit screen
-  // loaded (`start.quote` is the row as the API served it); the server re-reads
-  // the row and re-runs the same predicate on every PATCH, so this decides what
-  // to SHOW, never what is allowed.
+  // May this quote's language still be changed? Until it is SIGNED or
+  // ACCEPTED — lib/quotes/languageLock.js holds the test, and the reasoning
+  // about why signing rather than sending is the line that non-negotiable #6
+  // actually draws. Read from the quote the edit screen loaded (`start.quote`
+  // is the row as the API served it); the server re-reads the row and re-runs
+  // the same predicate on every PATCH, so this decides what to SHOW, never
+  // what is allowed.
   //
   // True on a create: there is no row yet, and nothing has left the building.
   const languageEditable = !isEdit || quoteLanguageEditable(start.quote);
+  // Changeable, but the client already holds a copy in the current language.
+  // Not a gate — it picks the WARNING, because "nobody outside the company has
+  // seen this draft" is false on Q-2026-0078 and changing the language here
+  // does not reach the copy Carole already has.
+  const languageAlreadySent = isEdit && quoteLanguageSeen(start.quote);
   // Where the work is (Quote.siteAddress). Prefilled from a homeowner when
   // they are picked, typed for a company client — see JobAddressField.
   const [siteAddress, setSiteAddress] = useState(start.siteAddress || "");
@@ -2561,6 +2567,12 @@ export function QuoteBuilderForm({
         existing: offeredAddOns,
         pending: pendingOffers,
         isEdit,
+        // The chip says the words the CLIENT will read, resolved from the
+        // product's own reviewed wording — and it has to say them identically
+        // to lib/quotes/suggestedAddOns.js, or clicking it would land a second
+        // copy of a row the seed already wrote.
+        language: quoteLanguage || companyLanguage,
+        defaultLanguage: companyLanguage,
       })
     : { byGroup: {}, used: 0, room: 0 };
   // Only the clicks still on screen are sent: an offer under a service that
@@ -4099,6 +4111,7 @@ export function QuoteBuilderForm({
           // in from a new quote at all (the owner found this the hard way).
           planReadId: initial?.planReadId || null,
           companyCurrency, companyLanguage, quoteLanguage, setQuoteLanguage, languageEditable,
+          languageAlreadySent,
           clients: filteredClients, clientSearch, setClientSearch, selectedClient, setSelectedClient,
           showNewClient, setShowNewClient, newClient, setNewClient, handleCreateClient, creatingClient,
           clientRepointable, changedClientId,
@@ -4415,11 +4428,13 @@ export function QuoteBuilderForm({
           the emailed copy must say the same thing as what was approved
           (non-negotiable #6). It is deliberately not a viewer toggle.
 
-          It stops being editable the moment the quote can be read from outside
-          the company — sent, opened or signed — not at creation; a draft
-          nobody has seen has no copy to contradict, and the save re-derives
-          every catalogue-sourced line from the price book anyway. The gate and
-          the reasoning: lib/quotes/languageLock.js.
+          It stops being editable once something has been COMMITTED to — a
+          signature, or an accepted status — not at creation and not at
+          sending. A sent-but-unsigned quote has no commitment to contradict,
+          and the save re-derives every catalogue-sourced line from the price
+          book anyway; a sent one gets a warning saying the client's copy does
+          not change by itself. Boundary moved on the owner's instruction
+          2026-12-09. The gate and the reasoning: lib/quotes/languageLock.js.
 
           Rendered on an EDIT as well, locked. The 11px sentence that used to
           stand in for it gave the language and nothing else, in the one place
@@ -4434,6 +4449,7 @@ export function QuoteBuilderForm({
           companyDefault={companyLanguage}
           client={selectedClient}
           locked={isEdit && !languageEditable}
+          alreadySent={isEdit && languageEditable && languageAlreadySent}
           rewritesOnSave={isEdit && scopeGroups.length > 0}
         />
       )}

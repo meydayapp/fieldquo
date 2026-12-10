@@ -163,6 +163,7 @@ import { offlineDiscountLine } from "@/lib/payments/offlineDiscount";
 import { quoteStatusLabel, quoteStatusClasses } from "@/lib/quotes/statusLabels";
 import { LANGUAGES } from "@/app/i18n/languages";
 import { quoteLanguageEditable } from "@/lib/quotes/languageLock";
+import { resolveAddOnRows } from "@/lib/quotes/addOnText";
 import { formatAddress } from "@/lib/format/address";
 import { planRequiredFrom } from "@/lib/signup/planRequired";
 import QuotePlanOffers from "@/app/components/quotes/QuotePlanOffers";
@@ -1778,13 +1779,19 @@ export default function QuoteDetailPage() {
               })}
             </p>
           )}
-          {/* Why the mismatch cannot simply be corrected, once it cannot.
-              The same predicate the builder's locked bar and the PATCH route
-              use (lib/quotes/languageLock.js) — said here because this is the
-              screen somebody lands on when they notice. While the gate is
-              still open it is the EDIT screen that offers the change, so this
-              line stays quiet rather than describing a control that is one
-              click away. */}
+          {/* Why the mismatch cannot simply be corrected, once it cannot —
+              which is now only once it is signed or accepted
+              (lib/quotes/languageLock.js, boundary moved 2026-12-09). The
+              same predicate the builder's locked bar and the PATCH route use,
+              said here because this is the screen somebody lands on when they
+              notice.
+
+              A quote that was merely sent now falls on the editable side, so
+              this line goes quiet for it and the Edit screen's language bar —
+              which is where the control lives, directly under PREPARED FOR —
+              is what answers. Quiet rather than describing a control one click
+              away; a read-only line offering no way through is the thing the
+              owner complained about. */}
           {!quoteLanguageEditable(quote) && (
             <p className="text-muted-foreground" data-quote-language-locked>
               {t("app.quoteLanguage.locked")}
@@ -2300,7 +2307,14 @@ export default function QuoteDetailPage() {
         {quote.addOns?.length > 0 && (
           <Block title={t("app.quoteDetail.optionalExtras")}>
             <div className="space-y-1.5">
-              {quote.addOns.map((a) => (
+              {/* The words the CLIENT reads, not the estimator's source. An
+                  extra typed in English on a French quote is stored in
+                  English with the French cached beside it
+                  (lib/quotes/addOnTranslations.js); printing the English here
+                  would make this screen disagree with the copy in the
+                  client's inbox, which is the whole complaint that produced
+                  the language block further up this page. */}
+              {resolveAddOnRows(quote.addOns, quote.language).map((a) => (
                 <div key={a.id} className="flex justify-between text-sm gap-3">
                   <span
                     className={

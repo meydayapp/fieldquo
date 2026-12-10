@@ -186,8 +186,17 @@ function fakePrisma({ addOns = [], products = [], categories = [] } = {}) {
       },
     },
     product: {
+      // `where.id` absent is the `covering` read in createOfferedAddOns: the
+      // company's whole active catalogue since 2026-12, because a catalogue
+      // row on a non-English quote is stored in that language and matched no
+      // `Product.name`. A fake that threw on it would hide that read.
       findMany: async ({ where }) =>
-        products.filter((p) => p.companyId === where.companyId && p.active === where.active && where.id.in.includes(p.id)),
+        products.filter(
+          (p) =>
+            p.companyId === where.companyId &&
+            p.active === where.active &&
+            (where.id ? where.id.in.includes(p.id) : true),
+        ),
     },
     serviceCategory: {
       findMany: async ({ where }) =>

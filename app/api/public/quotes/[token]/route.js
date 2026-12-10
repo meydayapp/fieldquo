@@ -22,6 +22,7 @@ import { clientFileHref } from "@/lib/media/fileOpen";
 import { buildSignatureRecord } from "@/lib/documents/signatureAudit";
 import { resolveClientLanguage } from "@/lib/i18n/clientLanguage";
 import { isTextLine } from "@/lib/quotes/textBlocks";
+import { resolveAddOnRows } from "@/lib/quotes/addOnText";
 import { offlineDiscountLine, offlineDiscountAmount } from "@/lib/payments/offlineDiscount";
 import { promoLine, promoSaving, promoStands } from "@/lib/quotes/promoDiscount";
 import { taxStatement } from "@/lib/tax/documentTax";
@@ -451,7 +452,18 @@ function present(quote, { financingTr = null } = {}) {
     // The rate is sent so the page can show a live total as boxes are ticked.
     // It's display only — see priceWithAddOns.
     taxRate: effectiveTaxRate(quote),
-    addOns: quote.addOns.map((a) => ({
+    // The words in the DOCUMENT's language. A catalogue-sourced row was
+    // already written in it (lib/quotes/offeredAddOns.js resolves the
+    // Product's own reviewed wording at creation) and resolveAddOnText falls
+    // straight through; a hand-typed row carries a cached draft
+    // (lib/quotes/addOnTranslations.js) and this is where it is read back.
+    // Nothing is translated here — this is a lookup on a stored value, which
+    // is what keeps #6 intact and what keeps a render free.
+    //
+    // Words only. `amount`, `taxable` and `selected` are untouched, and
+    // priceWithAddOns above reads the ROWS, never this payload — the browser
+    // still posts ids and nothing else (non-negotiable #5).
+    addOns: resolveAddOnRows(quote.addOns, docLanguage).map((a) => ({
       id: a.id,
       description: a.description,
       detail: a.detail,
@@ -1328,6 +1340,13 @@ async function renderApprovedQuotePdf(quote, companyId, priced, language, signat
       ...quote,
       client: quote.client,
       scopeGroups: quote.scopeGroups,
+      // The extras in the document's language, the same lookup the page did.
+      // No quote_pdf section renders them TODAY (the offer is a web control;
+      // grep QuoteAddOn under lib/documentSections/ and only the work order
+      // reads it) — resolved anyway, because `...quote` above hands the raw
+      // rows to every section and a section added later should not have to
+      // rediscover this. One line now against a mixed-language PDF later.
+      addOns: resolveAddOnRows(quote.addOns, language),
       subtotal: priced.subtotal,
       tax: priced.tax,
       total: priced.total,

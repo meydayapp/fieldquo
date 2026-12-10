@@ -1,0 +1,13 @@
+-- QuoteAddOn.translations — the drafted wording for a hand-typed offered extra.
+--
+-- Applied BY HAND, never through `prisma db push`: the live database holds ten
+-- Community* tables that are absent from prisma/schema.prisma, and a push
+-- DROPS them. See memory note "live-db-holds-unlanded-tables".
+--
+-- Shape matches Product.translations:
+--   { "fr": { "description": "…", "detail": "…", "from": "en" } }
+-- `from` records the language the source text was taken to be in, for
+-- diagnostics; the resolver reads only the target entry.
+--
+-- Applied 2026-12-09.
+ALTER TABLE "QuoteAddOn" ADD COLUMN IF NOT EXISTS "translations" JSONB;

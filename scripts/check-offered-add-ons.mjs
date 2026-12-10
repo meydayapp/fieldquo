@@ -401,12 +401,21 @@ function fakePrisma({ addOns = [], products = [], categories = [] } = {}) {
       },
     },
     product: {
+      // Three shapes now. The `covering` read in createOfferedAddOns used to
+      // be `name: { in: [...] }`; it is the company's whole active catalogue
+      // since 2026-12, because a catalogue row on a French quote is stored in
+      // French and matched no `Product.name`. A fake that threw on the
+      // un-narrowed query would hide exactly that.
       findMany: async ({ where }) =>
         products.filter(
           (p) =>
             p.companyId === where.companyId &&
             p.active === where.active &&
-            (where.id ? where.id.in.includes(p.id) : where.name.in.includes(p.name)),
+            (where.id
+              ? where.id.in.includes(p.id)
+              : where.name
+                ? where.name.in.includes(p.name)
+                : true),
         ),
     },
     serviceCategory: {
@@ -454,9 +463,23 @@ section("8. The wiring");
 
 {
   const offered = read("lib/quotes/offeredAddOns.js");
-  ok("the seed and the builder share ONE arithmetic", /export function catalogueAddOnsFor/.test(offered) && /catalogueAddOnsFor\(\{ groups, products, room: CAP \}\)/.test(offered));
+  ok("the seed and the builder share ONE arithmetic", /export function catalogueAddOnsFor/.test(offered) && /catalogueAddOnsFor\(\{ groups, products, room: CAP, language, defaultLanguage \}\)/.test(offered));
   ok("…which asks the catalogue, by name", /standardAddOnUnitScope\(name\)/.test(offered));
-  ok("the builder's chip is the same function", /catalogueAddOnsFor\(\{ groups: \[group\], products: \[product\], room: 1 \}\)/.test(read("lib/quotes/builderOffers.js")));
+  // The scope lookup and the de-dupe MUST read the source name, not the
+  // translated one: app/data/standardAddOns.js is keyed by its English seed
+  // names, so a French name answers null and a per-door upgrade silently
+  // stops being offered on every French quote.
+  ok("…and the name it asks with is the product's own, before translation", /const name = String\(p\.name \|\| ""\)\.trim\(\);/.test(offered));
+  // The words are the PRODUCT's reviewed wording for the document's language
+  // — a lookup on a stored value, not a model call at creation time.
+  ok("the row is written in the document's language, from the company's own reviewed wording", /resolveProductText\(p, language, defaultLanguage\)/.test(offered) && !/provider|complete\(|translateFields/.test(offered));
+  ok("…and the seed selects the column that makes that possible", /translations: true/.test(offered));
+  ok(
+    "the builder's chip is the same function",
+    /catalogueAddOnsFor\(\{\s*groups: \[group\],\s*products: \[product\],\s*room: 1,\s*language,\s*defaultLanguage,\s*\}\)/.test(
+      read("lib/quotes/builderOffers.js"),
+    ),
+  );
 
   const sugg = read("lib/ai/quoteSuggestions.js");
   ok("the suggestion filter is the declared table, not a learned one", /tradeExcludedBy\(group\.category\?\.key, presentKeys\)/.test(sugg));
