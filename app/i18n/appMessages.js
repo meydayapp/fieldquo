@@ -15785,6 +15785,7 @@ const en = {
   "app.quoteLanguage.writeIn": "Write this quote in",
   "app.quoteLanguage.clientPrefers": "{name} is set to receive documents in {language}.",
   "app.quoteLanguage.useThat": "Use that instead",
+  "app.quoteLanguage.changeInEdit": "Change in Edit",
   "app.quoteLanguage.gaps": "{missing} of your {total} services don't have {language} wording yet — those line items will come out in {fallback}.",
   "app.quoteLanguage.reviewTranslations": "Review translations",
   "app.quoteLanguage.writtenIn":
@@ -35622,6 +35623,7 @@ const fr = {
   "app.quoteLanguage.writeIn": "Rédiger cette soumission en",
   "app.quoteLanguage.clientPrefers": "{name} reçoit ses documents en {language}.",
   "app.quoteLanguage.useThat": "Utiliser cette langue",
+  "app.quoteLanguage.changeInEdit": "Changer dans Modifier",
   "app.quoteLanguage.gaps": "{missing} de vos {total} services n'ont pas encore de formulation en {language} — ces lignes sortiront en {fallback}.",
   "app.quoteLanguage.reviewTranslations": "Réviser les traductions",
   "app.quoteLanguage.writtenIn":
@@ -55803,6 +55805,7 @@ const es = {
   "app.quoteLanguage.writeIn": "Escribir esta cotización en",
   "app.quoteLanguage.clientPrefers": "{name} recibe sus documentos en {language}.",
   "app.quoteLanguage.useThat": "Usar ese idioma",
+  "app.quoteLanguage.changeInEdit": "Cambiar en Editar",
   "app.quoteLanguage.gaps": "{missing} de tus {total} servicios aún no tienen redacción en {language} — esas líneas saldrán en {fallback}.",
   "app.quoteLanguage.reviewTranslations": "Revisar traducciones",
   "app.quoteLanguage.writtenIn":
@@ -75369,6 +75372,7 @@ const uk = {
   "app.quoteLanguage.writeIn": "Написати цей кошторис мовою",
   "app.quoteLanguage.clientPrefers": "{name} отримує документи мовою: {language}.",
   "app.quoteLanguage.useThat": "Використати її",
+  "app.quoteLanguage.changeInEdit": "Змінити в режимі редагування",
   "app.quoteLanguage.gaps": "{missing} із ваших {total} послуг ще не мають формулювання мовою {language} — ці позиції вийдуть мовою {fallback}.",
   "app.quoteLanguage.reviewTranslations": "Переглянути переклади",
   "app.quoteLanguage.writtenIn":
@@ -94962,6 +94966,7 @@ const pa = {
   "app.quoteLanguage.writeIn": "ਇਹ ਕੋਟ ਇਸ ਭਾਸ਼ਾ ਵਿੱਚ ਲਿਖੋ",
   "app.quoteLanguage.clientPrefers": "{name} ਦਸਤਾਵੇਜ਼ {language} ਵਿੱਚ ਲੈਣ ਲਈ ਸੈੱਟ ਹੈ।",
   "app.quoteLanguage.useThat": "ਉਹੀ ਵਰਤੋ",
+  "app.quoteLanguage.changeInEdit": "ਸੋਧ ਵਿੱਚ ਬਦਲੋ",
   "app.quoteLanguage.gaps": "ਤੁਹਾਡੀਆਂ {total} ਸੇਵਾਵਾਂ ਵਿੱਚੋਂ {missing} ਕੋਲ ਅਜੇ {language} ਸ਼ਬਦਾਵਲੀ ਨਹੀਂ — ਉਹ ਲਾਈਨ ਆਈਟਮਾਂ {fallback} ਵਿੱਚ ਆਉਣਗੀਆਂ।",
   "app.quoteLanguage.reviewTranslations": "ਅਨੁਵਾਦ ਰਿਵਿਊ ਕਰੋ",
   "app.quoteLanguage.writtenIn":
@@ -114565,6 +114570,7 @@ const tl = {
   "app.quoteLanguage.writeIn": "Isulat ang quote na ito sa",
   "app.quoteLanguage.clientPrefers": "Nakatakda si {name} na tumanggap ng mga dokumento sa {language}.",
   "app.quoteLanguage.useThat": "Iyon na lang ang gamitin",
+  "app.quoteLanguage.changeInEdit": "Baguhin sa I-edit",
   "app.quoteLanguage.gaps": "{missing} sa {total} mong serbisyo ang wala pang pananalita sa {language} — lalabas ang mga line item na iyon sa {fallback}.",
   "app.quoteLanguage.reviewTranslations": "I-review ang mga salin",
   "app.quoteLanguage.writtenIn":
@@ -134170,6 +134176,7 @@ const de = {
   "app.quoteLanguage.writeIn": "Dieses Angebot schreiben auf",
   "app.quoteLanguage.clientPrefers": "{name} erhält Dokumente auf {language}.",
   "app.quoteLanguage.useThat": "Stattdessen diese verwenden",
+  "app.quoteLanguage.changeInEdit": "In Bearbeiten ändern",
   "app.quoteLanguage.gaps": "{missing} Ihrer {total} Leistungen haben noch keine Formulierung auf {language} — diese Positionen erscheinen auf {fallback}.",
   "app.quoteLanguage.reviewTranslations": "Übersetzungen prüfen",
   "app.quoteLanguage.writtenIn":
@@ -153650,6 +153657,7 @@ const zh = {
   "app.quoteLanguage.writeIn": "用以下语言撰写此报价",
   "app.quoteLanguage.clientPrefers": "{name} 设定以{language}接收文件。",
   "app.quoteLanguage.useThat": "改用该语言",
+  "app.quoteLanguage.changeInEdit": "在“编辑”中更改",
   "app.quoteLanguage.gaps": "您的 {total} 项服务中有 {missing} 项尚无{language}措辞——这些行项目将以{fallback}输出。",
   "app.quoteLanguage.reviewTranslations": "查看翻译",
   "app.quoteLanguage.writtenIn":
@@ -174005,6 +174013,7 @@ const ko = {
   "app.quoteLanguage.writeIn": "이 견적서 작성 언어",
   "app.quoteLanguage.clientPrefers": "{name} 고객은 문서를 {language}로 받도록 설정되어 있습니다.",
   "app.quoteLanguage.useThat": "해당 언어 사용",
+  "app.quoteLanguage.changeInEdit": "수정에서 변경",
   "app.quoteLanguage.gaps": "서비스 {total}개 중 {missing}개에 아직 {language} 문구가 없습니다 — 해당 항목은 {fallback}로 표시됩니다.",
   "app.quoteLanguage.reviewTranslations": "번역 검토",
   "app.quoteLanguage.writtenIn":
@@ -193809,6 +193818,7 @@ const it = {
   "app.quoteLanguage.writeIn": "Scrivi questo preventivo in",
   "app.quoteLanguage.clientPrefers": "{name} riceve i documenti in {language}.",
   "app.quoteLanguage.useThat": "Usa quella lingua",
+  "app.quoteLanguage.changeInEdit": "Cambia in Modifica",
   "app.quoteLanguage.gaps": "{missing} dei tuoi {total} servizi non hanno ancora una formulazione in {language} — quelle voci usciranno in {fallback}.",
   "app.quoteLanguage.reviewTranslations": "Rivedi le traduzioni",
   "app.quoteLanguage.writtenIn":
@@ -213114,6 +213124,7 @@ const ru = {
   "app.quoteLanguage.writeIn": "Составить эту смету на",
   "app.quoteLanguage.clientPrefers": "{name} настроен получать документы на {language}.",
   "app.quoteLanguage.useThat": "Использовать этот язык",
+  "app.quoteLanguage.changeInEdit": "Сменить при редактировании",
   "app.quoteLanguage.gaps": "{missing} из ваших {total} услуг пока без формулировок на {language} — эти позиции выйдут на {fallback}.",
   "app.quoteLanguage.reviewTranslations": "Проверить переводы",
   "app.quoteLanguage.writtenIn":

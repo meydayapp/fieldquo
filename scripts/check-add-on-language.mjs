@@ -995,7 +995,7 @@ section("8. The copy, and the wiring");
 // Counted from APP_MESSAGES, never typed: the governing list grew from eight
 // to eleven mid-build, and a pinned number passes while a language is blank.
 const BLOCKS = Object.keys(APP_MESSAGES);
-for (const key of ["app.quoteLanguage.locked", "app.quoteLanguage.changeAfterSent", "app.quoteLanguage.rewriteOnSaveSent"]) {
+for (const key of ["app.quoteLanguage.locked", "app.quoteLanguage.changeAfterSent", "app.quoteLanguage.rewriteOnSaveSent", "app.quoteLanguage.changeInEdit"]) {
   const missing = BLOCKS.filter((code) => !String(APP_MESSAGES[code]?.[key] || "").trim());
   eq(`${key} is written in all ${BLOCKS.length} interface languages`, missing, []);
   // Untranslated: the same string in two blocks means somebody copied English in.
@@ -1005,7 +1005,7 @@ for (const key of ["app.quoteLanguage.locked", "app.quoteLanguage.changeAfterSen
 }
 // Ukrainian and Russian: a sentence ending after an abbreviation's own period
 // reads as "р..". None of these end that way, and none should start to.
-for (const key of ["app.quoteLanguage.locked", "app.quoteLanguage.changeAfterSent", "app.quoteLanguage.rewriteOnSaveSent"]) {
+for (const key of ["app.quoteLanguage.locked", "app.quoteLanguage.changeAfterSent", "app.quoteLanguage.rewriteOnSaveSent", "app.quoteLanguage.changeInEdit"]) {
   for (const code of ["uk", "ru"]) {
     ok(`${code} ${key} carries no doubled full stop`, !/\.\./.test(APP_MESSAGES[code][key]));
   }
@@ -1016,6 +1016,21 @@ ok("the English locked sentence says accepted, not merely seen", /accepted/i.tes
 // builder's bottom bar renders app.quoteNew.saveAndSend and that button sends.
 ok("the sent warning names the re-send control by its real label", APP_MESSAGES.en["app.quoteLanguage.changeAfterSent"].includes(APP_MESSAGES.en["app.quoteNew.saveAndSend"]));
 ok("…and the builder really renders that button", /app\.quoteNew\.saveAndSend/.test(read("app/components/quotes/builder/QuoteTotalsBar.js")));
+
+// The detail screen's way out of a language mismatch. Statements 1 and 2 of
+// that block name the problem; before 2026-12-10 nothing named the control,
+// and the owner could not find the picker from Q-2026-0078's detail page.
+// A key nobody reads is AGENTS.md failure class 1, so this asserts the read
+// and not merely the translations above.
+{
+  const detail = read("app/app/quotes/[id]/page.js");
+  ok("the quote detail screen reads the change-language link label", /app\.quoteLanguage\.changeInEdit/.test(detail));
+  // Gated on the ONE predicate, and pointed at the same href as the Edit
+  // pill — not a second route, and not a scroll-to-picker promise.
+  const gated = /\{quoteLanguageEditable\(quote\) && \(\s*<Link[\s\S]{0,400}?app\.quoteLanguage\.changeInEdit/.test(detail);
+  ok("…only when the language can still change", gated);
+  ok("…and sends them to the edit screen the Edit pill opens", /href=\{`\/app\/quotes\/\$\{id\}\/edit`\}[\s\S]{0,300}?app\.quoteLanguage\.changeInEdit/.test(detail));
+}
 
 {
   const bar = read("app/components/quotes/QuoteLanguageBar.js");

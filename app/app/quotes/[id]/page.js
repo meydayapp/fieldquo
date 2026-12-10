@@ -1756,9 +1756,11 @@ export default function QuoteDetailPage() {
             document's own language, and — only when the client's row says
             something different — that the client is set to read another one.
             A client with no language of their own says nothing, because
-            absence of a statement is not a statement. No advice: what to do
-            about a mismatch depends on whether the quote can still change,
-            which the next line answers. */}
+            absence of a statement is not a statement. No advice either — but
+            a way through: what to do about a mismatch depends on whether the
+            quote can still change, and the two branches below answer that
+            between them, a link to the Edit screen when it can and the reason
+            it cannot when it cannot. */}
         <div className="px-5 sm:px-7 pb-4 space-y-1 text-xs" data-quote-language>
           <p className="text-muted-foreground">
             <span className="font-medium text-foreground">
@@ -1768,6 +1770,27 @@ export default function QuoteDetailPage() {
             <span className="font-semibold text-foreground" data-quote-language-value>
               {LANGUAGES.find((l) => l.code === quote.language)?.nativeName || quote.language}
             </span>
+            {/* The way through, beside the fact — not a line of its own.
+                The owner landed here on Q-2026-0078, read the two statements
+                above and had nowhere to go: the block named a problem and no
+                control. Same href as the Edit pill at the top of this screen,
+                where the language picker lives under PREPARED FOR.
+
+                The same predicate the locked sentence below asks, so the
+                link and that sentence can never both render: a quote whose
+                language is fixed gets the reason, a quote that can still
+                change gets the door. The label says where it goes and
+                nothing more — the edit screen does not scroll to the picker
+                or highlight it, so no copy here may imply that it does. */}
+            {quoteLanguageEditable(quote) && (
+              <Link
+                href={`/app/quotes/${id}/edit`}
+                className="ml-2 underline underline-offset-2 text-foreground"
+                data-quote-language-edit-link
+              >
+                {t("app.quoteLanguage.changeInEdit")}
+              </Link>
+            )}
           </p>
           {quote.client?.language && quote.client.language !== quote.language && (
             <p className="text-amber-700 dark:text-amber-300" data-quote-language-mismatch>
@@ -1787,11 +1810,18 @@ export default function QuoteDetailPage() {
               notice.
 
               A quote that was merely sent now falls on the editable side, so
-              this line goes quiet for it and the Edit screen's language bar —
-              which is where the control lives, directly under PREPARED FOR —
-              is what answers. Quiet rather than describing a control one click
-              away; a read-only line offering no way through is the thing the
-              owner complained about. */}
+              this sentence goes quiet for it and the link beside the value
+              above answers instead.
+
+              That link is a correction, not an embellishment. This comment
+              used to argue the other way — stay quiet, because "the control
+              is one click away" — and that reasoning is exactly what failed.
+              A control one click away is only one click away to somebody who
+              knows it is there. The owner read these two statements on
+              Q-2026-0078, learnt that his quote and his client disagreed, and
+              could not find the picker; "one click" was a fact about the
+              codebase, not about his screen. Naming a problem without naming
+              the way through is the dead-control failure wearing prose. */}
           {!quoteLanguageEditable(quote) && (
             <p className="text-muted-foreground" data-quote-language-locked>
               {t("app.quoteLanguage.locked")}
