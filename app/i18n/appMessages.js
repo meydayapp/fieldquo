@@ -4372,7 +4372,6 @@ const en = {
   "app.quoteEdit.autoEstimatedUnassigned": "Nobody is assigned yet because more than one person here can write quotes. Claim it under Estimate reviews, or pick someone under Assigned to.",
   "app.quoteEdit.noScopeGroups": "There's no work on this quote, and its line items are locked because the client has already decided on it.",
   "app.quoteEdit.linesLocked": "The client has already decided on this quote, so its line items can't be changed. The notes, the expiry and the what-happens-next text below still save.",
-  "app.quoteEdit.languageFixed": "Written in {language}. A quote keeps the language it was created in — the signed copy has to keep saying what it said.",
   "app.quoteEdit.takeoffFrozen": "These lines came from a measured takeoff and were priced when the quote was written. Change the numbers here; remeasuring means adding the service again.",
   "app.quoteEdit.priceKeptNote": "Current rates would price “{line}” at {current} — the price on this quote, {stored}, is kept.",
   "app.quoteEdit.intakeCostOnly": "For your cost estimate only — the client's prices above are fixed. Door and drawer counts and the door material are what the material and labour estimate is worked out from.",
@@ -15788,6 +15787,13 @@ const en = {
   "app.quoteLanguage.useThat": "Use that instead",
   "app.quoteLanguage.gaps": "{missing} of your {total} services don't have {language} wording yet — those line items will come out in {fallback}.",
   "app.quoteLanguage.reviewTranslations": "Review translations",
+  "app.quoteLanguage.writtenIn":
+    "This quote is written in",
+  "app.quoteLanguage.locked":
+    "The client has already seen this quote, so its language is fixed — the copy in their inbox has to keep saying what it said.",
+  "app.quoteLanguage.rewriteOnSave":
+    "Nobody outside the company has seen this draft, so the language can still change. Saving rewrites every line priced from your price book into the new language; lines and notes you typed by hand keep the words you typed them in.",
+  "app.quoteDetail.documentLanguage": "Document language",
   "app.cost.marginPct": "{pct}% margin",
   "app.cost.losingMoney": "losing money",
   "app.cost.belowTarget": "below {pct}% target",
@@ -24546,7 +24552,6 @@ const fr = {
   "app.quoteEdit.autoEstimatedUnassigned": "Personne n'est encore assigné, car plus d'une personne ici peut rédiger des soumissions. Réclamez-la dans Révision des estimations, ou choisissez quelqu'un sous Assigné à.",
   "app.quoteEdit.noScopeGroups": "Cette soumission ne contient aucun travail, et ses lignes sont verrouillées parce que le client s'est déjà prononcé.",
   "app.quoteEdit.linesLocked": "Le client s'est déjà prononcé sur cette soumission : ses lignes ne peuvent plus être modifiées. Les notes, la date d'échéance et le texte « Ce qui suit » ci-dessous s'enregistrent toujours.",
-  "app.quoteEdit.languageFixed": "Rédigée en {language}. Une soumission conserve la langue dans laquelle elle a été créée — la copie signée doit continuer de dire la même chose.",
   "app.quoteEdit.takeoffFrozen": "Ces lignes proviennent d'un métré et ont été tarifées au moment de la rédaction. Modifiez les montants ici ; pour reprendre les mesures, ajoutez le service de nouveau.",
   "app.quoteEdit.priceKeptNote": "Les tarifs actuels chiffreraient « {line} » à {current} — le prix de cette soumission, {stored}, est conservé.",
   "app.quoteEdit.intakeCostOnly": "Pour votre estimation de coût uniquement — les prix ci-dessus restent inchangés. Le nombre de portes et de façades de tiroir et le matériau des portes servent à calculer l'estimation des matériaux et de la main-d'œuvre.",
@@ -35615,6 +35620,13 @@ const fr = {
   "app.quoteLanguage.useThat": "Utiliser cette langue",
   "app.quoteLanguage.gaps": "{missing} de vos {total} services n'ont pas encore de formulation en {language} — ces lignes sortiront en {fallback}.",
   "app.quoteLanguage.reviewTranslations": "Réviser les traductions",
+  "app.quoteLanguage.writtenIn":
+    "Cette soumission est rédigée en",
+  "app.quoteLanguage.locked":
+    "Le client a déjà vu cette soumission, sa langue est donc figée — la copie qui se trouve dans sa boîte de réception doit continuer de dire la même chose.",
+  "app.quoteLanguage.rewriteOnSave":
+    "Personne hors de l'entreprise n'a vu ce brouillon, la langue peut donc encore changer. L'enregistrement réécrit dans la nouvelle langue chaque ligne tarifée depuis votre grille; les lignes et les notes saisies à la main gardent les mots dans lesquels vous les avez écrites.",
+  "app.quoteDetail.documentLanguage": "Langue du document",
   "app.cost.marginPct": "{pct} % de marge",
   "app.cost.losingMoney": "à perte",
   "app.cost.belowTarget": "sous la cible de {pct} %",
@@ -50068,8 +50080,6 @@ const es = {
   // ── Editar un presupuesto ────────────────────────────────────────────────
   "app.quoteEdit.linesLocked":
     "El cliente ya decidió sobre este presupuesto, así que sus partidas no se pueden cambiar. Las notas, la fecha de vencimiento y el texto de qué pasa después sí se guardan.",
-  "app.quoteEdit.languageFixed":
-    "Escrito en {language}. Un presupuesto conserva el idioma en el que se creó — la copia firmada tiene que seguir diciendo lo que decía.",
   "app.quoteEdit.takeoffFrozen":
     "Estas partidas vienen de una medición y se valoraron cuando se escribió el presupuesto. Cambia aquí las cifras; volver a medir significa agregar el servicio otra vez.",
   "app.quoteEdit.priceKeptNote": "Las tarifas actuales cotizarían «{line}» en {current}; se conserva el precio de este presupuesto, {stored}.",
@@ -55787,6 +55797,13 @@ const es = {
   "app.quoteLanguage.useThat": "Usar ese idioma",
   "app.quoteLanguage.gaps": "{missing} de tus {total} servicios aún no tienen redacción en {language} — esas líneas saldrán en {fallback}.",
   "app.quoteLanguage.reviewTranslations": "Revisar traducciones",
+  "app.quoteLanguage.writtenIn":
+    "Esta cotización está escrita en",
+  "app.quoteLanguage.locked":
+    "El cliente ya ha visto esta cotización, así que su idioma queda fijado: la copia que tiene en su bandeja de entrada debe seguir diciendo lo mismo.",
+  "app.quoteLanguage.rewriteOnSave":
+    "Nadie de fuera de la empresa ha visto este borrador, así que el idioma todavía se puede cambiar. Al guardar, cada línea tarifada desde tu catálogo se reescribe en el nuevo idioma; las líneas y las notas que escribiste a mano conservan las palabras con las que las escribiste.",
+  "app.quoteDetail.documentLanguage": "Idioma del documento",
   "app.cost.marginPct": "{pct} % de margen",
   "app.cost.losingMoney": "con pérdida",
   "app.cost.belowTarget": "por debajo de la meta de {pct} %",
@@ -64781,7 +64798,6 @@ const uk = {
   "app.quoteEdit.autoEstimatedUnassigned": "Ще нікого не призначено, бо тут кошториси може складати більше ніж одна людина. Візьміть його в Перевірці оцінок або оберіть когось у полі Призначено.",
   "app.quoteEdit.noScopeGroups": "Цей кошторис не має груп обсягу робіт. Створіть його заново в конструкторі кошторисів.",
   "app.quoteEdit.linesLocked": "Клієнт уже ухвалив рішення щодо цього кошторису, тож його позиції змінити не можна. Примітки, термін дії й текст «що далі» нижче все одно зберігаються.",
-  "app.quoteEdit.languageFixed": "Написано мовою: {language}. Кошторис зберігає мову, якою його створено, — підписана копія має й далі казати те, що казала.",
   "app.quoteEdit.takeoffFrozen": "Ці рядки взято з обміру, і їх оцінено, коли писали кошторис. Змінюйте цифри тут; повторний обмір означає додати послугу заново.",
   "app.quoteEdit.priceKeptNote": "За поточними ставками «{line}» коштувало б {current} — ціну в цьому кошторисі, {stored}, збережено.",
   "app.quoteEdit.intakeCostOnly": "Лише для вашої оцінки собівартості — ціни для клієнта вище зафіксовані. Кількість дверцят і фасадів шухляд та матеріал дверцят — це те, з чого рахується оцінка матеріалів і праці.",
@@ -75343,6 +75359,13 @@ const uk = {
   "app.quoteLanguage.useThat": "Використати її",
   "app.quoteLanguage.gaps": "{missing} із ваших {total} послуг ще не мають формулювання мовою {language} — ці позиції вийдуть мовою {fallback}.",
   "app.quoteLanguage.reviewTranslations": "Переглянути переклади",
+  "app.quoteLanguage.writtenIn":
+    "Цей кошторис складено мовою",
+  "app.quoteLanguage.locked":
+    "Клієнт уже бачив цей кошторис, тому його мова зафіксована — копія в його пошті має й далі казати те, що казала.",
+  "app.quoteLanguage.rewriteOnSave":
+    "Цієї чернетки ще ніхто поза компанією не бачив, тому мову можна змінити. Збереження перепише новою мовою кожну позицію, оцінену за вашим прайсом; рядки й примітки, набрані вручну, збережуть слова, якими ви їх написали.",
+  "app.quoteDetail.documentLanguage": "Мова документа",
   "app.cost.marginPct": "{pct}% маржі",
   "app.cost.losingMoney": "збиток",
   "app.cost.belowTarget": "нижче цілі {pct}%",
@@ -84396,7 +84419,6 @@ const pa = {
   "app.quoteEdit.autoEstimatedUnassigned": "ਹਾਲੇ ਕੋਈ ਨਿਯੁਕਤ ਨਹੀਂ ਕਿਉਂਕਿ ਇੱਥੇ ਇੱਕ ਤੋਂ ਵੱਧ ਲੋਕ ਕੋਟ ਲਿਖ ਸਕਦੇ ਹਨ। ਇਸਨੂੰ ਅਨੁਮਾਨ ਸਮੀਖਿਆਵਾਂ ਵਿੱਚ ਆਪਣੇ ਨਾਂ ਕਰੋ, ਜਾਂ ਨਿਯੁਕਤ ਹੇਠ ਕਿਸੇ ਨੂੰ ਚੁਣੋ।",
   "app.quoteEdit.noScopeGroups": "ਇਸ ਕੋਟ ਵਿੱਚ ਕੋਈ ਕੰਮ ਨਹੀਂ ਹੈ, ਅਤੇ ਇਸ ਦੀਆਂ ਲਾਈਨ ਆਈਟਮਾਂ ਲੌਕ ਹਨ ਕਿਉਂਕਿ ਗਾਹਕ ਇਸ ਬਾਰੇ ਪਹਿਲਾਂ ਹੀ ਫ਼ੈਸਲਾ ਕਰ ਚੁੱਕਾ ਹੈ।",
   "app.quoteEdit.linesLocked": "ਗਾਹਕ ਇਸ ਕੋਟ ਬਾਰੇ ਪਹਿਲਾਂ ਹੀ ਫ਼ੈਸਲਾ ਕਰ ਚੁੱਕਾ ਹੈ, ਇਸ ਲਈ ਇਸ ਦੀਆਂ ਲਾਈਨਾਂ ਬਦਲੀਆਂ ਨਹੀਂ ਜਾ ਸਕਦੀਆਂ। ਹੇਠਾਂ ਨੋਟ, ਮਿਆਦ ਦੀ ਮਿਤੀ ਅਤੇ ਅੱਗੇ-ਕੀ-ਹੋਵੇਗਾ ਵਾਲੀ ਲਿਖਤ ਅਜੇ ਵੀ ਸੇਵ ਹੁੰਦੀ ਹੈ।",
-  "app.quoteEdit.languageFixed": "{language} ਵਿੱਚ ਲਿਖਿਆ। ਕੋਟ ਉਸੇ ਭਾਸ਼ਾ ਵਿੱਚ ਰਹਿੰਦਾ ਹੈ ਜਿਸ ਵਿੱਚ ਉਹ ਬਣਾਇਆ ਗਿਆ ਸੀ — ਦਸਤਖ਼ਤ ਵਾਲੀ ਕਾਪੀ ਨੂੰ ਉਹੀ ਕਹਿੰਦੇ ਰਹਿਣਾ ਚਾਹੀਦਾ ਹੈ ਜੋ ਉਸ ਨੇ ਕਿਹਾ ਸੀ।",
   "app.quoteEdit.takeoffFrozen": "ਇਹ ਲਾਈਨਾਂ ਮਾਪੇ ਗਏ ਟੇਕਆਫ਼ ਤੋਂ ਆਈਆਂ ਹਨ ਅਤੇ ਕੋਟ ਲਿਖਣ ਵੇਲੇ ਇਨ੍ਹਾਂ ਦੀ ਕੀਮਤ ਲੱਗੀ ਸੀ। ਅੰਕੜੇ ਇੱਥੇ ਬਦਲੋ; ਦੁਬਾਰਾ ਮਾਪਣ ਦਾ ਮਤਲਬ ਹੈ ਸੇਵਾ ਨੂੰ ਫਿਰ ਤੋਂ ਜੋੜਨਾ।",
   "app.quoteEdit.priceKeptNote": "ਮੌਜੂਦਾ ਰੇਟਾਂ ਨਾਲ “{line}” ਦੀ ਕੀਮਤ {current} ਹੋਵੇਗੀ — ਇਸ ਕੋਟੇ ਦੀ ਕੀਮਤ, {stored}, ਹੀ ਰੱਖੀ ਗਈ ਹੈ।",
   "app.quoteEdit.intakeCostOnly": "ਸਿਰਫ਼ ਤੁਹਾਡੇ ਲਾਗਤ ਅਨੁਮਾਨ ਲਈ — ਉੱਪਰ ਗਾਹਕ ਦੀਆਂ ਕੀਮਤਾਂ ਪੱਕੀਆਂ ਹਨ। ਦਰਵਾਜ਼ਿਆਂ ਅਤੇ ਦਰਾਜ਼ਾਂ ਦੀ ਗਿਣਤੀ ਅਤੇ ਦਰਵਾਜ਼ੇ ਦੀ ਸਮੱਗਰੀ ਤੋਂ ਹੀ ਸਮੱਗਰੀ ਅਤੇ ਮਜ਼ਦੂਰੀ ਦਾ ਅਨੁਮਾਨ ਕੱਢਿਆ ਜਾਂਦਾ ਹੈ।",
@@ -94926,6 +94948,13 @@ const pa = {
   "app.quoteLanguage.useThat": "ਉਹੀ ਵਰਤੋ",
   "app.quoteLanguage.gaps": "ਤੁਹਾਡੀਆਂ {total} ਸੇਵਾਵਾਂ ਵਿੱਚੋਂ {missing} ਕੋਲ ਅਜੇ {language} ਸ਼ਬਦਾਵਲੀ ਨਹੀਂ — ਉਹ ਲਾਈਨ ਆਈਟਮਾਂ {fallback} ਵਿੱਚ ਆਉਣਗੀਆਂ।",
   "app.quoteLanguage.reviewTranslations": "ਅਨੁਵਾਦ ਰਿਵਿਊ ਕਰੋ",
+  "app.quoteLanguage.writtenIn":
+    "ਇਹ ਕੋਟ ਇਸ ਭਾਸ਼ਾ ਵਿੱਚ ਲਿਖਿਆ ਗਿਆ ਹੈ",
+  "app.quoteLanguage.locked":
+    "ਕਲਾਇੰਟ ਨੇ ਇਹ ਕੋਟ ਪਹਿਲਾਂ ਹੀ ਦੇਖ ਲਿਆ ਹੈ, ਇਸ ਲਈ ਇਸ ਦੀ ਭਾਸ਼ਾ ਪੱਕੀ ਹੋ ਗਈ ਹੈ — ਉਨ੍ਹਾਂ ਦੇ ਇਨਬਾਕਸ ਵਿੱਚ ਪਈ ਕਾਪੀ ਨੂੰ ਉਹੀ ਕਹਿੰਦੇ ਰਹਿਣਾ ਚਾਹੀਦਾ ਹੈ ਜੋ ਉਸ ਨੇ ਕਿਹਾ ਸੀ।",
+  "app.quoteLanguage.rewriteOnSave":
+    "ਕੰਪਨੀ ਤੋਂ ਬਾਹਰ ਕਿਸੇ ਨੇ ਇਹ ਡਰਾਫਟ ਨਹੀਂ ਦੇਖਿਆ, ਇਸ ਲਈ ਭਾਸ਼ਾ ਹਾਲੇ ਬਦਲ ਸਕਦੀ ਹੈ। ਸੇਵ ਕਰਨ 'ਤੇ ਤੁਹਾਡੀ ਰੇਟ ਸੂਚੀ ਤੋਂ ਕੀਮਤ ਲਈ ਹਰ ਲਾਈਨ ਨਵੀਂ ਭਾਸ਼ਾ ਵਿੱਚ ਦੁਬਾਰਾ ਲਿਖੀ ਜਾਵੇਗੀ; ਹੱਥ ਨਾਲ ਲਿਖੀਆਂ ਲਾਈਨਾਂ ਅਤੇ ਨੋਟ ਉਹੀ ਸ਼ਬਦ ਰੱਖਣਗੇ ਜਿਨ੍ਹਾਂ ਵਿੱਚ ਤੁਸੀਂ ਲਿਖੇ ਸਨ।",
+  "app.quoteDetail.documentLanguage": "ਦਸਤਾਵੇਜ਼ ਦੀ ਭਾਸ਼ਾ",
   "app.cost.marginPct": "{pct}% ਮਾਰਜਿਨ",
   "app.cost.losingMoney": "ਘਾਟਾ",
   "app.cost.belowTarget": "{pct}% ਟੀਚੇ ਤੋਂ ਹੇਠਾਂ",
@@ -103987,7 +104016,6 @@ const tl = {
   "app.quoteEdit.autoEstimatedUnassigned": "Wala pang nakatalaga dahil higit sa isang tao rito ang maaaring gumawa ng quote. Kunin ito sa Estimate reviews, o pumili ng tao sa Nakatalaga kay.",
   "app.quoteEdit.noScopeGroups": "Walang scope groups ang quote na ito. Muling gawin ito mula sa quote builder.",
   "app.quoteEdit.linesLocked": "Nakapagpasya na ang kliyente sa quote na ito, kaya hindi na mababago ang mga line item nito. Nase-save pa rin ang mga tala, ang expiry, at ang tekstong “ano ang susunod” sa ibaba.",
-  "app.quoteEdit.languageFixed": "Nakasulat sa {language}. Pinapanatili ng quote ang wikang pinaggawan nito — kailangang manatiling pareho ang sinasabi ng pinirmahang kopya.",
   "app.quoteEdit.takeoffFrozen": "Galing ang mga linyang ito sa sinukat na takeoff at napresyuhan noong isinulat ang quote. Baguhin ang mga numero rito; ang muling pagsukat ay nangangahulugang idagdag ulit ang serbisyo.",
   "app.quoteEdit.priceKeptNote": "Sa kasalukuyang mga rate, ang “{line}” ay {current} — pinanatili ang presyo sa quote na ito, {stored}.",
   "app.quoteEdit.intakeCostOnly": "Para lang sa estimate mo ng gastos — nakapirmi ang mga presyo ng kliyente sa itaas. Ang bilang ng pinto at drawer at ang materyal ng pinto ang pinagbabatayan ng estimate ng materyales at labor.",
@@ -114519,6 +114547,13 @@ const tl = {
   "app.quoteLanguage.useThat": "Iyon na lang ang gamitin",
   "app.quoteLanguage.gaps": "{missing} sa {total} mong serbisyo ang wala pang pananalita sa {language} — lalabas ang mga line item na iyon sa {fallback}.",
   "app.quoteLanguage.reviewTranslations": "I-review ang mga salin",
+  "app.quoteLanguage.writtenIn":
+    "Nakasulat ang quote na ito sa",
+  "app.quoteLanguage.locked":
+    "Nakita na ng kliyente ang quote na ito, kaya nakatakda na ang wika nito — kailangang manatiling pareho ang sinasabi ng kopyang nasa inbox nila.",
+  "app.quoteLanguage.rewriteOnSave":
+    "Wala pang nakakakita ng draft na ito sa labas ng kompanya, kaya mapapalitan pa ang wika. Kapag nag-save, isusulat muli sa bagong wika ang lahat ng linyang napresyo mula sa price book mo; ang mga linya at notang tinipa mo mismo ay mananatili sa mga salitang ginamit mo.",
+  "app.quoteDetail.documentLanguage": "Wika ng dokumento",
   "app.cost.marginPct": "{pct}% na margin",
   "app.cost.losingMoney": "lugi",
   "app.cost.belowTarget": "mas mababa sa {pct}% na target",
@@ -123272,7 +123307,6 @@ const de = {
   "app.quoteEdit.autoEstimatedUnassigned": "Noch niemand ist zugewiesen, weil hier mehr als eine Person Angebote schreiben kann. Übernehmen Sie es unter Schätzungsprüfungen oder wählen Sie jemanden unter Zugewiesen an.",
   "app.quoteEdit.noScopeGroups": "Auf diesem Angebot stehen keine Arbeiten, und seine Positionen sind gesperrt, weil der Kunde bereits darüber entschieden hat.",
   "app.quoteEdit.linesLocked": "Der Kunde hat über dieses Angebot bereits entschieden, deshalb lassen sich seine Positionen nicht mehr ändern. Die Notizen, das Ablaufdatum und der Text „Wie es weitergeht“ unten werden weiterhin gespeichert.",
-  "app.quoteEdit.languageFixed": "Verfasst auf {language}. Ein Angebot behält die Sprache, in der es erstellt wurde — die unterschriebene Fassung muss weiterhin dasselbe sagen.",
   "app.quoteEdit.takeoffFrozen": "Diese Positionen stammen aus einem Aufmaß und wurden bepreist, als das Angebot geschrieben wurde. Ändern Sie die Zahlen hier; ein erneutes Aufmaß bedeutet, die Leistung noch einmal hinzuzufügen.",
   "app.quoteEdit.priceKeptNote": "Zu den aktuellen Sätzen kostete „{line}“ {current} — der Preis in diesem Angebot, {stored}, bleibt.",
   "app.quoteEdit.intakeCostOnly": "Nur für Ihre Kostenkalkulation — die Preise für den Kunden oben stehen fest. Die Anzahl der Türen und Schubladen sowie das Türmaterial sind die Grundlage für die Material- und Lohnkalkulation.",
@@ -134114,6 +134148,13 @@ const de = {
   "app.quoteLanguage.useThat": "Stattdessen diese verwenden",
   "app.quoteLanguage.gaps": "{missing} Ihrer {total} Leistungen haben noch keine Formulierung auf {language} — diese Positionen erscheinen auf {fallback}.",
   "app.quoteLanguage.reviewTranslations": "Übersetzungen prüfen",
+  "app.quoteLanguage.writtenIn":
+    "Dieses Angebot ist verfasst auf",
+  "app.quoteLanguage.locked":
+    "Der Kunde hat dieses Angebot bereits gesehen, daher ist die Sprache festgelegt — die Fassung in seinem Postfach muss weiterhin dasselbe sagen.",
+  "app.quoteLanguage.rewriteOnSave":
+    "Außerhalb des Unternehmens hat diesen Entwurf noch niemand gesehen, die Sprache lässt sich also noch ändern. Beim Speichern wird jede aus Ihrer Preisliste kalkulierte Position in die neue Sprache umgeschrieben; von Hand getippte Positionen und Notizen behalten den Wortlaut, in dem Sie sie eingegeben haben.",
+  "app.quoteDetail.documentLanguage": "Dokumentsprache",
   "app.cost.marginPct": "{pct} % Marge",
   "app.cost.losingMoney": "Verlustgeschäft",
   "app.cost.belowTarget": "unter dem Ziel von {pct} %",
@@ -142796,7 +142837,6 @@ const zh = {
   "app.quoteEdit.autoEstimatedUnassigned": "尚未指派负责人，因为这里有不止一个人可以撰写报价单。请在“估价审核”中认领，或在“指派给”中选择一个人。",
   "app.quoteEdit.noScopeGroups": "这份报价单上没有工作内容，而且客户已经做过决定，所以明细项被锁住了。",
   "app.quoteEdit.linesLocked": "客户已经对这份报价单做过决定，所以明细项不能再改。下面的备注、有效期和「接下来会怎样」还是能保存。",
-  "app.quoteEdit.languageFixed": "用 {language} 写的。报价单固定用创建时的语言——签过字的那份必须还是原来的话。",
   "app.quoteEdit.takeoffFrozen": "这些明细来自现场实测，价格是写这份报价单时算好的。数字可以在这里改；要重新测量，就得再添加一次这项服务。",
   "app.quoteEdit.priceKeptNote": "按当前费率，“{line}”的价格将是 {current} —— 本报价中的价格 {stored} 保持不变。",
   "app.quoteEdit.intakeCostOnly": "只用于你自己的成本估算——上面给客户的价格是固定的。材料和人工的估算，是按柜门数、抽屉数和柜门材料算出来的。",
@@ -153584,6 +153624,13 @@ const zh = {
   "app.quoteLanguage.useThat": "改用该语言",
   "app.quoteLanguage.gaps": "您的 {total} 项服务中有 {missing} 项尚无{language}措辞——这些行项目将以{fallback}输出。",
   "app.quoteLanguage.reviewTranslations": "查看翻译",
+  "app.quoteLanguage.writtenIn":
+    "此报价使用的语言",
+  "app.quoteLanguage.locked":
+    "客户已经看过这份报价，语言因此固定——他们收件箱里的那份必须还是原来的话。",
+  "app.quoteLanguage.rewriteOnSave":
+    "公司以外还没有人看过这份草稿，语言仍可更改。保存时，凡是按价目表计价的行项目都会改写成新语言；您手工输入的行项目和备注保留原来的文字。",
+  "app.quoteDetail.documentLanguage": "文件语言",
   "app.cost.marginPct": "{pct}% 利润率",
   "app.cost.losingMoney": "亏损",
   "app.cost.belowTarget": "低于 {pct}% 目标",
@@ -162517,7 +162564,6 @@ const ko = {
   "app.quoteEdit.autoEstimatedUnassigned": "견적서를 작성할 수 있는 사람이 둘 이상이어서 아직 배정되지 않았습니다. 견적 검토에서 직접 가져가거나, 배정 대상에서 사람을 선택하세요.",
   "app.quoteEdit.noScopeGroups": "이 견적서에는 작업 내용이 없고, 고객이 이미 결정을 내렸기 때문에 항목이 잠겨 있습니다.",
   "app.quoteEdit.linesLocked": "고객이 이미 이 견적서에 대해 결정했으므로 항목은 변경할 수 없습니다. 아래의 메모, 유효 기한, 진행 안내 문구는 계속 저장됩니다.",
-  "app.quoteEdit.languageFixed": "{language}로 작성되었습니다. 견적서는 작성된 언어를 유지합니다 — 서명된 사본은 그때 적힌 내용을 그대로 유지해야 합니다.",
   "app.quoteEdit.takeoffFrozen": "이 항목들은 실측 산출에서 나왔고, 견적서를 작성할 때 가격이 정해졌습니다. 여기서 숫자는 바꿀 수 있지만, 다시 실측하려면 서비스를 다시 추가해야 합니다.",
   "app.quoteEdit.priceKeptNote": "현재 단가로는 “{line}”이 {current}이 되지만, 이 견적서의 가격 {stored}가 유지됩니다.",
   "app.quoteEdit.intakeCostOnly": "원가 산정용으로만 쓰입니다 — 위의 고객 가격은 고정되어 있습니다. 문과 서랍 수, 문 자재가 자재비와 인건비 산정의 근거입니다.",
@@ -173929,6 +173975,13 @@ const ko = {
   "app.quoteLanguage.useThat": "해당 언어 사용",
   "app.quoteLanguage.gaps": "서비스 {total}개 중 {missing}개에 아직 {language} 문구가 없습니다 — 해당 항목은 {fallback}로 표시됩니다.",
   "app.quoteLanguage.reviewTranslations": "번역 검토",
+  "app.quoteLanguage.writtenIn":
+    "이 견적서의 작성 언어",
+  "app.quoteLanguage.locked":
+    "고객이 이미 이 견적서를 확인했으므로 언어가 고정됩니다 — 고객 메일함에 있는 사본은 그때 적힌 내용을 그대로 유지해야 합니다.",
+  "app.quoteLanguage.rewriteOnSave":
+    "회사 외부의 누구도 이 초안을 보지 않았으므로 언어를 아직 바꿀 수 있습니다. 저장하면 가격표에서 산출된 모든 항목이 새 언어로 다시 작성됩니다. 직접 입력한 항목과 메모는 입력한 그대로 남습니다.",
+  "app.quoteDetail.documentLanguage": "문서 언어",
   "app.cost.marginPct": "마진 {pct}%",
   "app.cost.losingMoney": "손실 발생",
   "app.cost.belowTarget": "목표 {pct}% 미달",
@@ -182683,7 +182736,6 @@ const it = {
   "app.quoteEdit.autoEstimatedUnassigned": "Nessuno è ancora assegnato perché qui più di una persona può scrivere preventivi. Prendilo in carico in Revisioni stime, oppure scegli qualcuno in Assegnato a.",
   "app.quoteEdit.noScopeGroups": "Su questo preventivo non ci sono lavorazioni, e le sue voci sono bloccate perché il cliente ha già preso una decisione.",
   "app.quoteEdit.linesLocked": "Il cliente ha già deciso su questo preventivo, quindi le sue voci non possono essere modificate. Le note, la scadenza e il testo su cosa succede dopo qui sotto si salvano comunque.",
-  "app.quoteEdit.languageFixed": "Redatto in {language}. Un preventivo conserva la lingua in cui è stato creato — la copia firmata deve continuare a dire quello che diceva.",
   "app.quoteEdit.takeoffFrozen": "Queste voci provengono da un computo metrico e sono state valorizzate al momento della stesura del preventivo. Modifichi pure i numeri qui; per rimisurare occorre aggiungere di nuovo il servizio.",
   "app.quoteEdit.priceKeptNote": "Con le tariffe attuali «{line}» costerebbe {current} — il prezzo di questo preventivo, {stored}, resta invariato.",
   "app.quoteEdit.intakeCostOnly": "Solo per la sua stima dei costi — i prezzi al cliente qui sopra sono fissi. Il numero di ante e cassetti e il materiale delle ante sono la base su cui si calcola la stima di materiali e manodopera.",
@@ -193723,6 +193775,13 @@ const it = {
   "app.quoteLanguage.useThat": "Usa quella lingua",
   "app.quoteLanguage.gaps": "{missing} dei tuoi {total} servizi non hanno ancora una formulazione in {language} — quelle voci usciranno in {fallback}.",
   "app.quoteLanguage.reviewTranslations": "Rivedi le traduzioni",
+  "app.quoteLanguage.writtenIn":
+    "Questo preventivo è redatto in",
+  "app.quoteLanguage.locked":
+    "Il cliente ha già visto questo preventivo, quindi la sua lingua è fissata: la copia nella sua casella di posta deve continuare a dire quello che diceva.",
+  "app.quoteLanguage.rewriteOnSave":
+    "Nessuno fuori dall'azienda ha visto questa bozza, quindi la lingua si può ancora cambiare. Al salvataggio ogni voce quotata dal tuo listino viene riscritta nella nuova lingua; le voci e le note digitate a mano conservano le parole con cui le hai scritte.",
+  "app.quoteDetail.documentLanguage": "Lingua del documento",
   "app.cost.marginPct": "{pct}% di margine",
   "app.cost.losingMoney": "in perdita",
   "app.cost.belowTarget": "sotto l'obiettivo del {pct}%",
@@ -202378,7 +202437,6 @@ const ru = {
   "app.quoteEdit.autoEstimatedUnassigned": "Пока никто не назначен, потому что составлять сметы здесь может больше одного человека. Возьмите её в «Проверке оценок» или выберите кого-то в поле «Назначено».",
   "app.quoteEdit.noScopeGroups": "В этой смете нет работ, а её позиции заблокированы, потому что клиент уже принял по ней решение.",
   "app.quoteEdit.linesLocked": "Клиент уже принял решение по этой смете, поэтому её позиции менять нельзя. Заметки, срок действия и текст «что дальше» ниже всё равно сохраняются.",
-  "app.quoteEdit.languageFixed": "Составлена на {language}. Смета сохраняет язык, на котором была создана — подписанный экземпляр должен и дальше говорить то же, что говорил.",
   "app.quoteEdit.takeoffFrozen": "Эти позиции пришли из обмеров и были посчитаны, когда составлялась смета. Числа меняйте здесь; чтобы обмерить заново, услугу нужно добавить ещё раз.",
   "app.quoteEdit.priceKeptNote": "По текущим расценкам «{line}» стоила бы {current} — цена в этой смете, {stored}, сохраняется.",
   "app.quoteEdit.intakeCostOnly": "Только для вашей оценки затрат — цены для клиента выше не меняются. Оценка материалов и труда считается по числу дверец и ящиков и по материалу дверец.",
@@ -213018,6 +213076,13 @@ const ru = {
   "app.quoteLanguage.useThat": "Использовать этот язык",
   "app.quoteLanguage.gaps": "{missing} из ваших {total} услуг пока без формулировок на {language} — эти позиции выйдут на {fallback}.",
   "app.quoteLanguage.reviewTranslations": "Проверить переводы",
+  "app.quoteLanguage.writtenIn":
+    "Эта смета составлена на",
+  "app.quoteLanguage.locked":
+    "Клиент уже видел эту смету, поэтому её язык зафиксирован — копия в его почте должна и дальше говорить то же, что говорила.",
+  "app.quoteLanguage.rewriteOnSave":
+    "За пределами компании этот черновик ещё никто не видел, поэтому язык можно изменить. При сохранении каждая позиция, рассчитанная по вашему прайсу, будет перезаписана на новом языке; строки и заметки, набранные вручную, сохранят слова, которыми вы их написали.",
+  "app.quoteDetail.documentLanguage": "Язык документа",
   "app.cost.marginPct": "маржа {pct}%",
   "app.cost.losingMoney": "работа в убыток",
   "app.cost.belowTarget": "ниже цели {pct}%",

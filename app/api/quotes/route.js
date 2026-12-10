@@ -325,9 +325,20 @@ export async function POST(request) {
     }),
   ]);
   const quoteNumber = getNextQuoteNumber(lastQuote?.quoteNumber);
+
+  // ── The language this document is written in ───────────────────────────
+  //
+  // The company's own default, not the literal "en", when the request says
+  // nothing. Three sites below each wrote `language || "en"` while this very
+  // Promise.all was already reading `company.defaultLanguage`, so a company
+  // whose default is French got ENGLISH quotes from every caller that omits
+  // the field — the builder on a client with no language of their own, a
+  // converted lead, the agency API, the self-quote form. The fallback is only
+  // reached when neither the request nor the company has stated anything.
+  const docLanguage = language || company?.defaultLanguage || "en";
   const companyText = await localisedCompany(db, company, {
     companyId: member.companyId,
-    language: language || "en",
+    language: docLanguage,
   });
 
   // ── The job address, checked against the client's kind ──────────────────
@@ -508,7 +519,7 @@ export async function POST(request) {
       // create that never opened the Presentation tab writes exactly the row
       // it wrote before this existed.
       ...(presentationValue ? { presentation: presentationValue } : {}),
-      language: language || "en",
+      language: docLanguage,
       siteAddress: siteAddressValue,
       // The client's PO, when the builder sent one (lib/documents/clientPo.js).
       // Absent and blank are both "none" on a new quote.
@@ -605,7 +616,7 @@ export async function POST(request) {
           quoteId: quote.id,
           refs: offerAddOns,
           scopeGroups: quote.scopeGroups,
-          language: quote.language || language || "en",
+          language: quote.language || docLanguage,
         });
       } catch (err) {
         console.error("[quotes POST] builder offers:", err?.message);

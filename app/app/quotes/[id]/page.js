@@ -161,6 +161,8 @@ import { visibleLineItems } from "@/lib/quotes/scopeGroupDisplay";
 import { jobAddressLine } from "@/lib/quotes/jobAddress";
 import { offlineDiscountLine } from "@/lib/payments/offlineDiscount";
 import { quoteStatusLabel, quoteStatusClasses } from "@/lib/quotes/statusLabels";
+import { LANGUAGES } from "@/app/i18n/languages";
+import { quoteLanguageEditable } from "@/lib/quotes/languageLock";
 import { formatAddress } from "@/lib/format/address";
 import { planRequiredFrom } from "@/lib/signup/planRequired";
 import QuotePlanOffers from "@/app/components/quotes/QuotePlanOffers";
@@ -1742,6 +1744,53 @@ export default function QuoteDetailPage() {
             Renders nothing for a homeowner, an organisation with no one but
             the primary, or a member who may not see contact details. */}
         <OtherContacts client={quote.client} className="px-5 sm:px-7 pb-4" />
+        {/* ── What language this document is in ──────────────────────────
+            This screen renders every word in the STAFF reader's own interface
+            language, so nothing on it used to say what language the CLIENT's
+            copy is written in — Quote.language was not mentioned anywhere.
+            That is the owner's actual complaint: he set a client to French,
+            the quote stayed English, and no screen told him either fact.
+
+            Two statements, both from the record, neither invented: the
+            document's own language, and — only when the client's row says
+            something different — that the client is set to read another one.
+            A client with no language of their own says nothing, because
+            absence of a statement is not a statement. No advice: what to do
+            about a mismatch depends on whether the quote can still change,
+            which the next line answers. */}
+        <div className="px-5 sm:px-7 pb-4 space-y-1 text-xs" data-quote-language>
+          <p className="text-muted-foreground">
+            <span className="font-medium text-foreground">
+              {t("app.quoteDetail.documentLanguage")}
+            </span>
+            {": "}
+            <span className="font-semibold text-foreground" data-quote-language-value>
+              {LANGUAGES.find((l) => l.code === quote.language)?.nativeName || quote.language}
+            </span>
+          </p>
+          {quote.client?.language && quote.client.language !== quote.language && (
+            <p className="text-amber-700 dark:text-amber-300" data-quote-language-mismatch>
+              {t("app.quoteLanguage.clientPrefers", {
+                name: quote.client.name,
+                language:
+                  LANGUAGES.find((l) => l.code === quote.client.language)?.nativeName ||
+                  quote.client.language,
+              })}
+            </p>
+          )}
+          {/* Why the mismatch cannot simply be corrected, once it cannot.
+              The same predicate the builder's locked bar and the PATCH route
+              use (lib/quotes/languageLock.js) — said here because this is the
+              screen somebody lands on when they notice. While the gate is
+              still open it is the EDIT screen that offers the change, so this
+              line stays quiet rather than describing a control that is one
+              click away. */}
+          {!quoteLanguageEditable(quote) && (
+            <p className="text-muted-foreground" data-quote-language-locked>
+              {t("app.quoteLanguage.locked")}
+            </p>
+          )}
+        </div>
 
         {quote.scopeGroups?.length > 0 && (
           <section className="px-5 sm:px-7 py-5 space-y-3">

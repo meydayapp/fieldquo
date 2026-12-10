@@ -45,6 +45,8 @@ import { loadFamilyAppointments, QUOTE_MEASURE_WHERE } from "@/lib/schedule/appo
 import { hasLevel as hasLevelFor, canSeeInvoices as canSeeInvoicesFor } from "@/lib/permissions/enforce";
 import { draftInvoicesFollowingJobPo, normaliseClientPo, readClientPoInput } from "@/lib/documents/clientPo";
 import { releaseHeldForPo } from "@/lib/paymentSchedule/run";
+import { isSupported } from "@/app/i18n/languages";
+import { quoteLanguageEditable } from "@/lib/quotes/languageLock";
 import {
   parseExpectedVersion,
   versionWhere,
@@ -323,7 +325,53 @@ export async function PATCH(request, { params }) {
     // A DIFFERENT client for this quote — a repoint of this one row, never an
     // edit of the client record (see "Who the quote is for" below).
     clientId: requestedClientId,
+    // The language the document is written in. Applied only under the gate
+    // below; absent from every save that did not ask to change it.
+    language: requestedLanguage,
   } = body;
+
+  // ── Re-languaging a draft nobody outside the company has seen ───────────
+  //
+  // AGENTS.md non-negotiable #6 fixes Quote.language at creation, and its
+  // stated reason is that "a signed PDF must keep saying what it said" —
+  // nothing is machine-translated at send time, and nothing here starts. A
+  // draft that was never sent, never opened and never signed has no such copy:
+  // no stranger has read a word of it, so there is no promise to break.
+  //
+  // And this is not translation. The save re-derives every catalogue-sourced
+  // line from the company's own price book in the quote's language
+  // (scopeGroupPayload in lib/quotes/builderPayload.js), so switching a
+  // never-seen draft RE-AUTHORS it from the book. Lines and notes typed by
+  // hand keep the words they were typed in, and the builder says so before
+  // the save. #6's purpose is preserved; do not "fix" this back.
+  //
+  // The gate is re-read from THIS row, fresh, on every PATCH — never trusted
+  // from the request, and never carried over from an earlier one. The single
+  // predicate lives in lib/quotes/languageLock.js so the builder's locked
+  // state and this cannot drift apart.
+  //
+  // Outside the gate the field is ignored in SILENCE rather than refused: a
+  // stale tab must not lose an estimator's notes and totals over a field they
+  // never touched. An unsupported code is ignored the same way — the picker
+  // only offers the governing list, so anything else is a caller's bug, not an
+  // estimator's edit to throw away.
+  //
+  // And the request must RESTATE the scope groups, because that is where the
+  // re-authoring actually happens: the stored line wording comes from the
+  // payload, which the builder rebuilds through scopeGroupPayload in the new
+  // language before every save. A PATCH that moved the column alone would
+  // leave a quote whose language says French over lines still written in
+  // English — a column that looks changed and a document that is not. An
+  // empty array still counts: a draft with no services yet has no wording to
+  // disagree with.
+  const languageChange =
+    typeof requestedLanguage === "string" &&
+    isSupported(requestedLanguage) &&
+    requestedLanguage !== existing.language &&
+    Array.isArray(rawScopeGroups) &&
+    quoteLanguageEditable(existing)
+      ? requestedLanguage
+      : null;
 
   // The satellite still behind a measured group, captured to Cloudinary
   // before anything is written — outside any transaction, because it is a
@@ -597,6 +645,8 @@ export async function PATCH(request, { params }) {
       validUntil: validUntil ? new Date(validUntil) : null,
     }),
     ...(assignedToId !== undefined && { assignedToId: assignedToId || null }),
+    // Null on every save that did not ask, or asked outside the gate above.
+    ...(languageChange ? { language: languageChange } : {}),
     // Re-sanitised on every save, not just on create — an edit is just as much
     // a browser-supplied list as the original was.
     ...(clientPhotos !== undefined && {

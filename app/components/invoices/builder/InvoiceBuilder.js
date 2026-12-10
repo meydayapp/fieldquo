@@ -1209,7 +1209,6 @@ export function InvoiceBuilderForm({ mode = "create", invoiceId = null, bootstra
         companyLanguage,
         quoteLanguage: documentLanguage,
         setQuoteLanguage: noop,
-        languageMeta: null,
         clients: filteredClients,
         clientSearch,
         setClientSearch,

@@ -193,6 +193,7 @@ import { readTaxResolution } from "@/lib/tax/taxResolution";
 import { splitLawnLines } from "@/lib/quotes/lawnLines";
 import { planRequiredFrom } from "@/lib/signup/planRequired";
 import { LANGUAGES } from "@/app/i18n/languages";
+import { quoteLanguageEditable } from "@/lib/quotes/languageLock";
 import { useHasLevel, useHasToggle } from "@/app/providers/PermissionProvider";
 import { offeredOnly } from "@/lib/products/offered";
 
@@ -1136,10 +1137,43 @@ export function QuoteBuilderForm({
     country: "",
   });
 
-  // The language this quote is WRITTEN in, fixed at creation. Not a display
-  // preference — the stored line items and the PDF are produced in it, and it
-  // never changes afterwards (non-negotiable #6).
-  const [quoteLanguage, setQuoteLanguage] = useState(start.language || null);
+  // The language this quote is WRITTEN in. Not a display preference — the
+  // stored line items and the PDF are produced in it. Fixed once anyone
+  // outside the company has seen the quote (non-negotiable #6); until then a
+  // never-seen draft may still be re-languaged, see lib/quotes/languageLock.js.
+  //
+  // ── Why a CREATE seeds from the preset client ──────────────────────────
+  //
+  // ClientPicker's `onSelect` is the only other place a client's own language
+  // is adopted, and it never fires when the builder OPENS with a client
+  // already in hand: `?clientId=` (the client page's "New quote", a callback's
+  // "Book", a tender's "Create quote for this tender"), a plan-read draft, or
+  // a voice-call draft — all three set `initial.client` in the bootstrap
+  // effect above. Those quotes opened in the company default and were written
+  // and sent in it, which is exactly what the owner hit: Carole is set to
+  // French and her quote came out English.
+  //
+  // A useState initialiser is correct rather than an effect because `start` is
+  // stable at mount — QuoteBuilder renders this component only once `initial`
+  // has landed (see the loading guard above), so there is no later arrival to
+  // react to, and an effect would fight an estimator who then picks another
+  // language by hand.
+  //
+  // Edit excluded: a saved quote's own `language` column is the answer there,
+  // and falling back to the client's would silently re-language a document on
+  // open — the opposite of what #6 protects.
+  const [quoteLanguage, setQuoteLanguage] = useState(
+    start.language || (isEdit ? null : start.client?.language) || null,
+  );
+  // May this quote's language still be changed? Only while NOBODY outside the
+  // company has read it — lib/quotes/languageLock.js holds the test and the
+  // reasoning about non-negotiable #6. Read from the quote the edit screen
+  // loaded (`start.quote` is the row as the API served it); the server re-reads
+  // the row and re-runs the same predicate on every PATCH, so this decides what
+  // to SHOW, never what is allowed.
+  //
+  // True on a create: there is no row yet, and nothing has left the building.
+  const languageEditable = !isEdit || quoteLanguageEditable(start.quote);
   // Where the work is (Quote.siteAddress). Prefilled from a homeowner when
   // they are picked, typed for a company client — see JobAddressField.
   const [siteAddress, setSiteAddress] = useState(start.siteAddress || "");
@@ -2853,6 +2887,15 @@ export function QuoteBuilderForm({
       // involved a promotion posts the same bytes it always did.
       promoDiscount: promoStated ? promoDiscount : undefined,
       promoEndsAt: promoStated ? promoEndsAt : undefined,
+      // The language, on an EDIT, only while nobody outside the company has
+      // read the quote — and only when it actually differs from the row, so a
+      // save that never touched the control sends the same bytes it always
+      // did. The route re-reads the row and re-runs the same gate before it
+      // writes; this is the request, not the decision.
+      relanguage:
+        isEdit && languageEditable && quoteLanguage && quoteLanguage !== start.language
+          ? quoteLanguage
+          : null,
     });
 
     let quote = null;
@@ -3062,10 +3105,6 @@ export function QuoteBuilderForm({
 
   const filteredClients = clients.filter((c) =>
     c.name?.toLowerCase().includes(clientSearch.toLowerCase()),
-  );
-
-  const languageMeta = LANGUAGES.find(
-    (l) => l.code === (quoteLanguage || companyLanguage),
   );
 
   // Keys, not translated strings: OnboardingTour resolves `titleKey`/`bodyKey`
@@ -4059,7 +4098,7 @@ export function QuoteBuilderForm({
           // existed in one layout only — a company on `document` had no way
           // in from a new quote at all (the owner found this the hard way).
           planReadId: initial?.planReadId || null,
-          companyCurrency, companyLanguage, quoteLanguage, setQuoteLanguage, languageMeta,
+          companyCurrency, companyLanguage, quoteLanguage, setQuoteLanguage, languageEditable,
           clients: filteredClients, clientSearch, setClientSearch, selectedClient, setSelectedClient,
           showNewClient, setShowNewClient, newClient, setNewClient, handleCreateClient, creatingClient,
           clientRepointable, changedClientId,
@@ -4372,24 +4411,31 @@ export function QuoteBuilderForm({
         </div>
       )}
 
-      {/* Language is chosen once, at creation, and baked into the saved quote.
-          It is deliberately not a viewer toggle and deliberately not editable
-          afterwards: the PDF and the emailed copy must say the same thing as
-          what was approved (non-negotiable #6). */}
-      {!isEdit && selectedClient && (
+      {/* Language is chosen once and baked into the saved quote: the PDF and
+          the emailed copy must say the same thing as what was approved
+          (non-negotiable #6). It is deliberately not a viewer toggle.
+
+          It stops being editable the moment the quote can be read from outside
+          the company — sent, opened or signed — not at creation; a draft
+          nobody has seen has no copy to contradict, and the save re-derives
+          every catalogue-sourced line from the price book anyway. The gate and
+          the reasoning: lib/quotes/languageLock.js.
+
+          Rendered on an EDIT as well, locked. The 11px sentence that used to
+          stand in for it gave the language and nothing else, in the one place
+          on the screen with no heading — which is how the owner came to send a
+          French client an English quote without ever seeing a language
+          anywhere. This layout already places the card below the client block,
+          so it stays where it is. */}
+      {selectedClient && (
         <QuoteLanguageBar
           language={quoteLanguage}
           onChange={setQuoteLanguage}
           companyDefault={companyLanguage}
           client={selectedClient}
+          locked={isEdit && !languageEditable}
+          rewritesOnSave={isEdit && scopeGroups.length > 0}
         />
-      )}
-      {isEdit && (
-        <p className="text-xs text-muted-foreground">
-          {t("app.quoteEdit.languageFixed", {
-            language: languageMeta?.nativeName || quoteLanguage || companyLanguage,
-          })}
-        </p>
       )}
 
       {/* Service picker — the same control as the document layout's foot

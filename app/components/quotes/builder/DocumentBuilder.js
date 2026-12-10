@@ -1319,7 +1319,11 @@ export default function DocumentBuilder({ b, kind = "quote" }) {
         </div>
       )}
 
-      {/* ── Staff strip: who is working it, which language ──────────────── */}
+      {/* ── Staff strip: who is working it ──────────────────────────────
+          The language used to be stated here too, as an 11px muted sentence
+          on an edit only. It moved into the document frame, under "Prepared
+          for", where it reads the same on a create and on an edit — see
+          data-doc-language below. */}
       {!isInvoice && (
       <div className="flex items-center gap-x-3 gap-y-1 flex-wrap text-[13px]" data-doc-staff-strip>
         <label className="flex items-center gap-2">
@@ -1346,15 +1350,7 @@ export default function DocumentBuilder({ b, kind = "quote" }) {
               ))}
           </select>
         </label>
-        {isEdit && (
-          <span className="text-[11px] text-muted-foreground">
-            {t("app.quoteEdit.languageFixed", { language: b.languageMeta?.nativeName || b.quoteLanguage || b.companyLanguage })}
-          </span>
-        )}
       </div>
-      )}
-      {!isInvoice && !isEdit && b.selectedClient && (
-        <QuoteLanguageBar language={b.quoteLanguage} onChange={b.setQuoteLanguage} companyDefault={b.companyLanguage} client={b.selectedClient} />
       )}
 
       {/* ══ Estimate ═══════════════════════════════════════════════════════ */}
@@ -1511,6 +1507,36 @@ export default function DocumentBuilder({ b, kind = "quote" }) {
                 factsLabel: t("app.quoteEdit.validUntil"),
               }}
             />
+            {/* ── The language the document is written in ─────────────────
+                Under "Prepared for", inside the paper, in the wrapper the
+                frame's other inline panels use.
+
+                It used to render ABOVE the tab panel, gated on a client being
+                chosen — but the client is picked INSIDE this frame, in
+                DocumentParties' clientSlot below. So on a new quote the bar
+                did not exist until a client was chosen, and the instant it
+                appeared it was off the top of the screen: the owner never saw
+                it, chose no language, and the quote went out in English to a
+                client set to French.
+
+                Shown on an EDIT too, locked when the quote has left the
+                company (lib/quotes/languageLock.js), so the language reads the
+                same way whether you are writing the quote or reopening it.
+                The 11px sentence that used to sit in the staff strip said the
+                same thing in a place nobody looks. Invoices are out of scope
+                and keep no language control. */}
+            {!isInvoice && b.selectedClient && (
+              <div className="px-5 sm:px-7 pb-4" data-doc-language>
+                <QuoteLanguageBar
+                  language={b.quoteLanguage}
+                  onChange={b.setQuoteLanguage}
+                  companyDefault={b.companyLanguage}
+                  client={b.selectedClient}
+                  locked={isEdit && !b.languageEditable}
+                  rewritesOnSave={isEdit && b.scopeGroups.length > 0}
+                />
+              </div>
+            )}
             {/* The deliberate second choice: the shared record, with its reach
                 named first (ContactEditor). On a sent quote or an invoice it is
                 the only choice, and the panel says why the first isn't there. */}
