@@ -467,6 +467,40 @@ for (const [label, mode, id, initial] of CASES) {
     !/data-doc-option-edit/.test(accepted) && !/data-doc-options-edit/.test(accepted),
   );
 
+  // ── The EMPTY list, which is where the owner was ────────────────────────
+  //
+  // 2026-12-11, on a sent quote that had never carried an extra: "Before I
+  // could edit the addons, in a quote now I can't." The gate on this block
+  // read `length > 0`, so the only route from the paper to the editor existed
+  // only where an extra already did — and on the quote where he had to add the
+  // FIRST one the document said nothing about extras at all. Executed rather
+  // than read, because that is the state no fixture had.
+  const empty = { ...STORED_QUOTE, language: "en", addOns: [] };
+  const emptyDoc = render("document", "edit", "q1", { ...initialStateFromQuote(empty), quote: empty, costingLoaded: true });
+  ok("extras: a quote offering none still draws the block", /data-doc-foot-options/.test(emptyDoc));
+  ok("…with the way into the editor on it", /data-doc-options-edit/.test(foot(emptyDoc)));
+  ok("…and no row, so no figure is drawn for an extra nobody offered", !/data-doc-option\b/.test(foot(emptyDoc)));
+  ok(
+    "…saying the list is empty instead of explaining tick-boxes that aren't there",
+    !foot(emptyDoc).replace(/<!-- -->/g, "").includes("The client ticks these boxes") &&
+      />none</.test(foot(emptyDoc)),
+    foot(emptyDoc).slice(0, 400),
+  );
+  // Neither state may grow a block whose button leads nowhere: on a create
+  // SuggestAddOns is not mounted at all (it needs a saved row), and a decided
+  // quote has no editable list.
+  ok(
+    "extras: a create offering none draws no block — the editor is not on that page",
+    !/data-doc-foot-options/.test(render("document", "create", null, initialStateFromQuote(null))),
+  );
+  const emptyAccepted = { ...STORED_QUOTE, status: "accepted", language: "en", addOns: [] };
+  ok(
+    "extras: a decided quote offering none draws no block either",
+    !/data-doc-foot-options/.test(
+      render("document", "edit", "q1", { ...initialStateFromQuote(emptyAccepted), quote: { ...emptyAccepted, jobs: [{ id: "j1" }] } }),
+    ),
+  );
+
   // The per-service mirror: a stored group whose lines name the room a
   // takeoff offer belongs to, so the offer is drawn under THAT service rather
   // than at the foot. Every row in it is takeoff-sourced by construction.

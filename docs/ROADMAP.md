@@ -31440,3 +31440,63 @@ requires the unit-pricing form and $3,900.00 on screen in both layouts, runs
 stores, and mutation-tests five guards. `check:doc-builder`'s two expiry
 assertions were rewritten rather than deleted: the "not set" case now covers a
 SENT quote, where it is still true. No schema change.
+
+---
+
+## "Before I could edit the addons, in a quote now I can't" — the empty extras list (2026-12-11)
+
+The owner, in the EDIT builder on his own company's **Q-2026-0077**, the day
+after the quote-language family (`1d30a5579`, `804249b4c`, `42323deb8`,
+`742890f14`) deployed.
+
+**It was not that family.** Established rather than assumed:
+
+- Q-2026-0077 is `en` and TrueFinish's `defaultLanguage` is `en`, so every
+  language path on it is a no-op. Executed, not read: `catalogueAddOnsFor` and
+  `builderOfferRows` were run against the company's REAL 99-product catalogue
+  and that quote's real group (Cabinet Refinishing, 34 doors, 15 drawers) at
+  `1d30a5579^` and at the tip. Identical both sides, md5
+  `e5319ea42f8acd7d86e910468dba2377` — the same four offers (Glass Inserts,
+  Soft-Close Drawer Slides, Soft-Close Hinges, Two-Tone Finish). The structural
+  de-dupe `804249b4c` rewrote does NOT over-match; `offeredProductCategories`
+  only ever gates HISTORY suggestions, and `coveredCategories` is empty on a
+  quote with no stored extras anyway.
+- The two commits' whole effect on `QuoteBuilder.js` and `DocumentBuilder.js`
+  is the language bar and `resolveAddOnRows`. Nothing in them touches
+  `canEditScope`, `offeredAddOns`, `offerRows`, `extrasReadOnly` or
+  `SuggestAddOns`.
+
+**What he was actually looking at.** Q-2026-0077 has never carried a single
+`QuoteAddOn` row — `addOnsCuratedAt` is null, so no extras save has ever been
+made on it — and `DocumentBuilder`'s foot block was gated on
+`footAddOns.length > 0`. That block holds the ONE route from the document to
+the extras editor, the `data-doc-options-edit` button `d45624e5a` added. So the
+affordance existed only on a quote that already had an extra, and on the quote
+where he had to add the FIRST one the document said nothing about extras at
+all. The quotes he could edit extras on the days before — 0076 (four hand-typed
+rows) and 0078 (three catalogue, one manual) — all had rows.
+
+That is the same dead end `d45624e5a` set out to close ("the editor was on the
+same page the whole time, a long scroll further down"), still open for the empty
+list, and it predates this family entirely.
+
+**The fix**, additive, two expressions: the foot block draws whenever the extras
+are EDITABLE, not whenever they exist, and with no rows it prints
+`app.docBuilder.none` instead of the sentence about tick-boxes that aren't
+there. Deliberately not the editor's `app.quoteReview.nothingOffered` — three
+sentences on why extras sell belong beside the inputs, not in the middle of the
+page a homeowner reads. An invoice, a create (where `SuggestAddOns` is not
+mounted) and a decided quote all keep `extrasReadOnly` true and behave exactly
+as before: picture only, no empty block.
+
+No money moved. No money line is in the diff, the `storedAddOns`/`footAddOns`
+expressions hash identically before and after
+(`dc90cf333006b5989320ae5f405a7342`), and `check:doc-builder`'s pinned request
+bodies are unchanged (`508f501b6c588d00f3b86d54c65d5225`,
+`d633634ad7f7b873f233852616a1c47d`) — non-negotiable #5 untouched.
+
+`check:doc-builder` grows six assertions and renders the state no fixture had:
+the block and its way in are present on an editable quote offering none, no row
+and no figure are drawn, and neither a create nor a decided quote grows a block
+whose button would lead nowhere. Mutation-tested — two of the six fail against
+`origin/main`. 306 checks.

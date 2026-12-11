@@ -594,9 +594,17 @@ function StoredOptionsBlock({ rows, heading, labelFor, money, t, readOnly, class
         )}
       </div>
       {/* Whose tick-boxes these are. Without it the squares read as disabled
-          checkboxes, which is what sent the owner tapping them. */}
+          checkboxes, which is what sent the owner tapping them.
+
+          With no rows there are no tick-boxes to explain, so the block gets
+          the one word that is true of the list. Deliberately NOT the editor's
+          app.quoteReview.nothingOffered, which is three sentences on why
+          extras sell: that belongs beside the inputs, not set in the middle of
+          the page a homeowner reads. */}
       <p className="text-[11px] text-muted-foreground pb-1">
-        {t("app.docBuilder.optionsClientTick", "The client ticks these boxes on their own copy — they aren't controls here.")}
+        {rows.length === 0
+          ? t("app.docBuilder.none", "none")
+          : t("app.docBuilder.optionsClientTick", "The client ticks these boxes on their own copy — they aren't controls here.")}
       </p>
       {rows.map((a, i) => (
         <StoredOptionRow
@@ -1784,8 +1792,28 @@ export default function DocumentBuilder({ b, kind = "quote" }) {
 
               {/* Stored offers that name no room, or a room this quote no
                   longer has: the foot of the document, as the client's
-                  page draws them. */}
-              {footAddOns.length > 0 && (
+                  page draws them.
+
+                  ── Why an EMPTY list still draws this block ───────────────
+
+                  The owner, on Q-2026-0077 (2026-12-11): "Before I could edit
+                  the addons, in a quote now I can't." That quote has never had
+                  a single QuoteAddOn row, and this gate was `length > 0` — so
+                  the only route from the paper to the extras editor, the
+                  "Edit extras" button inside this block, existed only on a
+                  quote that already had an extra. On the quote where he needed
+                  to ADD the first one there was nothing in the document at
+                  all: the same dead end d45624e5a closed for rows that exist,
+                  still open for the empty list. The editor was on the page the
+                  whole time, a long scroll below the document, which is
+                  precisely the fault that commit's header describes.
+
+                  Drawn whenever the extras are EDITABLE, so nothing new
+                  appears where there is nothing to press: an invoice, a create
+                  (the editor is not on that page), and a decided quote all
+                  leave `extrasReadOnly` true and get the old behaviour
+                  exactly — picture only, and no empty block. */}
+              {(footAddOns.length > 0 || !extrasReadOnly) && (
                 <StoredOptionsBlock
                   rows={footAddOns}
                   heading={t("app.quoteDetail.optionalExtras", "Optional extras")}
