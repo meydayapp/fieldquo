@@ -10,6 +10,7 @@ import { requirePermission } from "@/lib/permissions";
 import { recordActivity } from "@/lib/activity/log";
 import { normaliseHours } from "@/lib/company/businessHours";
 import { clampWindow } from "@/lib/booking/arrivalWindow";
+import { BOOKING_MODES } from "@/lib/booking/bookingModes";
 import { currencyForCountry } from "@/lib/currency";
 import { containsMarkupCharacters } from "@/lib/security/rejectMarkupCharacters";
 import { sanitiseMethods, validateAllDetails, paymentCountry, enabledMethods } from "@/lib/payments/offlineMethods";
@@ -656,7 +657,12 @@ export async function PATCH(request) {
       // to a site visit, which is the default for a field trade.
       ...(Array.isArray(bookingModes) && {
         bookingModes: (() => {
-          const clean = bookingModes.filter((m) => ["call", "visit", "video"].includes(m));
+          // BOOKING_MODES, not a literal. This is the route that decides what
+          // gets STORED, so a fourth mode added to the list would be stripped
+          // here on save and nowhere else — the picker would offer it, the
+          // save would appear to work, and the column would come back without
+          // it.
+          const clean = bookingModes.filter((m) => BOOKING_MODES.includes(m));
           return clean.length ? clean : ["visit"];
         })(),
       }),

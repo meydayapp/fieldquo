@@ -20,6 +20,7 @@ import { travelMinutes, hasPoint } from "@/lib/booking/travel";
 import { serverMapsKey } from "@/lib/measure/roofMeasurement";
 import { getAppOrigin } from "@/lib/appUrl";
 import { visitManagePath, visitFacts } from "@/lib/booking/manageVisit";
+import { bookingReservedMinutes } from "@/lib/booking/bookingModes";
 import { bookingInviteAttachment, nextSequence } from "@/lib/booking/bookingInvite";
 import { resolveClientLanguage } from "@/lib/i18n/clientLanguage";
 import { recordSiteVisit } from "@/lib/quotes/siteVisitActivity";
@@ -371,11 +372,20 @@ export async function PATCH(request, { params }) {
       travelFromPrevious: fromPrev?.minutes ?? null,
       travelToNext: toNext?.minutes ?? null,
       travelBuffer: existing.company?.travelBufferMinutes || 0,
-      durationMinutes:
-        existing.booking?.eventType?.durationMinutes ||
-        (existing.booking?.endTime
-          ? (existing.booking.endTime.getTime() - existing.scheduledAt.getTime()) / 60000
-          : undefined),
+      // How long the booking behind this appointment occupies, by the one rule
+      // the client's manage page uses — lib/booking/bookingModes.js. This read
+      // the event type FIRST, so the office moving a twenty-minute phone call
+      // booked against an hour-long event type re-reserved the hour and
+      // emptied the rest of the morning. Undefined when there is no booking at
+      // all: a hand-booked appointment carries no length of its own and
+      // planOfficeMove's own default stands, as it always has.
+      durationMinutes: existing.booking
+        ? bookingReservedMinutes({
+            booking: existing.booking,
+            company: existing.company,
+            eventType: existing.booking.eventType,
+          })
+        : undefined,
     });
     if (!plan.ok) {
       return NextResponse.json(
