@@ -31500,3 +31500,56 @@ the block and its way in are present on an editable quote offering none, no row
 and no figure are drawn, and neither a create nor a decided quote grows a block
 whose button would lead nowhere. Mutation-tested — two of the six fail against
 `origin/main`. 306 checks.
+
+## "It should also appear in a new quote and when editing the quote" — the offers were behind a fold (2026-12-11)
+
+The follow-on to the entry above, same screen, same owner. "Typically they do
+show when I save and review. But it should also appear in a new quote and when
+editing the quote."
+
+**The feature was not missing.** `lib/quotes/builderOffers.js` →
+`app/components/quotes/builder/OftenAddedRow.js` ("Often added with this") has
+offered a company's catalogue extras per service, in the builder, since
+2026-09-22. It was mounted from the foot of `renderGroupEditor`. The CLASSIC
+layout mounts that editor for every group on the page, so there it has always
+been visible. The DOCUMENT layout mounts it only for the group whose editor is
+OPEN, and `openGroup` initialises to null on a create and on an edit alike
+(`DocumentBuilder.js`, non-null only for an invoice) — so on `document`, which
+is the live TrueFinish company's layout, the chips sat behind "Edit lines &
+measurements" and were never seen. The same fault as the service picker that
+started closed in the same file, and the reason the previous assertion here
+("the document layout renders with offers wired") never caught it: it checked
+that the layout rendered, not that the row was on screen.
+
+Executed against the real catalogue, the offers for his Q-2026-0077 were there
+the whole time: Glass Inserts (2 × door) $170, Soft-Close Drawer Slides
+(15 × drawer) $675, Soft-Close Hinges (34 × door) $1190, Two-Tone Finish $600.
+
+**The change.** `renderOftenAdded(group)` extracted as its own closure beside
+`renderGroupEditor` — the same pattern as every other piece both layouts share
+— passed in the `b` bag, and drawn on the document's service CARD, gated on the
+editor being folded so the card and the editor never both draw it. The classic
+layout is untouched: it still draws the same closure inside the editor.
+`builderOffers.js` is unchanged.
+
+**Nothing is written by being shown.** A click records a reference
+(`{ kind, productId, categoryId }`) in `pendingOffers`; the save posts the
+references and `createOfferedAddOns` prices the row from the company's own
+catalogue. On a CREATE the chips stay the non-clickable `auto` kind, because
+`seedCatalogueAddOns` writes those rows at the POST — a button there as well
+would be one upgrade landing twice, and that invariant is `builderOffers.js`'s
+own, asserted rather than assumed. The props block handed to `OftenAddedRow`
+hashes identically to the inline one it replaced
+(`0c0e36e034a465856856e44cf3393941`), so no figure moved.
+
+`check:doc-builder` 315, nine of them new and mutation-tested — five fail with
+the card's render removed.
+
+**Still open, NOT done, needs the owner's answer:** `seedCatalogueAddOns` runs
+only from `POST /api/quotes` and `createEstimateQuote`, and returns 0 when the
+create carries no scope group. Q-2026-0074 was created with a cabinet group and
+got its four catalogue rows; 0075 to 0078 were created empty and got none, and
+the quote PATCH never seeds. So a quote whose services arrive after the first
+save is never seeded at all. Teaching the PATCH to seed once (guarded by
+`addOnsCuratedAt`) would close it, but it writes rows nobody pressed a button
+for — a product decision, not a bug fix.

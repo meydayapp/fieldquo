@@ -1780,6 +1780,33 @@ export default function DocumentBuilder({ b, kind = "quote" }) {
                           </button>
                         </div>
                       )}
+                      {/* ── "Often added with this", on the CARD ──────────
+                          The extras this company sells beside this service,
+                          one press from offering them (lib/quotes/
+                          builderOffers.js). The owner: "it should also appear
+                          in a new quote and when editing the quote."
+
+                          It always did — but only from inside
+                          renderGroupEditor, which this layout mounts for the
+                          ONE group whose editor is open, and `openGroup`
+                          starts null on a create and on an edit alike. So on
+                          `document` the chips sat behind "Edit lines &
+                          measurements" and were never seen. Same closure,
+                          drawn here too; suppressed while the editor is open
+                          because the editor draws its own, so there is one row
+                          on screen and never two.
+
+                          OftenAddedRow renders nothing when the catalogue
+                          offers nothing for this service, so no empty heading
+                          appears — and the hand-written route for that case is
+                          the "Edit extras" button at the foot of the document.
+
+                          Nothing is written by being shown: a click records a
+                          reference and the save prices it from the company's
+                          own rows. On a create the chips are the
+                          non-clickable `auto` kind, because
+                          seedCatalogueAddOns writes those at the POST. */}
+                      {!isOpen && b.renderOftenAdded?.(group)}
                       {isOpen && (
                         <div className="border-t border-border pt-3 pb-2 space-y-4" data-doc-group-editor>
                           {b.renderGroupEditor(group)}

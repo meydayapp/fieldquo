@@ -718,8 +718,45 @@ for (const [label, mode, id, initial] of CASES) {
   ok("offers: …and not one already offered (Two-tone finish)", !/data-often-added-offer[\s\S]{0,300}Two-tone finish/.test(edit));
   const accepted = withProducts("classic", "edit", "q1", CASES[3][3]);
   ok("offers: a decided quote offers nothing", !accepted.includes("data-often-added"));
+  // ── The document layout, with every service editor FOLDED ───────────────
+  //
+  // Owner, 2026-12-11: "it should also appear in a new quote and when editing
+  // the quote." It always did — from inside renderGroupEditor, which this
+  // layout mounts only for the group whose editor is OPEN, and `openGroup`
+  // starts null on a create and on an edit alike. So on `document` (his
+  // company's layout) the chips were two presses deep and never seen. The
+  // assertion below used to check only that the layout rendered at all, which
+  // is how that went unnoticed; it now requires the row to be ON SCREEN in the
+  // state the estimator actually arrives in.
   const doc = withProducts("document", "edit", "q1", CASES[2][3]);
   ok("offers: the document layout renders with offers wired", doc.includes('data-builder-layout="document"'));
+  ok("offers: …and the row is on the service card with every editor folded", doc.includes("data-often-added"));
+  ok("offers: …offering the extra not yet on the quote as a button", /data-often-added-offer[\s\S]*?Runner removal/.test(doc));
+  ok("offers: …and not one already offered, in this layout either", !/data-often-added-offer[\s\S]{0,300}Two-tone finish/.test(doc));
+  // One row on screen, never two: the card suppresses its own while the editor
+  // is open, because the editor draws the same closure.
+  ok(
+    "offers: one row per service, not one per place it could be drawn",
+    (doc.match(/data-often-added(?![-\w])/g) || []).length === 1,
+    String((doc.match(/data-often-added(?![-\w])/g) || []).length),
+  );
+  ok(
+    "offers: …because the card gates itself on the editor being folded",
+    src("app/components/quotes/builder/DocumentBuilder.js").includes("{!isOpen && b.renderOftenAdded?.(group)}"),
+  );
+  // A create, in his layout: seedCatalogueAddOns writes these at the POST, so
+  // they are STATED and not clickable. A button here as well as the seed is
+  // one upgrade landing twice — the invariant builderOffers.js's header sets.
+  const docCreate = withProducts("document", "create", null, CASES[1][3]);
+  ok("offers: a new quote in the document layout states them as automatic", /data-often-added-auto[\s\S]*?Ceiling refresh/.test(docCreate));
+  ok("offers: …with no button on a create, so the seed cannot double up", !docCreate.includes("data-often-added-offer"));
+  // The layout that already worked still does: the closure was extracted, not
+  // moved.
+  ok("offers: the classic layout still draws it inside the editor", edit.includes("data-often-added"));
+  ok(
+    "offers: a decided quote offers nothing in the document layout either",
+    !withProducts("document", "edit", "q1", CASES[3][3]).includes("data-often-added"),
+  );
 }
 
 // The cost gate, both directions, in the document layout: the drawer's

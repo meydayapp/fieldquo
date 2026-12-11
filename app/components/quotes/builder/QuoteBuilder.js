@@ -3151,6 +3151,54 @@ export function QuoteBuilderForm({
   // review panel. The copy nobody looks at is the one that rots, so there
   // is no copy: the document layout receives these as functions.
 
+  /**
+   * "Often added with this" — the extras this company sells beside one
+   * service, offered while the quote is still being written
+   * (lib/quotes/builderOffers.js).
+   *
+   * ── Why this is its own closure now ───────────────────────────────────────
+   *
+   * It was inline at the foot of renderGroupEditor, which the classic layout
+   * mounts for every group on the page — so there it has always been visible.
+   * The DOCUMENT layout mounts renderGroupEditor only for the group whose
+   * editor is OPEN (`openGroup`, null on both a create and an edit), so in
+   * that layout the chips lived two presses deep behind "Edit lines &
+   * measurements" and the owner, whose company is on `document`, never saw
+   * them: "it should also appear in a new quote and when editing the quote."
+   * They were there; they were behind a disclosure, which is the same fault
+   * as the service picker that started closed in the same file.
+   *
+   * One closure, both call sites, no second copy of the wiring — the reason
+   * every other piece of this section is a function too.
+   *
+   * It writes NOTHING. A click records a REFERENCE in `pendingOffers`
+   * ({ kind, productId, categoryId }); the save posts the references and
+   * createOfferedAddOns prices the row from the company's own catalogue. The
+   * figure on the chip is that arithmetic run in the browser for display, and
+   * non-negotiable #5 holds by construction. On a CREATE the chips are
+   * deliberately non-clickable `auto` chips — seedCatalogueAddOns writes those
+   * rows at the POST, and offering them as buttons too is how one upgrade
+   * would land twice. That invariant is builderOffers.js's, stated in its
+   * header, and nothing here relaxes it.
+   */
+  const renderOftenAdded = (group) => {
+    if (group.imported || !canEditScope) return null;
+    return (
+      <OftenAddedRow
+        row={offerRows.byGroup[group.tempId]}
+        room={offerRows.room}
+        money={(n) => formatAppMoney(n, companyCurrency, "en")}
+        onOffer={(ref) =>
+          setPendingOffers((prev) =>
+            prev.some((r) => offerKey(r) === offerKey(ref)) ? prev : [...prev, ref],
+          )
+        }
+        onUndo={(key) => setPendingOffers((prev) => prev.filter((r) => offerKey(r) !== key))}
+        t={t}
+      />
+    );
+  };
+
   /** Everything inside a service card: takeoff, unit pricing, intake, lines. */
   const renderGroupEditor = (group) => {
     // Read-only: a subcontractor cost imported from another company's quote.
@@ -3635,23 +3683,13 @@ export function QuoteBuilderForm({
           />
         )}
 
-        {/* "Often added with this" — the extras this company sells beside
-            this service, offered to the client with one click while the
-            quote is still being written (lib/quotes/builderOffers.js). */}
-        {!locked && (
-          <OftenAddedRow
-            row={offerRows.byGroup[group.tempId]}
-            room={offerRows.room}
-            money={(n) => formatAppMoney(n, companyCurrency, "en")}
-            onOffer={(ref) =>
-              setPendingOffers((prev) =>
-                prev.some((r) => offerKey(r) === offerKey(ref)) ? prev : [...prev, ref],
-              )
-            }
-            onUndo={(key) => setPendingOffers((prev) => prev.filter((r) => offerKey(r) !== key))}
-            t={t}
-          />
-        )}
+        {/* "Often added with this" — see renderOftenAdded above. Still drawn
+            here, because this is where the classic layout has always shown it
+            and that layout mounts this editor for every group. The document
+            layout draws the same closure on the service CARD and suppresses
+            this one while the editor is open, so there is one row on screen
+            either way and never two. */}
+        {renderOftenAdded(group)}
       </>
     );
   };
@@ -4140,6 +4178,12 @@ export function QuoteBuilderForm({
           offeredAddOns,
           renderGroupEditor, renderCostMarginPanel, renderNotesBox, renderReviewNotesBox,
           renderPhotosBox, renderProcessNotes, renderSuggestAddOns, renderSendConfirm,
+          // "Often added with this", on the service CARD rather than only
+          // inside the editor this layout keeps folded away. The offers were
+          // computed here all along and were reachable in the classic layout
+          // only — this is the one piece of wiring that was missing from the
+          // bag, which is why the owner never saw them on `document`.
+          renderOftenAdded,
           calculatorOpenerRef,
           // The Services tab (lib/quotes/servicesTab.js): each group's
           // production-rate hours, the book's takeoff hours it would have had,
